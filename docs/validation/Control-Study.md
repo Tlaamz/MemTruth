@@ -29,7 +29,7 @@ The two Debian 12 images are default lab captures from [Linux Alternate-View](ht
 
 ## Repeat an individual check
 
-Run from the extracted package root. See [Foundation and CS2 inputs](../Sample-Data.md), [PassMark](Windows-11.md) and [Debian setup](Linux-Extension.md). The tool checks the image against [the original input hashes](../data/EVIDENCE.json), [the PassMark result](../data/Windows-11-Results.json) or [the Debian manifest](../data/Linux-Inputs.json). Prepare the matching symbols first. Point `--symbols` at the directory containing `linux/` or `windows/`. Omit it for Windows if the framework already has the necessary symbols.
+Run from the extracted package root. See [Foundation and CS2 inputs](../../sample/README.md), [PassMark](Windows-11.md) and [Debian setup](Linux-Extension.md). The tool checks the image against [the original input hashes](../data/EVIDENCE.json), [the PassMark result](../data/Windows-11-Results.json) or [the Debian manifest](../data/Linux-Inputs.json). Prepare the matching symbols first. Point `--symbols` at the directory containing `linux/` or `windows/`. Omit it for Windows if the framework already has the necessary symbols.
 
 ```console
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case winCI --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols

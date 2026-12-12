@@ -32,11 +32,11 @@ For example, in the 3.2.57 image, PID 1 at `0x7f48979a4000` mapped PFN `0xa322`.
 
 ## Reproduce the Linux checks
 
-Use Python 3.11, Volatility 3 v2.28.2 and the unpacked release. Install the framework as in the [quick start](../../README.md) or keep its checkout in a sibling folder called `volatility3`. Use the [prepared Debian image](../REPRODUCIBILITY.md#linux-ci) for the first command. The second uses [a separate lab capture](Linux-Extension.md). The [script](../../tools/held_out.py) works offline. Run each command from the release root with a fresh ledger filename.
+Use Python 3.11, Volatility 3 v2.28.2 and the unpacked release. Install the framework as in the [quick start](../../README.md) or keep its checkout in a sibling folder called `volatility3`. Use the [prepared Debian image](../../sample/VALIDATION.md#linux-ci) for the first command. The second uses [a separate lab capture](Linux-Extension.md). The [script](../../tools/held_out.py) works offline. Run each command from the release root with a fresh ledger filename.
 
 ### Foundation Linux sample
 
-Use [linux-sample-1.bin and its matching Debian ISF](../Sample-Data.md). The image hash defaults to `inputs.linCI.sha256` in [the manifest](../data/EVIDENCE.json).
+Use [linux-sample-1.bin and its matching Debian ISF](../../sample/README.md). The image hash defaults to `inputs.linCI.sha256` in [the manifest](../data/EVIDENCE.json).
 
 ```console
 python -B tools/held_out.py --image ../ci/linux-sample-1.bin --symbols ../ci/symbols --ledger ../foundation-pages.json
@@ -54,7 +54,7 @@ The optional JSON ledger uses decimal virtual addresses as keys under `stock`, `
 
 ## Windows 10 control
 
-The [Windows check](../../tools/held_windows.py) uses the same read overlay and scoring rule with the [Foundation Windows CI crash dump](../Sample-Data.md), PID 3952. Its stock walk visited 104,599 virtual pages across 156 named, non-private VADs with executable protection. It retained 18,788 present, readable 4 KiB leaves. The primary group requires both the leaf NX bit and hardware write bit to be clear. “RX” below describes those bits in the captured leaf, without inferring the process’s earlier permissions.
+The [Windows check](../../tools/held_windows.py) uses the same read overlay and scoring rule with the [Foundation Windows CI crash dump](../../sample/README.md), PID 3952. Its stock walk visited 104,599 virtual pages across 156 named, non-private VADs with executable protection. It retained 18,788 present, readable 4 KiB leaves. The primary group requires both the leaf NX bit and hardware write bit to be clear. “RX” below describes those bits in the captured leaf, without inferring the process’s earlier permissions.
 
 | Held-out group | Pages | Both matched | Other PFN | No translation |
 |---|---:|---:|---:|---:|
@@ -66,7 +66,7 @@ At `0x7ff8272ad000` the RX leaf mapped PFN `0x1011ea`. Fallback returned `0x101a
 
 Stock translated 0 of 18,916 masked addresses. The `0x2` marker elicited 18,916 `private_pte_refused` decisions. Every successful fallback used `subsection_cache`. Zeroing the leaf removes its original state, so this test covers the subsection path. It cannot establish the reliability of prototype, transition or optional Windows substitution paths.
 
-Use the same Python and Volatility versions as above. Prepare the [Windows sample and symbols](../REPRODUCIBILITY.md#windows-ci) first. The check runs offline with a fresh cache. It checks the dump hash before and after reading. An exit code of zero means the controls passed and an RX comparison ran. Inspect the reported differences and misses separately.
+Use the same Python and Volatility versions as above. Prepare the [Windows sample and symbols](../../sample/VALIDATION.md#windows-ci) first. The check runs offline with a fresh cache. It checks the dump hash before and after reading. An exit code of zero means the controls passed and an RX comparison ran. Inspect the reported differences and misses separately.
 
 ```console
 python -B tools/held_windows.py --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols --ledger ../windows-pages.json

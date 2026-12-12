@@ -4,7 +4,7 @@ In the Foundation Debian image the stock layer could not translate 359 of the 52
 
 ## Reproduce the smallest case
 
-Use Python 3.11 and Volatility 3 v2.28.2. Follow the [Debian setup](../../README.md#try-a-public-image), then run this command from the extracted package directory.
+Use Python 3.11 and Volatility 3 v2.28.2. Follow the [Debian setup](../../sample/VALIDATION.md#linux-ci), then run this command from the extracted package directory.
 
 ```console
 python -B tools/peer_check.py --image ../ci/linux-sample-1.bin --symbols ../ci/symbols --check
@@ -51,4 +51,3 @@ python -B tools/peer_check.py --image ../lab/deb12-6.6.162-default.elf --symbols
 The workers share the same captured kernel metadata, symbols and framework. Other mappings can hold a private copy. They do not establish what PID 1 would have read at an earlier time. A missing peer is inconclusive. The four new `GLIBC_2.` hits in the Debian demonstration share one of the **99 pages without a peer**. Their contents can be reread directly, but the peer test cannot confirm their assignment. Use [held-out mappings](Held-Out.md) for the separate question of whether the original captured translation can be recovered under controlled removal.
 
 The [page tests](../../tests/test_page_checks.py) cover conflicting references, equal bytes at different frames and missing predictions. The [shared scoring tests](../../tests/test_windows_peers.py) also check inconsistent hashes, repeated observations and swapped predictions that leave counts unchanged.
-

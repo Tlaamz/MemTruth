@@ -54,8 +54,8 @@ unresolved.
 ## Reproduce
 
 Use Python 3.11, Volatility 3 v2.28.2 and the [Foundation Windows
-sample](../Sample-Data.md) with local symbols. Run from the submission
-root. If you already ran the [Windows quick start](../REPRODUCIBILITY.md#windows-ci), skip the first command and replace `results_win` in the second with the directory that contains `windows-audit.json`.
+sample](../../sample/README.md) with local symbols. Run from the submission
+root. If you already ran the [Windows quick start](../../sample/VALIDATION.md#windows-ci), skip the first command and replace `results_win` in the second with the directory that contains `windows-audit.json`.
 
 ```console
 python -B tools/verify.py --offline --foundation-ci --bench-only --win-dump ../ci-win/win-10_19041-2025_03.dmp --win-sym-dir ../ci-win/symbols --out-dir results_win

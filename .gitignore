@@ -42,3 +42,9 @@ Rule-5-Debian/
 *.pdf
 *.typ
 paper/
+
+# Local copies of reference inputs and generated reports
+/Samples/
+*.html
+*.htm
+*.gz

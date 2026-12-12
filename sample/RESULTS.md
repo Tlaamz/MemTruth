@@ -1,6 +1,6 @@
-# What to look for in the output
+# Expected output and interpretation
 
-These excerpts come from [the public sample comparisons](REPRODUCIBILITY.md). The terminal reports the exact locations of the generated files on your own machine.
+These excerpts come from [the public sample comparisons](VALIDATION.md). The terminal reports the exact locations of the generated files on your own machine.
 
 ## Windows 10
 
@@ -11,7 +11,7 @@ The selected Microsoft Edge process (`msedge.exe`) has process identifier 3952 i
 Stock 49   MemTruth 160   Retained 49   Added 111   Lost 0
 ```
 
-Open `results/windows-audit.json` to inspect the 111 additional matches. The [peer comparison](validation/Windows-Peers.md) is a separate step. It found 106 corroborated page assignments, three without a peer and two with conflicts.
+Open `results/windows-audit.json` to inspect the 111 additional matches. The [peer comparison](../docs/validation/Windows-Peers.md) is a separate step. It found 106 corroborated page assignments, three without a peer and two with conflicts.
 
 ## Debian
 
@@ -27,6 +27,17 @@ python -c "with open('../ci/linux-sample-1.bin','rb') as f: f.seek(0xc968 * 4096
 ```
 
 Expect `b'GLIBC_2.'`. This offset calculation applies to this raw image. It checks the bytes at a location selected by MemTruth. No eligible peer established that PID 1 had the same bytes.
+
+## One process, three reports
+
+After preparing an image, follow [Run the three reports](../docs/USAGE.md#run-the-three-reports). These are the row counts in `case.json` from the two example runs.
+
+| Capture and process | Observability | SmearAudit | CoWDiff |
+|---|---:|---:|---:|
+| Windows 10, Edge, PID 3952 | 22 | 1 | 1 |
+| Debian, PID 1 | 14 | 0 | 0 |
+
+For Edge, CoWDiff reported one 16-byte difference in `ntdll.dll`. The destination fell within a file mapping, so the optional `--unbacked-only` filter removes it. In the Debian example, no distinct page pair reached comparison. See [why empty reports can mean different things](../docs/Reading-Reports.md).
 
 ## Other cases in the original six-image study
 

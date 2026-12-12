@@ -24,11 +24,14 @@ class ReleaseTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         files = set(release.RELEASE_FILES)
         self.assertEqual("MemTruth/", release.PREFIX)
-        self.assertTrue({"docs/Sample-Data.md", "tools/verify.py", "docs/README.md", "docs/WRITEUP.md"} <= files)
+        self.assertTrue({
+            "docs/USAGE.md", "docs/TECHNICAL_DETAILS.md", "tools/verify.py", "docs/README.md",
+            "sample/README.md", "sample/VALIDATION.md", "sample/RESULTS.md", "sample/SHA256SUMS"
+        } <= files)
         self.assertFalse(any(Path(name).suffix.lower() in {".pdf", ".typ"} for name in files))
         self.assertEqual({name.split("/")[0] for name in files},
                          {"README.md", "LICENSE", "requirements.txt", "quickstart.py",
-                          "memtruth", "docs", "tools", "tests"})
+                          "memtruth", "docs", "sample", "tools", "tests"})
         for name in sorted(files):
             if not name.endswith(".md"):
                 continue
@@ -60,6 +63,27 @@ class ReleaseTests(unittest.TestCase):
             with zipfile.ZipFile(root / "a.zip") as archive:
                 self.assertEqual(archive.namelist(), [release.PREFIX + f for f in release.RELEASE_FILES])
                 self.assertTrue(all(i.date_time == (1980, 1, 1, 0, 0, 0) for i in archive.infolist()))
+
+    def testOnlyTheRequestedPaperDiffersBetweenPackages(self):
+        with tempfile.TemporaryDirectory() as staging:
+            root = Path(staging)
+            for name in release.RELEASE_FILES:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(name.encode())
+            paper = root / "docs/MemTruth.pdf"
+            with self.assertRaisesRegex(ValueError, "MemTruth.pdf"):
+                release.build_release_zip(root, root / "entry.zip", include_paper=True)
+            paper.write_bytes(b"local paper")
+            release.build_release_zip(root, root / "public.zip")
+            release.build_release_zip(root, root / "entry.zip", include_paper=True)
+            with zipfile.ZipFile(root / "public.zip") as public, zipfile.ZipFile(root / "entry.zip") as entry:
+                extra = release.PREFIX + "docs/MemTruth.pdf"
+                self.assertNotIn(extra, public.namelist())
+                self.assertEqual(entry.namelist(), public.namelist() + [extra])
+                self.assertEqual(entry.read(extra), paper.read_bytes())
+                for name in public.namelist():
+                    self.assertEqual(public.read(name), entry.read(name))
 
     def testIncompleteReleaseCannotReplaceExistingZip(self):
         with tempfile.TemporaryDirectory() as staging:

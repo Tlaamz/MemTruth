@@ -18,7 +18,7 @@ The stock, default and optional columns show **exact matches / returned rows** a
 | CS1 2956 | develop | 1/1 (17.7s) | 68/68 (14.0s) | 78/78 (12.0s) | +67 −0 / +77 −0 |
 
 - **Stock develop omitted all 55 rows with mismatched values.** None of the 17 RedLine or 38 CS1 offsets with nonmatching bytes on 2.28.2 appeared in any of the three development-build views.
-- The [four exact stock addresses lost under the 2.28.2 optional policy](../Sample-Outputs.md) were also absent from stock develop. Stock gained one different CS1 address, `0x7ffadfd2a04e`. Comparing stock between revisions therefore requires address sets, even when every row matches the literal.
+- The [four exact stock addresses lost under the 2.28.2 optional policy](../../sample/RESULTS.md) were also absent from stock develop. Stock gained one different CS1 address, `0x7ffadfd2a04e`. Comparing stock between revisions therefore requires address sets, even when every row matches the literal.
 - The optional CS1 result changed from 81 to 78 exact addresses across revisions. It retained 77, added the new stock address and lost four others, `0x7ffad6f0004e`, `0x7ffae9d2004e`, `0x7ffae9d9004e` and `0x7ffaec70004e`. These four differ from the earlier stock losses.
 
 The nine stock, default and optional scans on 2.28.2 reproduced the archived JSON hashes and all address-level match statuses.
@@ -42,7 +42,7 @@ A literal match checks returned bytes. Inferring which process owned a page or w
 - [Volatility 3 v2.28.2](https://github.com/volatilityfoundation/volatility3/commit/881e970121c16f0932fb9d16fbd5fb258cbcbf75) at `881e970121c16f0932fb9d16fbd5fb258cbcbf75` and [develop](https://github.com/volatilityfoundation/volatility3/commit/d65e75a24caed84751a27a2e18c6917b2ea7e09d) at `d65e75a24caed84751a27a2e18c6917b2ea7e09d`. The latter reported 2.29.0. Both used the same `windows.vadyarascan` source file, SHA-256 `17729fab97272081ff788ccf35098bd1fe4b1423cc854f46de7c0c78d75870b8`.
 - MemTruth 1.2.1 ZIP SHA-256 `13252a07b2d13d12ea76d40db6066b2ca72d5dd2b85932953e4e44d8e1e8e0aa`. The list of MemTruth 1.2.2 plugin files and hashes had SHA-256 `a8eb257288af5c8f14c687eaa9dca2dce821cf2f3b7346d4c0b7b2315071945d`. Each of its 20 lines contains a lowercase SHA-256, two spaces and a forward-slash path relative to the package root. I sorted all `memtruth/**/*.py` files by relative path and terminated each line with LF.
 - Windows 11 x64 build 26300, CPython 3.11.9, yara-python 4.5.4, Capstone 5.0.9, pefile 2024.8.26 and pycryptodome 3.23.0.
-- I verified the SHA-256 of each decompressed image against [the image manifest](../data/EVIDENCE.json). See [sample access](../Sample-Data.md). I confirmed the selected PID with `windows.pslist` and the matching kernel ISF with `windows.info` on both revisions. The table lists the ISF filename under `windows/ntkrnlmp.pdb/`.
+- I verified the SHA-256 of each decompressed image against [the image manifest](../data/EVIDENCE.json). See [sample access](../../sample/README.md). I confirmed the selected PID with `windows.pslist` and the matching kernel ISF with `windows.info` on both revisions. The table lists the ISF filename under `windows/ntkrnlmp.pdb/`.
 
 | Image | ISF | File SHA-256 |
 |---|---|---|

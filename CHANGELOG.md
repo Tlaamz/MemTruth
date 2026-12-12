@@ -4,8 +4,8 @@
 
 Use `python -B tools/verify.py --offline` to check plugin discovery and run the tests. To package the plugin with its Markdown guides, run `python -B tools/package_release.py` from the repository root.
 
-- The [technical write-up](docs/WRITEUP.md) explains the method, results and limitations. The [sample guide](docs/Sample-Data.md) links to original captures and matching symbols.
-- Windows quick start finds the adjacent sample folder. Benchmarks check for an existing installation before comparing against stock Volatility.
+- The [technical write-up](docs/TECHNICAL_DETAILS.md) explains the method, results and limitations. The [sample guide](sample/README.md) links to original captures and matching symbols.
+- Use `--archives ../Samples` for a local image and its matching symbols. Benchmarks check for an existing installation before comparing against stock Volatility.
 
 ## 1.2.3 · 13 December 2026
 

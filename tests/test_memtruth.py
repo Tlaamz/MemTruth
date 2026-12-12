@@ -323,7 +323,7 @@ class TestMemTruthInvariants(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(root, "LICENSE")))
         self.assertTrue(os.path.isfile(os.path.join(root, "tools", "verify.py")))
         from tools.package_release import RELEASE_FILES
-        for name in ("docs/data/EVIDENCE.json", "docs/REPRODUCIBILITY.md"):
+        for name in ("docs/data/EVIDENCE.json", "sample/VALIDATION.md"):
             self.assertIn(name, RELEASE_FILES)
             self.assertTrue(os.path.isfile(os.path.join(root, name)))
         self.assertFalse(any(name.startswith("ground_truth_pocs/") for name in RELEASE_FILES))

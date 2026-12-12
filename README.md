@@ -1,57 +1,91 @@
 # MemTruth
 
-MemTruth is a Volatility 3 plugin suite for Windows and Linux. When a process scan misses a page, MemTruth can look for a file copy in the same capture and record where the bytes came from. A shared copy may differ from the process’s private page.
+**Volatility 3 plugins for Windows and Linux memory forensics**
 
-[Technical write-up](docs/WRITEUP.md) · [Sample files and hashes](docs/Sample-Data.md) · [Sample output](docs/Sample-Outputs.md) · [Use your own image](docs/Field-Guide.md)
+When a process scan comes up empty, did the scanner reach the page you were looking for?
 
-## Try a public image
+A process can map a file even when its page table no longer points to a readable page. MemTruth checks whether the capture still holds a copy elsewhere in RAM. It can offer that copy to an existing Volatility scanner and log the decision. A shared copy may differ from the process’s private bytes.
 
-Open a terminal in the repository root, where `quickstart.py` lives. Start with a clean Python 3.11 environment. Leave MemTruth outside Volatility’s plugin directories until you finish the comparison.
+[Usage](docs/USAGE.md) · [Technical details](docs/TECHNICAL_DETAILS.md) · [Sample guide](sample/README.md) · [RAM images on Google Drive](https://drive.google.com/drive/folders/1oPwuI3I88y6yaThdxLIG5O64TxVRd4i1?usp=drive_link) · [Validation](sample/VALIDATION.md)
+
+## Forensic applications
+
+- **Check a negative search.** Repeat the same Volatility command with `-p .` and compare the addresses that appeared or disappeared.
+- **Measure coverage.** Count which sampled executable pages were readable and examine disagreements between mappings.
+- **Review changed code.** Compare a process page with an in-memory file reference, even when the page is now read-only. You can run these checks independently of `malfind`.
+
+## Installation
+
+Use a clean Python 3.11 environment. Run the following commands from the directory containing `quickstart.py`. The reference comparisons use Volatility 3 v2.28.2.
 
 ```console
 python -m pip install -r requirements.txt "volatility3==2.28.2"
-python -B quickstart.py --windows --download
+vol --offline -p . -h
 ```
 
-The Windows example needs 2.7 GiB of free space. The command downloads a Windows 10 test image and its symbols from the Volatility Foundation, verifies their SHA-256 hashes and runs the scans offline. [Already have the files?](docs/REPRODUCIBILITY.md#quick-preparation-for-either-sample)
+**For comparisons**, pass `-p .` only on the MemTruth run. The dot points to the directory containing [memtruth/](memtruth/). If `vol` is outside your PATH, use `python -B tools/vol_cli.py` in its place.
 
-The helper runs Volatility’s own scanner on Microsoft Edge, then repeats the search with MemTruth. In this image, the same string appears at all 49 original addresses and 111 additional ones.
+**For regular use**, you can [copy the package into a separate Volatility checkout](docs/USAGE.md#copy-the-package-into-a-separate-checkout). A permanent installation also affects ordinary scans. Keep a clean installation for the baseline.
+
+## Quick start
+
+Choose one of the Volatility Foundation’s public test images. The helper downloads the selected image and symbols, checks their hashes, then runs Volatility offline.
+
+| Example | Command | Working space |
+|---|---|---:|
+| Windows 10 · Microsoft Edge | `python -B quickstart.py --windows --download` | 2.7 GiB |
+| Debian · initial process | `python -B quickstart.py --download` | 700 MiB |
+
+Already have the [two images on Drive](https://drive.google.com/drive/folders/1oPwuI3I88y6yaThdxLIG5O64TxVRd4i1?usp=drive_link)? Get the [matching symbols](sample/README.md#images-and-symbols) and replace `--download` with `--archives ../Samples`. The Drive folder contains only the images.
+
+### Example output
+
+The Windows example searches for a string found in many executable headers. In this capture, `windows.pslist` identifies Microsoft Edge as `msedge.exe` with process ID 3952.
 
 ```text
+[PASS] windows PID 3952 | 'This program cannot be run'
 Stock 49   MemTruth 160   Retained 49   Added 111   Lost 0
 ```
 
-Open the printed `windows-audit.json` path to inspect the added matches. Keep `run.log` alongside the results. The [separate mapping check](docs/validation/Windows-Peers.md) explains why five page assignments remain unresolved.
+All 49 original addresses remained. The helper read the string at the 111 additional physical locations. A [separate comparison with other processes](docs/validation/Windows-Peers.md) supported 106 page assignments and left five unresolved. Each match counts one address containing the string.
 
-**For a smaller example**, run `python -B quickstart.py --download` with 700 MiB free. On Debian, the original 29 addresses remain and four new matches share a single page. You can [read one of those matches by hand](docs/Sample-Outputs.md#debian).
+### Run Volatility directly
 
-## Run Volatility directly
-
-After preparing Windows, these commands repeat the same query on `msedge.exe` (process ID 3952 in this capture). The second adds only `-p .`. The dot points to the directory containing `memtruth/`.
+After the Windows quick start, repeat the search yourself. Only the second command loads MemTruth.
 
 ```console
 vol --offline -q -r json -s ../ci-win/symbols -f ../ci-win/win-10_19041-2025_03.dmp windows.vadyarascan --pid 3952 --yara-string "This program cannot be run"
 vol --offline -q -r json -s ../ci-win/symbols -p . -f ../ci-win/win-10_19041-2025_03.dmp windows.vadyarascan --pid 3952 --yara-string "This program cannot be run"
 ```
 
-If `vol` is outside your PATH, use `python -B tools/vol_cli.py` in its place. See [reproduction instructions](docs/REPRODUCIBILITY.md) for Debian, custom archive paths and a Volatility checkout.
+For the smaller example, see the [Debian commands](sample/VALIDATION.md#linux-ci) and [check one match by hand](sample/RESULTS.md#debian).
 
-## Choose a report
+## Plugins
 
 | Question | Windows | Linux |
 |---|---|---|
-| How many sampled executable pages were readable? | `memtruth.windows.observability` | `memtruth.linux.observability` |
-| Which observations disagree? | `memtruth.windows.smearaudit` | `memtruth.linux.smearaudit` |
-| Where does code differ from a file copy in RAM? | `memtruth.windows.cowdiff` | `memtruth.linux.cowdiff` |
+| How much executable memory could I read? | [`memtruth.windows.observability`](docs/USAGE.md#observability) | [`memtruth.linux.observability`](docs/USAGE.md#observability) |
+| Which mappings disagree? | [`memtruth.windows.smearaudit`](docs/USAGE.md#smearaudit) | [`memtruth.linux.smearaudit`](docs/USAGE.md#smearaudit) |
+| Where do process and reference bytes differ? | [`memtruth.windows.cowdiff`](docs/USAGE.md#cowdiff) | [`memtruth.linux.cowdiff`](docs/USAGE.md#cowdiff) |
 
-The [field guide](docs/Field-Guide.md) saves all three reports for a process. [Reading reports](docs/Reading-Reports.md) explains coverage and empty results.
+For example, after the Windows quick start, inspect the same browser process.
 
-## Load MemTruth for later work
+```console
+vol --offline -p . -s ../ci-win/symbols -f ../ci-win/win-10_19041-2025_03.dmp memtruth.windows.cowdiff --pid 3952
+```
 
-Use `-p .` per command for comparisons. After benchmarking, you can instead copy the entire [memtruth/](memtruth/) folder into `volatility3/plugins/` and omit `-p`. Check that `vol --offline -h` lists all six plugins. A permanent copy affects ordinary scans, so use a clean installation when collecting a baseline.
+[Save three HTML reports](docs/USAGE.md#run-the-three-reports) · [Interpret an empty result](docs/Reading-Reports.md) · [Review the experiments](docs/README.md#validation)
 
-[Documentation and evidence](docs/README.md) · [License](LICENSE)
+## Scope and testing
 
-Vu Bao Tri Lam (tlam) · InfosecPTIT · Individual entry, 2026 Volatility Plugin Contest
+The examples use x86-64 captures with matching kernel symbols. MemTruth works through Volatility’s process layers. Plugins that read physical memory directly may see no change. A recovered string alone cannot establish that a process executed the bytes.
+
+To run tests and check plugin discovery without a RAM image, use `python -B tools/verify.py --offline`.
+
+## Author and license
+
+Vu Bao Tri Lam (tlam) · InfosecPTIT · Individual entry, [2026 Volatility Plugin Contest](https://volatilityfoundation.org/volatility-plugin-contest/)
+
+[Volatility Software License 1.0](LICENSE) · [Sample sources and attribution](sample/README.md)
 
 MemTruth code submission · Donated under VFI Individual Contributor Licensing Agreement

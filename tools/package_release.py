@@ -1,4 +1,4 @@
-"""build a zip from the release manifest with stable metadata."""
+"""Build the public ZIP or add the contest paper on explicit request."""
 import argparse
 import hashlib
 import os
@@ -12,13 +12,10 @@ PREFIX = "MemTruth/"
 RELEASE_FILES = tuple(sorted("""
 LICENSE
 README.md
-docs/Field-Guide.md
+docs/USAGE.md
 docs/README.md
-docs/REPRODUCIBILITY.md
 docs/Reading-Reports.md
-docs/Sample-Data.md
-docs/Sample-Outputs.md
-docs/WRITEUP.md
+docs/TECHNICAL_DETAILS.md
 docs/data/Control-Results.json
 docs/data/EVIDENCE.json
 docs/data/Held-Out-Results.json
@@ -58,6 +55,10 @@ memtruth/windows/observability.py
 memtruth/windows/smearaudit.py
 quickstart.py
 requirements.txt
+sample/README.md
+sample/RESULTS.md
+sample/SHA256SUMS
+sample/VALIDATION.md
 tests/test_audit.py
 tests/test_controls.py
 tests/test_grading.py
@@ -88,12 +89,13 @@ tools/vol_cli.py
 """.split()))
 
 
-def build_release_zip(root_dir, out_zip):
+def build_release_zip(root_dir, out_zip, *, include_paper=False):
+    files = RELEASE_FILES + (("docs/MemTruth.pdf",) if include_paper else ())
     root = Path(root_dir).resolve()
     out = Path(out_zip).absolute()
     if out.suffix.lower() != ".zip":
         raise ValueError("The destination must be a .zip file")
-    for name in RELEASE_FILES:
+    for name in files:
         src = root / name
         if not src.is_file() or src.resolve() != src:
             raise ValueError(f"Missing or redirected release file: {name}")
@@ -103,25 +105,28 @@ def build_release_zip(root_dir, out_zip):
         temp = Path(stream.name)
     try:
         with zipfile.ZipFile(temp, "w") as archive:
-            for name in RELEASE_FILES:
+            for name in files:
                 entry = zipfile.ZipInfo(PREFIX + name, date_time=(1980, 1, 1, 0, 0, 0))
                 entry.create_system = 3
                 entry.external_attr = 0o100644 << 16
                 archive.writestr(entry, (root / name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
         with zipfile.ZipFile(temp) as archive:
-            if archive.testzip() is not None or archive.namelist() != [PREFIX + n for n in RELEASE_FILES]:
+            if archive.testzip() is not None or archive.namelist() != [PREFIX + n for n in files]:
                 raise ValueError("Archive verification failed")
         digest = hashlib.sha256(temp.read_bytes()).hexdigest()
         os.replace(temp, out)
     finally:
         temp.unlink(missing_ok=True)
-    return len(RELEASE_FILES), out.stat().st_size, digest
+    return len(files), out.stat().st_size, digest
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default="./dist/MemTruth.zip")
+    parser.add_argument("--include-paper", action="store_true", help="Include the local contest paper from docs/MemTruth.pdf")
     args = parser.parse_args()
-    count, size, sha256 = build_release_zip(Path(__file__).resolve().parents[1], args.out)
+    count, size, sha256 = build_release_zip(
+        Path(__file__).resolve().parents[1], args.out, include_paper=args.include_paper
+    )
     print(f"Packaged {count} files -> {args.out} ({size:,} bytes)")
     print(f"SHA-256: {sha256}")

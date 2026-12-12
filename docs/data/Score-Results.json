@@ -1,0 +1,1209 @@
+{
+  "historical_software": {
+    "memtruth": "1.2.3",
+    "volatility": "2.28.2",
+    "python": "3.11.9"
+  },
+  "image_sha256": {
+    "cs1": "f47a19f1bf7d67871374997980d94093e962afc7bdb725642ada3935ab075dd2",
+    "cs2": "4847e71fad6b5682c552c1195be3eab613b672b8ef604c7b935e73d05ee06115",
+    "deb12-6.1.190-default": "8875a7ac7d30a633cf713a263a37c39dbf783abae03f860cd9b5d11bc45a806f",
+    "deb12-6.6.162-containers": "8a76b81d8de4e9e8d2398ba85f5a85db5bfeabed0bec2370b00d3b69630ca72f",
+    "deb12-6.6.162-default": "7688f7c86dd066ecdbd5472184ff75c1777a7c6f72be3159f4920e44740be8c6",
+    "deb12-6.6.162-pti-on": "1d0a4886e28961db6b9285d845dc1bea3f30bfcdf77c03c757725a41590b6237",
+    "deb13-6.12.115-containers": "d441072d35fda5c4c979eb897e88796cf9f2eabd72a2952f8ec13c24b7a591aa",
+    "deb13-7.2.12-containers": "331f94bfb6ddeccc938a1211225a14e7a4d20b895e38ae4ac637512da432216a",
+    "htb": "1a386b8fe58f9d4c55e2851268648d1965ed576c052eecec9fef195b336fce0c",
+    "linCI": "8ce57b7c7b423173ce970fe8f51e7016c04ef1b4a5f73d5c5f1001d5c18780bc",
+    "red": "2b3cedfd0b0573e174ab97d38f8cde09fa7c8d3154205cde514aee6e7cc4c9d2",
+    "win11": "0f00815b8f78f30a63d742c73152474b2a3c35183dbb1d92c8fc6a81fa3de9f1",
+    "winCI": "ef92b50aa2ba2f830e3f816eb55ed8d15b0658fdfff0ab7af8adb68f2c8da460"
+  },
+  "cases": [
+    {
+      "image": "deb12-6.1.190-default",
+      "pid": 1,
+      "candidates": 605,
+      "distinct_pfns": 605,
+      "inputs": {
+        "os_name": "Linux",
+        "smear_frames": 0,
+        "checked_frames": 605,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 605,
+        "unblind_exec_ok": 847,
+        "total_exec_pages": 917,
+        "smear_clock_sec": null
+      },
+      "reported": [
+        [
+          91.49,
+          "A"
+        ],
+        [
+          98.09,
+          "A+"
+        ]
+      ],
+      "exact_matches": [
+        287,
+        287
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "deb12-6.6.162-containers",
+      "pid": 1,
+      "candidates": 605,
+      "distinct_pfns": 605,
+      "inputs": {
+        "os_name": "Linux",
+        "smear_frames": 0,
+        "checked_frames": 605,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 605,
+        "unblind_exec_ok": 875,
+        "total_exec_pages": 917,
+        "smear_clock_sec": null
+      },
+      "reported": [
+        [
+          91.49,
+          "A"
+        ],
+        [
+          98.85,
+          "A+"
+        ]
+      ],
+      "exact_matches": [
+        287,
+        287
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "deb12-6.6.162-default",
+      "pid": 1,
+      "candidates": 607,
+      "distinct_pfns": 607,
+      "inputs": {
+        "os_name": "Linux",
+        "smear_frames": 0,
+        "checked_frames": 607,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 607,
+        "unblind_exec_ok": 847,
+        "total_exec_pages": 917,
+        "smear_clock_sec": null
+      },
+      "reported": [
+        [
+          91.55,
+          "A"
+        ],
+        [
+          98.09,
+          "A+"
+        ]
+      ],
+      "exact_matches": [
+        287,
+        287
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "deb12-6.6.162-pti-on",
+      "pid": 1,
+      "candidates": 607,
+      "distinct_pfns": 607,
+      "inputs": {
+        "os_name": "Linux",
+        "smear_frames": 0,
+        "checked_frames": 607,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 607,
+        "unblind_exec_ok": 847,
+        "total_exec_pages": 917,
+        "smear_clock_sec": null
+      },
+      "reported": [
+        [
+          91.55,
+          "A"
+        ],
+        [
+          98.09,
+          "A+"
+        ]
+      ],
+      "exact_matches": [
+        287,
+        287
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "deb13-6.12.115-containers",
+      "pid": 1,
+      "candidates": 644,
+      "distinct_pfns": 644,
+      "inputs": {
+        "os_name": "Linux",
+        "smear_frames": 0,
+        "checked_frames": 644,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 644,
+        "unblind_exec_ok": 933,
+        "total_exec_pages": 1003,
+        "smear_clock_sec": null
+      },
+      "reported": [
+        [
+          91.05,
+          "A"
+        ],
+        [
+          98.26,
+          "A+"
+        ]
+      ],
+      "exact_matches": [
+        313,
+        313
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "deb13-7.2.12-containers",
+      "pid": 1,
+      "candidates": 664,
+      "distinct_pfns": 664,
+      "inputs": {
+        "os_name": "Linux",
+        "smear_frames": 0,
+        "checked_frames": 664,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 664,
+        "unblind_exec_ok": 1003,
+        "total_exec_pages": 1003,
+        "smear_clock_sec": null
+      },
+      "reported": [
+        [
+          91.55,
+          "A"
+        ],
+        [
+          100.0,
+          "A+"
+        ]
+      ],
+      "exact_matches": [
+        313,
+        313
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "htb",
+      "pid": 1,
+      "candidates": 408,
+      "distinct_pfns": 408,
+      "inputs": {
+        "os_name": "Linux",
+        "smear_frames": 0,
+        "checked_frames": 408,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 408,
+        "unblind_exec_ok": 1010,
+        "total_exec_pages": 1010,
+        "smear_clock_sec": null
+      },
+      "reported": [
+        [
+          85.1,
+          "B"
+        ],
+        [
+          100.0,
+          "A+"
+        ]
+      ],
+      "exact_matches": [
+        0,
+        248
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "linCI",
+      "pid": 1,
+      "candidates": 77,
+      "distinct_pfns": 77,
+      "inputs": {
+        "os_name": "Linux",
+        "smear_frames": 0,
+        "checked_frames": 77,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 0,
+        "meta_total": 1,
+        "stock_exec_ok": 77,
+        "unblind_exec_ok": 148,
+        "total_exec_pages": 185,
+        "smear_clock_sec": null
+      },
+      "reported": [
+        [
+          70.41,
+          "C"
+        ],
+        [
+          80.0,
+          "B"
+        ]
+      ],
+      "exact_matches": [
+        29,
+        33
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "cs1",
+      "pid": 2956,
+      "candidates": 0,
+      "distinct_pfns": 0,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 0,
+        "checked_frames": 0,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 0,
+        "meta_total": 1,
+        "stock_exec_ok": 0,
+        "unblind_exec_ok": 3144,
+        "total_exec_pages": 13845,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          null,
+          "N/A"
+        ],
+        [
+          null,
+          "N/A"
+        ]
+      ],
+      "exact_matches": [
+        3,
+        47
+      ],
+      "current_status": "INSUFFICIENT_SAMPLE_NO_MMU_COMPARISONS"
+    },
+    {
+      "image": "cs1",
+      "pid": 3160,
+      "candidates": 1220,
+      "distinct_pfns": 1057,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 32,
+        "checked_frames": 1072,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 1703,
+        "unblind_exec_ok": 8985,
+        "total_exec_pages": 20102,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          49.24,
+          "F"
+        ],
+        [
+          58.29,
+          "D"
+        ]
+      ],
+      "exact_matches": null,
+      "current_status": "INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "cs2",
+      "pid": 3248,
+      "candidates": 567,
+      "distinct_pfns": 540,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 69,
+        "checked_frames": 540,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 689,
+        "unblind_exec_ok": 3825,
+        "total_exec_pages": 6644,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          47.59,
+          "F"
+        ],
+        [
+          59.39,
+          "D"
+        ]
+      ],
+      "exact_matches": [
+        22,
+        111
+      ],
+      "current_status": "INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "cs2",
+      "pid": 6344,
+      "candidates": 5446,
+      "distinct_pfns": 5441,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 7,
+        "checked_frames": 5441,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 8489,
+        "unblind_exec_ok": 12721,
+        "total_exec_pages": 20575,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          80.29,
+          "B"
+        ],
+        [
+          85.43,
+          "B"
+        ]
+      ],
+      "exact_matches": null,
+      "current_status": "INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "red",
+      "pid": 3580,
+      "candidates": 2212,
+      "distinct_pfns": 2211,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 0,
+        "checked_frames": 2211,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 3175,
+        "unblind_exec_ok": 9133,
+        "total_exec_pages": 21238,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          78.74,
+          "B"
+        ],
+        [
+          85.75,
+          "B"
+        ]
+      ],
+      "exact_matches": null,
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "red",
+      "pid": 5896,
+      "candidates": 53,
+      "distinct_pfns": 31,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 25,
+        "checked_frames": 36,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 0,
+        "meta_total": 1,
+        "stock_exec_ok": 74,
+        "unblind_exec_ok": 1332,
+        "total_exec_pages": 4011,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          30.46,
+          "F"
+        ],
+        [
+          38.3,
+          "F"
+        ]
+      ],
+      "exact_matches": [
+        1,
+        47
+      ],
+      "current_status": "INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "win11",
+      "pid": 3244,
+      "candidates": 5431,
+      "distinct_pfns": 5430,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 0,
+        "checked_frames": 5430,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 7934,
+        "unblind_exec_ok": 13282,
+        "total_exec_pages": 23689,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          83.37,
+          "B"
+        ],
+        [
+          89.02,
+          "A"
+        ]
+      ],
+      "exact_matches": [
+        285,
+        354
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "winCI",
+      "pid": 3952,
+      "candidates": 3801,
+      "distinct_pfns": 3801,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 0,
+        "checked_frames": 3801,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 5158,
+        "unblind_exec_ok": 20173,
+        "total_exec_pages": 27931,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          79.62,
+          "B"
+        ],
+        [
+          93.06,
+          "A"
+        ]
+      ],
+      "exact_matches": [
+        49,
+        160
+      ],
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "winCI",
+      "pid": 4912,
+      "candidates": 2341,
+      "distinct_pfns": 2341,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 0,
+        "checked_frames": 2341,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 1,
+        "meta_total": 1,
+        "stock_exec_ok": 3423,
+        "unblind_exec_ok": 7505,
+        "total_exec_pages": 19913,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          79.3,
+          "B"
+        ],
+        [
+          84.42,
+          "B"
+        ]
+      ],
+      "exact_matches": null,
+      "current_status": "NO_INCONSISTENCY_OBSERVED"
+    },
+    {
+      "image": "cs2",
+      "pid": null,
+      "candidates": 165708,
+      "distinct_pfns": 44026,
+      "inputs": {
+        "os_name": "Windows",
+        "smear_frames": 306,
+        "checked_frames": 165668,
+        "list_breaks": 0,
+        "fd_conflicts": 0,
+        "meta_observed": 181,
+        "meta_total": 191,
+        "stock_exec_ok": 290764,
+        "unblind_exec_ok": 623201,
+        "total_exec_pages": 1216703,
+        "smear_clock_sec": 0.0
+      },
+      "reported": [
+        [
+          74.71,
+          "C"
+        ],
+        [
+          81.54,
+          "B"
+        ]
+      ],
+      "exact_matches": null,
+      "current_status": "INCONSISTENCY_OBSERVED"
+    }
+  ],
+  "debian_threshold_check": {
+    "image": "linCI",
+    "prior_commit": "7b4a19208718192a31c9ca53b8856c970ed5261d",
+    "positive_pids": 133,
+    "pids_with_mm": 94,
+    "cases": [
+      {
+        "pid": 1,
+        "candidates": 77,
+        "distinct_pfns": 77,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 77,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 0,
+          "meta_total": 1,
+          "stock_exec_ok": 77,
+          "unblind_exec_ok": 148,
+          "total_exec_pages": 185,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            70.41,
+            "C"
+          ],
+          [
+            80.0,
+            "B"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 322,
+        "candidates": 102,
+        "distinct_pfns": 102,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 102,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 102,
+          "unblind_exec_ok": 194,
+          "total_exec_pages": 239,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            85.67,
+            "B"
+          ],
+          [
+            95.29,
+            "A+"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 468,
+        "candidates": 41,
+        "distinct_pfns": 41,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 41,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 41,
+          "unblind_exec_ok": 194,
+          "total_exec_pages": 239,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            79.29,
+            "B"
+          ],
+          [
+            95.29,
+            "A+"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 469,
+        "candidates": 41,
+        "distinct_pfns": 41,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 41,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 41,
+          "unblind_exec_ok": 194,
+          "total_exec_pages": 239,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            79.29,
+            "B"
+          ],
+          [
+            95.29,
+            "A+"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 1752,
+        "candidates": 59,
+        "distinct_pfns": 59,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 59,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 59,
+          "unblind_exec_ok": 158,
+          "total_exec_pages": 225,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            81.56,
+            "B"
+          ],
+          [
+            92.56,
+            "A"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 1784,
+        "candidates": 88,
+        "distinct_pfns": 88,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 88,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 88,
+          "unblind_exec_ok": 164,
+          "total_exec_pages": 238,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            84.24,
+            "B"
+          ],
+          [
+            92.23,
+            "A"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 1798,
+        "candidates": 27,
+        "distinct_pfns": 27,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 27,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 27,
+          "unblind_exec_ok": 170,
+          "total_exec_pages": 242,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            77.79,
+            "C"
+          ],
+          [
+            92.56,
+            "A"
+          ]
+        ],
+        "current_status": "INSUFFICIENT_SAMPLE_TOO_FEW_MMU_COMPARISONS"
+      },
+      {
+        "pid": 2057,
+        "candidates": 120,
+        "distinct_pfns": 120,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 120,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 120,
+          "unblind_exec_ok": 200,
+          "total_exec_pages": 291,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            85.31,
+            "B"
+          ],
+          [
+            92.18,
+            "A"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2157,
+        "candidates": 45,
+        "distinct_pfns": 45,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 45,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 45,
+          "unblind_exec_ok": 104,
+          "total_exec_pages": 139,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            83.09,
+            "B"
+          ],
+          [
+            93.71,
+            "A"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2178,
+        "candidates": 94,
+        "distinct_pfns": 94,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 94,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 94,
+          "unblind_exec_ok": 251,
+          "total_exec_pages": 293,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            83.02,
+            "B"
+          ],
+          [
+            96.42,
+            "A+"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2254,
+        "candidates": 167,
+        "distinct_pfns": 167,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 167,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 167,
+          "unblind_exec_ok": 317,
+          "total_exec_pages": 420,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            84.94,
+            "B"
+          ],
+          [
+            93.87,
+            "A"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2344,
+        "candidates": 13,
+        "distinct_pfns": 13,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 13,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 0,
+          "meta_total": 1,
+          "stock_exec_ok": 13,
+          "unblind_exec_ok": 164,
+          "total_exec_pages": 193,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            61.68,
+            "D"
+          ],
+          [
+            81.24,
+            "B"
+          ]
+        ],
+        "current_status": "INSUFFICIENT_SAMPLE_TOO_FEW_MMU_COMPARISONS"
+      },
+      {
+        "pid": 2363,
+        "candidates": 370,
+        "distinct_pfns": 370,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 370,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 370,
+          "unblind_exec_ok": 704,
+          "total_exec_pages": 930,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            84.95,
+            "B"
+          ],
+          [
+            93.92,
+            "A"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2388,
+        "candidates": 191,
+        "distinct_pfns": 191,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 191,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 191,
+          "unblind_exec_ok": 289,
+          "total_exec_pages": 319,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            89.97,
+            "A"
+          ],
+          [
+            97.65,
+            "A+"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2390,
+        "candidates": 36,
+        "distinct_pfns": 36,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 36,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 36,
+          "unblind_exec_ok": 289,
+          "total_exec_pages": 319,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            77.82,
+            "C"
+          ],
+          [
+            97.65,
+            "A+"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2393,
+        "candidates": 315,
+        "distinct_pfns": 315,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 315,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 315,
+          "unblind_exec_ok": 481,
+          "total_exec_pages": 552,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            89.27,
+            "A"
+          ],
+          [
+            96.78,
+            "A+"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2403,
+        "candidates": 242,
+        "distinct_pfns": 242,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 242,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 242,
+          "unblind_exec_ok": 452,
+          "total_exec_pages": 650,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            84.31,
+            "B"
+          ],
+          [
+            92.38,
+            "A"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2425,
+        "candidates": 321,
+        "distinct_pfns": 321,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 321,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 321,
+          "unblind_exec_ok": 628,
+          "total_exec_pages": 760,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            85.56,
+            "B"
+          ],
+          [
+            95.66,
+            "A+"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2440,
+        "candidates": 430,
+        "distinct_pfns": 430,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 430,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 430,
+          "unblind_exec_ok": 787,
+          "total_exec_pages": 1012,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            85.62,
+            "B"
+          ],
+          [
+            94.44,
+            "A"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      },
+      {
+        "pid": 2450,
+        "candidates": 89,
+        "distinct_pfns": 89,
+        "inputs": {
+          "os_name": "Linux",
+          "smear_frames": 0,
+          "checked_frames": 89,
+          "list_breaks": 0,
+          "fd_conflicts": 0,
+          "meta_observed": 1,
+          "meta_total": 1,
+          "stock_exec_ok": 89,
+          "unblind_exec_ok": 129,
+          "total_exec_pages": 249,
+          "smear_clock_sec": null
+        },
+        "reported": [
+          [
+            83.94,
+            "B"
+          ],
+          [
+            87.95,
+            "B"
+          ]
+        ],
+        "current_status": "NO_INCONSISTENCY_OBSERVED"
+      }
+    ]
+  }
+}

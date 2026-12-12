@@ -24,7 +24,8 @@ These are separate experiments. An address, a page, a mapping and a changed byte
 | Do other processes support the new mappings? | [Windows](validation/Windows-Peers.md) · [Linux](validation/Peer-Checks.md) | [Windows](data/Windows-Peers.json) · [Linux](data/Peer-Results.json) |
 | Can fallback recover a mapping hidden for the test? | [Withheld page entries](validation/Held-Out.md) | [Recorded outcomes](data/Held-Out-Results.json) |
 | Why did a filtered CoWDiff scan return nothing? | [Controls](validation/Control-Study.md) | [Coverage and counts](data/Control-Results.json) |
-| What does the grade measure? | [Scoring and denominators](validation/Score-Checks.md) | [Linux results](data/Linux-Results.json) |
+| Do reported ranges agree with separate page reads? | [Windows byte checks](validation/Peer-Bytes.md) | [Independent reader](../tools/peer_bytes.py) |
+| What does the grade measure? | [Scoring and denominators](validation/Score-Checks.md) | [Recorded inputs and sensitivity checks](data/Score-Results.json) |
 | What changes on other images? | [Windows 11](validation/Windows-11.md) · [Six Linux images](validation/Linux-Extension.md) | [Windows](data/Windows-11-Results.json) · [Linux inputs](data/Linux-Inputs.json) |
 | Does the framework revision matter? | [Development build](validation/Develop-Check.md) | [Prior work and compatibility](validation/Upstream-Notes.md) |
 

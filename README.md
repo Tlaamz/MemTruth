@@ -76,6 +76,14 @@ vol --offline -p . -s ../ci-win/symbols -f ../ci-win/win-10_19041-2025_03.dmp me
 
 [Save three HTML reports](docs/USAGE.md#run-the-three-reports) · [Interpret an empty result](docs/Reading-Reports.md) · [Review the experiments](docs/README.md#validation)
 
+### What to trust in the report
+
+Read the [comparison counts](docs/validation/Control-Study.md) before interpreting an empty table. On the Foundation Windows sample the destination filter removed all 153 changed ranges. On the Foundation Debian sample no eligible pair reached byte comparison. Those empty tables answer different questions.
+
+[Observability](docs/validation/Score-Checks.md) shows how many mappings supported each grade. It withholds both grades below 31 assessed mappings. In a [controlled Linux example](docs/validation/Score-Checks.md#a-known-missing-mapping-can-still-score-a), a missing region reduced the sample size while the grade stayed at A+. Check the mapping list separately.
+
+For a case with a process lead, [repeat the PowerShell search](sample/RESULTS.md#processes-chosen-from-case-notes). One capture yielded 68 additional exact addresses. On the second capture the same query in PowerShell gained none.
+
 ## Scope and testing
 
 The examples use x86-64 captures with matching kernel symbols. MemTruth works through Volatility’s process layers. Plugins that read physical memory directly may see no change. A recovered string alone cannot establish that a process executed the bytes.

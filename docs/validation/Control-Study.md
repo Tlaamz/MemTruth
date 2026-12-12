@@ -1,16 +1,44 @@
 # CoWDiff controls on Windows and Linux
 
-On the Foundation Windows 10 image, CoWDiff compared **20 pairs of 4 KiB pages** across 120 selected tasks and reported **153 changed ranges in 11 tasks**. All 153 destinations resolved to file mappings. A second run with `--unbacked-only` retained zero. On CS2, PID 3248, both runs returned one seven-byte range with a private destination.
-
-A private destination merits review. Neither destination class establishes intent. The sample providers do not supply a label for every executable modification. These counts cannot estimate a false-positive rate, sensitivity or malware prevalence.
+CoWDiff can return an empty table for three different reasons. On Foundation Windows 10, filtering removed all 153 changed ranges. On Foundation Debian no pair qualified for comparison. On ForTrace, two distinct pairs qualified and their bytes matched.
 
 ## What each scan covered
 
-I used a development build of MemTruth 1.2.3 on 13 December 2026 with Volatility 3 v2.28.2, Python 3.11.9, Capstone 5.0.9 and Windows 11 x64. The scans were offline. I checked the decompressed image hashes before scanning. The [results](../data/Control-Results.json) contain only aggregate counts and process selections.
+I ran Volatility 3 v2.28.2 offline, once with the default settings and once with `--unbacked-only`. I selected every positive PID from stock `windows.pslist`. On Linux I used no PID filter and checked the task count against `linux.pslist`. These counts precede eligibility checks. A selected task can lack a user address space, readable process pages or a distinct reference.
 
-| Image and selection | Tasks | Same frame | Missing reference | Withheld | Pairs compared | Default rows | Strict rows |
+| Capture and `--case` | Tasks | Same frame | Missing reference | Withheld | Pairs compared | Default rows | Strict rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Foundation Windows 10, all positive PIDs | 120 | 217,812 | 8 | 0 | 20 | 153 | 0 |
+| Foundation Windows 10 (`winCI-cohort`) | 120 | 217,812 | 8 | 0 | 20 | 153 | 0 |
+| PassMark Windows 11 (`win11-cohort`) | 103 | 242,143 | 226 | 246 | 24 | 156 | 0 |
+| AsyncRAT (`asyncrat-cohort`) | 94 | 17,049 | 2,444 | 2,945 | 10 | 104 | 0 |
+| Cobalt Strike 1 (`cs1-cohort`) | 98 | 19,603 | 7,476 | 6,601 | 2 | 16 | 0 |
+| RedLine (`red-cohort`) | 100 | 48,902 | 2,702 | 1,445 | 9 | 71 | 0 |
+| Cobalt Strike 2 (`cs2-cohort`) | 192 | 487,267 | 140 | 533 | 12 | 86 | 1 |
+| 13Cubed Windows (`mini13-cohort`) | 157 | 193,526 | 23 | 0 | 0 | 0 | 0 |
+| Foundation Debian (`linCI-cohort`) | 133 | 61,285 | 0 | 0 | 0 | 0 | 0 |
+| Debian 5.15.225 (`deb515-cohort`) | 127 | 18,477 | 0 | 0 | 0 | 0 | 0 |
+| Severed (`htb-cohort`) | 238 | 234,693 | 0 | 0 | 0 | 0 | 0 |
+| ForTrace Ubuntu (`fortrace-cohort`) | 153 | 46,017 | 0 | 0 | 2 | 0 | 0 |
+| 13Cubed Ubuntu (`desktop13-cohort`) | 344 | 891,363 | 0 | 0 | 0 | 0 | 0 |
+
+The seven Windows captures yielded **77 byte comparisons** across 864 selected tasks. The five Linux captures yielded **two** across 995 tasks, both on ForTrace. There is still no real Linux example here with a confirmed executable byte difference. The six smaller checks below overlap this study or come from related lab workloads. I exclude them from these totals.
+
+- **Same frame** counts mappings that already refer to one physical frame. Multiple processes can map it. **Pairs compared** counts completed reads of distinct frames. One comparison may produce several changed ranges or none.
+- **Missing reference** counts failed page lookups. **Withheld** counts pages that failed the ownership check. The [complete counters](../data/Control-Results.json) also cover unreadable walks and other exclusions. These columns do not partition all executable pages.
+- **Strict rows** retain only resolved `private` or `anonymous` destinations. `filtered` means the filter removed all ranges. `insufficient_evidence` means there was no comparison. `no_difference_observed` applies only to the pairs actually compared.
+
+## What the changes mean
+
+On Foundation Windows 10, all 153 ranges in 11 tasks led to file mappings. A [separate reader](Peer-Bytes.md) reproduced their offsets and lengths, totaling 2,448 changed bytes. Twenty comparisons relied on just two reference frames. The rows are correlated.
+
+On CS2, 86 ranges became one. The surviving seven-byte difference in a security process (PID 3248) also matched a separate read. All 178 eligible peers agreed on the reference frame. The [PowerShell lead](../../sample/RESULTS.md#processes-chosen-from-case-notes) was PID 14484, a different process. A private destination alone does not establish malicious intent.
+
+I included CS2 after seeing the PID 3248 result. Running the complete process list removes a PID selection step but does not undo the choice of image. Scenario names describe workloads. They do not label each modified page. These counts cannot estimate sensitivity or false-positive rates.
+
+## Smaller checks
+
+| Capture and selection | Tasks | Same frame | Missing reference | Withheld | Pairs compared | Default rows | Strict rows |
+|---|---:|---:|---:|---:|---:|---:|---:|
 | Foundation Windows 10, PID 3952 | 1 | 13,636 | 1 | 0 | 1 | 1 | 0 |
 | PassMark Windows 11, PID 3244 | 1 | 15,585 | 1 | 0 | 0 | 0 | 0 |
 | Foundation Debian 3.2.57, PID 1 | 1 | 163 | 0 | 0 | 0 | 0 | 0 |
@@ -18,20 +46,17 @@ I used a development build of MemTruth 1.2.3 on 13 December 2026 with Volatility
 | Debian 12, 6.6.162, systemd group | 8 | 9,685 | 0 | 0 | 0 | 0 | 0 |
 | CS2, PID 3248 | 1 | 1,560 | 88 | 188 | 1 | 1 | 1 |
 
-The Foundation PID 3952 run is nested within the first row. It supplies a shorter check with one 16-byte range. CS2 was chosen because an earlier demonstration had found a private destination there. It is a repeatability check on a known observation. Do not pool these selections or treat them as independent trials.
-
-- **Same frame** counts mappings where the process and reference already pointed to the same physical frame. CoWDiff skipped a separate byte comparison. Multiple processes can map the same frame.
-- **Missing reference** counts page lookups without a usable reference. **Withheld** counts cases where the ownership check did not qualify the page for default comparison. The columns omit other skip conditions. They do not give a denominator for all executable pages.
-- **Pairs compared** counts completed reads of separate frames for byte comparison. A row describes a group of changed bytes. Several rows can arise from one pair. The 153 ranges summed to 2,448 changed bytes across those mappings.
-- **Strict** retains only resolved `private` or `anonymous` destinations. The Windows CI strict scans report `filtered`. The four zero-pair selections report `insufficient_evidence` in both views. Neither status asserts that a process was unmodified.
-
 The two Debian 12 images are default lab captures from [Linux Alternate-View](https://github.com/danitzhaki/linux-altview-samples/tree/e8a340830ac729d619dad92001db669ac8a21fc6). Their workloads share a lab. I used the unedited default variants, selected all `linux.pslist` rows whose `COMM` equalled `systemd` or began with `systemd-` and required PID 1. The 19,328 same-frame observations across those 16 tasks document the comparison boundary. They do not establish 19,328 independent negative examples.
 
 ## Repeat an individual check
 
-Run from the extracted package root. See [Foundation and CS2 inputs](../../sample/README.md), [PassMark](Windows-11.md) and [Debian setup](Linux-Extension.md). The tool checks the image against [the original input hashes](../data/EVIDENCE.json), [the PassMark result](../data/Windows-11-Results.json) or [the Debian manifest](../data/Linux-Inputs.json). Prepare the matching symbols first. Point `--symbols` at the directory containing `linux/` or `windows/`. Omit it for Windows if the framework already has the necessary symbols.
+Use the [sample guide](../../sample/README.md), [PassMark notes](Windows-11.md) and [Debian setup](Linux-Extension.md) to prepare matching images and symbols. The 5.15.225 default image comes from [Linux Alternate-View](https://github.com/danitzhaki/linux-altview-samples). [ForTrace](https://zenodo.org/records/8359194) and Severed used experimental local symbol files. Their digests are in the [manifest](../data/Control-Results.json). These symbols are not bundled. Skip cases where the input or symbols are unavailable.
+
+Run from the project root. Supply the directory containing `linux/` or `windows/` for `--symbols`. For the 13Cubed Linux case keep `memory.vmsn` beside `memory.vmem`. Check the companion file and symbol hashes separately. The tool verifies the main image before and after each run. The first two examples also compare the summary and, where recorded, the sorted PID set with the manifest.
 
 ```console
+python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case linCI-cohort --image ../ci/linux-sample-1.bin --symbols ../ci/symbols --check
+python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case cs1-cohort --image ../samples/ColbaltStrike_memdump.mem --symbols ../samples/symbols --check
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case winCI --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case winCI-cohort --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case win11 --image ../win11/Win11Dump.mem --symbols ../win11/symbols

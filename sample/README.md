@@ -77,9 +77,9 @@ The two images are unmodified test data. **Not a Contribution.** Copyright (C) 2
 
 The following studies use separate captures. Only the two Foundation examples above are in the Drive folder. Keep memory images and local reports outside Git.
 
-### Two Windows exercises on Zenodo
+### Three Windows exercises on Zenodo
 
-CS1 and CS2 are separate exercises. The [sample results](RESULTS.md) show three lost matches on CS1 and the change in mapped bases on CS2. Both exercises may require Volatility to fetch matching Windows symbols.
+The [process examples](RESULTS.md#processes-chosen-from-case-notes) use PowerShell on CS1 and CS2. AsyncRAT provides another complete process list for [CoWDiff](../docs/validation/Control-Study.md). The [sample results](RESULTS.md) show three lost matches on CS1 and the change in mapped bases on CS2. Both exercises may require Volatility to fetch matching Windows symbols.
 
 Daniel Jeremiah and Husnain Rafiq, [*Memory Forensics Attack Simulation Dataset*](https://doi.org/10.5281/zenodo.23575239), version 1.0.0, 20 July 2025. The [Zenodo record](https://zenodo.org/records/23575239) describes controlled Windows 10 simulations and lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I used the authors’ images without modifying their contents. CS2 requires one gzip decompression. The labels `cs1` and `cs2` are local shorthand.
 
@@ -87,9 +87,10 @@ Daniel Jeremiah and Husnain Rafiq, [*Memory Forensics Attack Simulation Dataset*
 |---|---|---:|---|
 | CS2, scenario 6 | [CobaltStrike_Injection_2.mem.gz](https://zenodo.org/api/records/23575239/files/CobaltStrike_Injection_2.mem.gz/content) | 1,792,176,431 | `1b65fb28914b9615acf72f6b022644e8fb6751afa78146f271671ab1e41c355a` |
 | CS2, PID 3248 | `CobaltStrike_Injection_2.mem` | 6,740,246,528 | `4847e71fad6b5682c552c1195be3eab613b672b8ef604c7b935e73d05ee06115` |
-| CS1, scenario 3, PID 2956 | [ColbaltStrike_memdump.mem](https://zenodo.org/api/records/23575239/files/ColbaltStrike_memdump.mem/content) | 2,147,483,648 | `f47a19f1bf7d67871374997980d94093e962afc7bdb725642ada3935ab075dd2` |
+| AsyncRAT | [AsyncRAT_Win10.mem](https://zenodo.org/api/records/23575239/files/AsyncRAT_Win10.mem/content) | 2,147,483,648 | `9897c64de8f3788ec88774ea8fd5945393035ac4105c9d88cedb57cc8a34ff0c` |
+| CS1, scenario 3, PIDs 2956 and 7300 | [ColbaltStrike_memdump.mem](https://zenodo.org/api/records/23575239/files/ColbaltStrike_memdump.mem/content) | 2,147,483,648 | `f47a19f1bf7d67871374997980d94093e962afc7bdb725642ada3935ab075dd2` |
 
-The spelling `ColbaltStrike` follows Zenodo. The local MD5 digests matched the [published record](https://zenodo.org/api/records/23575239) for the two downloads and the authors’ original MD5 for the decompressed CS2 file. Use SHA-256 above to check your copies. Public memory captures can still contain sensitive data. Keep them in a controlled analysis directory and share only the required results.
+The spelling `ColbaltStrike` follows Zenodo. The local MD5 digests matched the [published record](https://zenodo.org/api/records/23575239) for the CS1 and CS2 downloads and the authors’ original MD5 for the decompressed CS2 file. Use SHA-256 above to check your copies. Public memory captures can still contain sensitive data. Keep them in a controlled analysis directory and share only the required results.
 
 #### Reproduce CS2
 
@@ -110,6 +111,15 @@ python -B tools/verify.py --win-dump ../samples/CobaltStrike_Injection_2.mem --b
 ```
 
 These are exact byte matches in stock, opt-out, default and optional Windows modes. The [Foundation controls](VALIDATION.md) use different images and PIDs.
+
+### 13Cubed challenges
+
+Use the [challenge processes](RESULTS.md#processes-chosen-from-case-notes) to see what a small change in readable pages does to a search. Check the ZIP before extracting. The [control manifest](../docs/data/Control-Results.json) records the extracted digests under `mini13-cohort` and `desktop13-cohort`.
+
+| Source | Files to keep together | ZIP SHA-256 |
+|---|---|---|
+| [Mini Memory CTF](https://cdn.13cubed.com/downloads/mini_memory_ctf.zip) | `memdump.mem` and matching Windows symbols | `b0ed7f3de8365d129eabcf4084dd8943380b1cd953649fa13891abb94d044df0` |
+| [Linux challenge](https://cdn.13cubed.com/downloads/linux_challenge.zip) | `memory.vmem` next to `memory.vmsn`, plus [Ubuntu symbols](https://github.com/Abyss-W4tcher/volatility3-symbols/releases/download/isf-Ubuntu-amd64-6.5.0/Ubuntu_6.5.0-41-generic_6.5.0-41.41.22.04.2_amd64.json.xz) under `symbols/linux/` | `ca7f3f4c4638dcbf4b667e19d4406e4a3c5ca323abb42bf0e2a803ef711e4ec2` |
 
 ### Other measurements
 

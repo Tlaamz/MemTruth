@@ -39,12 +39,14 @@ If the prepared directory already exists, the helper reuses it offline. Repeat w
 
 Counts refer to distinct offsets whose decoded `Value` equals the ASCII query. On these two images every returned row must match. The verifier checks the image digest, confirms the PID with stock `pslist` and requires every stock address to survive in each mode.
 
-| Mode | Extra Volatility arguments | Check |
+| Mode | Extra Volatility arguments in the quick start | Check |
 |---|---|---|
 | Stock | None | Run the built-in scanner in bare Volatility. |
 | Opt-out | `-p . --memtruth-no-unblind` | Require byte-for-byte equality with stock JSON in this run. |
-| Default | `-p .` | Count retained, added and lost addresses. |
+| Default | `-p . --memtruth-provenance-log FILE` | Count retained, added and lost addresses. Log frame choices for the audit. |
 | Optional Windows | `-p . --memtruth-heal-smear` | Measure the substitution policy separately. |
+
+The helper enables `--audit-pages`. Only its default scan writes a provenance log (`results/windows-default.jsonl` or `results/linux-default.jsonl`). The [direct comparisons](#run-the-built-in-plugins-directly) omit logging and add only `-p .` to the second scan.
 
 Each run creates a fresh `run-…` directory inside the prepared folder. Check `run.log` for errors and warnings. In `results/`, open `windows-audit.json` or `linux-audit.json` and compare it with the [worked results](RESULTS.md). A failed check returns a nonzero exit status.
 
@@ -138,7 +140,15 @@ vol --offline -q -r memtruth_json -p . -f ../Samples/CobaltStrike_Injection_2.me
 vol --offline -q -r memtruth_json -p . -f ../Samples/CobaltStrike_Injection_2.mem memtruth.windows.observability --pid 3248
 ```
 
-Stock, default and optional Windows scans found 1, 90 and 91 distinct image bases. The corresponding `InLoad` counts were 1, 38 and 38. Estimated executable visibility rose from 10.37% to 57.57%. See [the report guide](../docs/Reading-Reports.md) for the distinction between changed ranges and compared page pairs.
+Stock, default and optional Windows scans found 1, 90 and 91 distinct image bases. The corresponding `InLoad` counts were 1, 38 and 38. For PID 3248, Observability reported 69 conflicts in 540 assessments.
+
+For the [capture-wide comparison](RESULTS.md#cs2-observability), omit the PID filter. This command saves the report beside the project. Choose a fresh output filename.
+
+```console
+vol --offline -q -r memtruth_html -p . -f ../Samples/CobaltStrike_Injection_2.mem memtruth.windows.observability > ../cs2-observability.html
+```
+
+Find `MMU conflicts / assessed` and `Distinct assessed PFN values`. The [report guide](../docs/Reading-Reports.md) explains why an assessment can count a frame already seen in another process.
 
 ### Severed on Linux
 

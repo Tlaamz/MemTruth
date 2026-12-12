@@ -1511,7 +1511,7 @@ class TestMemTruthInvariants(unittest.TestCase):
             compute_trust_scorecard("Linux", 2, 1, 0, 0, 0, 0, 0, 0, 0)
 
     def test70UnavailableClock(self):
-        args = ("Linux", 0, 30, 1, 0, 10, 10, 20, 30, 30)
+        args = ("Linux", 0, 31, 1, 0, 10, 10, 20, 31, 31)
         unknown = compute_trust_scorecard(*args)
         observed = compute_trust_scorecard(*args, smear_clock_sec=0.0)
         self.assertIsNone(unknown.smear_clock_sec)

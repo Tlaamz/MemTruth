@@ -1,4 +1,5 @@
-"""Synthetic controls for the Observability heuristic and its denominators."""
+"""Synthetic controls and recorded inputs for the Observability heuristic."""
+import json
 from pathlib import Path
 import struct
 import sys
@@ -58,15 +59,44 @@ class ScoreTests(unittest.TestCase):
             self.assertEqual(grade_from_score(threshold), above)
             self.assertEqual(grade_from_score(threshold - 0.01), below)
 
-    def testTinySampleCanStillScoreHighly(self):
+    def testTooFewAssessmentsPreservesCoverageAndWithholdsBothGrades(self):
         small = score(checked_frames=1)
-        self.assertEqual(small.stock_grade, score().stock_grade)
+        self.assertEqual(small.acquisition_class, "INSUFFICIENT_SAMPLE_TOO_FEW_MMU_COMPARISONS")
         rows = {k: (v, d) for k, v, d in score_rows(small, 1000, 1000, 1000, candidates=100)}
+        for key in ("Stock Vol3 Trust Grade", "MemTruth Unblinded Grade", "Acquisition Integrity Subscore"):
+            self.assertEqual(rows[key][0], "N/A")
         self.assertIn("Uncalibrated", rows["Stock Vol3 Trust Grade"][1])
         self.assertEqual(rows["MMU assessment coverage"][0], "1 / 100 (1.00%)")
         self.assertIn("Unresolved 99", rows["MMU assessment coverage"][1])
         self.assertIn("1 / 1000 (0.10%)", rows["MMU assessment coverage"][1])
-        self.assertEqual(score(checked_frames=1, smear_frames=1).stock_score_100, 70)
+        self.assertIn("31", rows["MMU assessment coverage"][1])
+
+    def testSingleConflictSaturationBoundary(self):
+        for checked in (1, 30):
+            for conflicts in (0, 1):
+                with self.subTest(checked=checked, conflicts=conflicts):
+                    card = score(checked_frames=checked, smear_frames=conflicts)
+                    self.assertEqual((card.stock_grade, card.unblinded_grade), ("N/A", "N/A"))
+                    self.assertEqual((card.integrity_subscore_60, card.stock_score_100,
+                                      card.unblinded_score_100, card.memtruth_lift_pts), (0, 0, 0, 0))
+                    self.assertEqual(card.smear_rate_pct, round(100 * conflicts / checked, 3))
+                    self.assertEqual(card.penalties["mmu_mismatch"], 30 if conflicts else 0)
+        first = score(checked_frames=31, smear_frames=1)
+        self.assertEqual(first.penalties["mmu_mismatch"], 29.81)
+        self.assertEqual((first.stock_score_100, first.stock_grade), (70.19, "C"))
+        self.assertEqual(score(checked_frames=31).stock_grade, "A+")
+
+    def testRecordedLinuxAssessmentCountsRetainThePublishedScores(self):
+        for assessed, pages, enhanced, metadata, expected in (
+            (77, 185, 148, 0, (70.41, 80.0)),
+            (605, 917, 847, 1, (91.49, 98.09)),
+            (607, 917, 847, 1, (91.55, 98.09)),
+        ):
+            with self.subTest(assessed=assessed):
+                card = score(os_name="Linux", checked_frames=assessed, smear_clock_sec=None,
+                             total_exec_pages=pages, stock_exec_ok=assessed, unblind_exec_ok=enhanced,
+                             meta_total=1, meta_observed=metadata)
+                self.assertEqual((card.stock_score_100, card.unblinded_score_100), expected)
 
     def testMissingDenominatorsAndMeasuredZero(self):
         for changes, missing in (
@@ -126,3 +156,95 @@ class ScoreTests(unittest.TestCase):
             rows = {k: v for _, (k, v, _) in obs.Observability._generator(ctx)}
         self.assertEqual(rows["Process link checks"], "1 / 2 (50.00%)")
         self.assertEqual(rows["Stock Vol3 Trust Grade"], "N/A")
+
+
+class RecordedScoreTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = Path(__file__).resolve().parents[1] / "docs" / "data"
+        cls.study = json.loads((cls.data / "Score-Results.json").read_bytes())
+
+    def testRecordedInputsAndWeightSensitivity(self):
+        cases = self.study["cases"]
+        self.assertEqual(len({(r["image"], r["pid"]) for r in cases}), 18)
+        self.assertEqual(len({r["image"] for r in cases}), 13)
+        changed = {15: 0, 35: 0}
+        graded = 0
+        for row in cases:
+            with self.subTest(image=row["image"], pid=row["pid"]):
+                x = row["inputs"]
+                card = compute_trust_scorecard(**x)
+                self.assertEqual(card.acquisition_class, row["current_status"])
+                self.assertLessEqual(row["distinct_pfns"], x["checked_frames"])
+                self.assertLessEqual(x["checked_frames"], row["candidates"])
+                self.assertLessEqual(row["candidates"], x["total_exec_pages"])
+                if card.stock_grade == "N/A":
+                    self.assertEqual(row["reported"], [[None, "N/A"], [None, "N/A"]])
+                    continue
+                graded += 1
+                expected = [[card.stock_score_100, card.stock_grade],
+                            [card.unblinded_score_100, card.unblinded_grade]]
+                self.assertEqual(row["reported"], expected)
+
+                # These captures have no structure or clock penalties. Rescale
+                # consistency before rounding so a cutoff cannot move by 0.01.
+                self.assertEqual(x["list_breaks"] + x["fd_conflicts"], 0)
+                self.assertIn(x["smear_clock_sec"], (0, None))
+                available = 45 if x["smear_clock_sec"] is None else 60
+                conflicts = x["smear_frames"]
+                loss = min(30, 4 + 800 * conflicts / x["checked_frames"]) if conflicts else 0
+                consistency = (available - loss) / available
+                metadata = 15 * x["meta_observed"] / x["meta_total"]
+                for weight in changed:
+                    base = (85 - weight) * consistency + metadata
+                    labels = [grade_from_score(round(base + weight * count / x["total_exec_pages"], 2))
+                              for count in (x["stock_exec_ok"], x["unblind_exec_ok"])]
+                    if labels != [card.stock_grade, card.unblinded_grade]:
+                        changed[weight] += 1
+        self.assertEqual(graded, 17)
+        self.assertEqual(changed, {15: 9, 35: 8})
+
+    def testExactMatchesUseTheSameImageAndPid(self):
+        def read(name):
+            return json.loads((self.data / name).read_bytes())
+
+        evidence = read("EVIDENCE.json")
+        hashes = {key: value["sha256"] for key, value in evidence["inputs"].items()}
+        hashes.update({item["name"]: item["sha256"] for item in read("Linux-Inputs.json")["images"]})
+        win11 = read("Windows-11-Results.json")
+        hashes["win11"] = win11["local_sha256"]["Win11Dump.mem"]
+        self.assertEqual(hashes, self.study["image_sha256"])
+        matches = {(r["image"], r["pid"]): [r["stock"]["literal_exact"], r["mem"]["literal_exact"]]
+                   for r in evidence["cases"] if r["mode"] == "mem"}
+        scanner = win11["scans"]["windows.vadyarascan"]
+        matches["win11", win11["pid"]] = [scanner[k]["unique"] for k in ("stock", "default")]
+        for row in read("Linux-Results.json"):
+            matches[Path(row["image"]).stem, row["pid"]] = [row[k]["exact"] for k in ("stock", "default")]
+        for case in self.study["cases"]:
+            self.assertEqual(matches.get((case["image"], case["pid"])), case["exact_matches"])
+
+    def testDebianThresholdReplay(self):
+        study = self.study["debian_threshold_check"]
+        rows = study["cases"]
+        self.assertEqual(len({row["pid"] for row in rows}), 20)
+        withheld = {}
+        for row in rows:
+            with self.subTest(pid=row["pid"]):
+                x = row["inputs"]
+                self.assertEqual(x["smear_frames"] + x["list_breaks"] + x["fd_conflicts"], 0)
+                self.assertIsNone(x["smear_clock_sec"])
+                previous = []
+                for count in (x["stock_exec_ok"], x["unblind_exec_ok"]):
+                    total = 60 + 15 * x["meta_observed"] / x["meta_total"]
+                    value = round(total + 25 * count / x["total_exec_pages"], 2)
+                    previous.append([value, grade_from_score(value)])
+                self.assertEqual(row["reported"], previous)
+                card = compute_trust_scorecard(**x)
+                self.assertEqual(card.acquisition_class, row["current_status"])
+                if x["checked_frames"] < 31:
+                    withheld[row["pid"]] = x["checked_frames"]
+                    self.assertEqual((card.stock_grade, card.unblinded_grade), ("N/A", "N/A"))
+                else:
+                    self.assertEqual(previous, [[card.stock_score_100, card.stock_grade],
+                                                [card.unblinded_score_100, card.unblinded_grade]])
+        self.assertEqual(withheld, {1798: 27, 2344: 13})

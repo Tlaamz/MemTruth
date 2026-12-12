@@ -48,7 +48,7 @@ vol --offline -p . -s ../ci-win/symbols -f ../ci-win/win-10_19041-2025_03.dmp me
 vol --offline -p . -s ../ci/symbols -f ../ci/linux-sample-1.bin memtruth.linux.observability --pid 1
 ```
 
-Read `Metric`, `Value` and `Evidence / Detail` together. Compare assessed pages with candidates and check unresolved counts. The [grade](validation/Score-Checks.md) is a heuristic for the sampled mappings. `N/A` means the measurement was unavailable.
+Read `Metric`, `Value` and `Evidence / Detail` together. Compare assessed pages with candidates and check unresolved counts. Read the counts before the [grade](validation/Score-Checks.md). Both grades show `N/A` for fewer than 31 assessed MMU mappings or a missing required denominator. Several mappings may share a frame. The grade describes this sample and reading policy. It cannot tell you the probability that a capture is complete.
 
 ### SmearAudit
 
@@ -88,7 +88,7 @@ Loading MemTruth lets eligible process reads try a file page from the capture wh
 | `--memtruth-no-unblind` | Bypass transparent fallback for built-in plugins. |
 | `--memtruth-linux-exec-only` | Restrict Linux cache fallback to mappings with a confirmed executable flag. Ordinary translations remain available. |
 | `--memtruth-heal-smear` | On Windows, substitute a reference or decline certain inconsistent reads. This changes the read view and can remove matches. The image stays unchanged. |
-| `--memtruth-provenance-log FILE` | Write fallback decisions and refusals as JSON Lines. Choose a fresh file. Ordinary reads are omitted. |
+| `--memtruth-provenance-log FILE` | Write fallback decisions and refusals as JSON Lines. Choose a fresh file. Ordinary reads are omitted. Disabling fallback with `--memtruth-no-unblind` also disables this log. |
 | `-r memtruth_json` or `-r memtruth_html` | Request structured records or a standalone HTML report. Use `-r json` for Volatility’s standard array. |
 
 For example, log the page decisions behind a built-in Debian scan. Match `pid` and `va_page` in the log to the hit’s PID and starting page. [Sample results](../sample/RESULTS.md) show how to check a match.

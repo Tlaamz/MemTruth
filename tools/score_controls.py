@@ -1,6 +1,7 @@
 """Check one offline CoWDiff control against its strict rerun. Print aggregates only."""
 import argparse
 from collections import Counter
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -11,12 +12,23 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB = ("deb12-6.1.190-default", "deb12-6.6.162-default")
+RESULTS = ROOT / "docs/data/Control-Results.json"
 COHORT = "winCI-cohort"
 PIDS = {"winCI": 3952, "linCI": 1, "win11": 3244, "cs2": 3248}
 COVERAGE = ("selected_tasks", "unreadable_roots", "mapping_read_errors",
             "missing_mapping_references", "unreadable_walks", "missing_reference_pages",
             "same_frame_pages", "shared_mapping_pages", "withheld_pages",
             "unreadable_pairs", "compared_pairs")
+
+
+@lru_cache(maxsize=1)
+def cohort_inputs():
+    """Read the predeclared study inputs. No image is selected by a reported hit."""
+    return json.loads(RESULTS.read_bytes())["cohorts"]
+
+
+def all_linux_tasks(case):
+    return case.endswith("-cohort") and cohort_inputs()[case]["system"] == "linux"
 
 
 def require(ok, message):
@@ -26,6 +38,8 @@ def require(ok, message):
 
 def expected_digest(case):
     docs = ROOT / "docs" / "data"
+    if case.endswith("-cohort"):
+        return cohort_inputs()[case]["sha256"]
     if case in LAB:
         data = json.loads((docs / "Linux-Inputs.json").read_bytes())
         return next(r["sha256"] for r in data["images"] if r["name"] == case)
@@ -33,34 +47,38 @@ def expected_digest(case):
         data = json.loads((docs / "Windows-11-Results.json").read_bytes())
         return data["local_sha256"]["Win11Dump.mem"]
     data = json.loads((docs / "EVIDENCE.json").read_bytes())
-    return data["inputs"]["winCI" if case == COHORT else case]["sha256"]
+    return data["inputs"][case]["sha256"]
 
 
 def select_pids(case, rows):
     require(isinstance(rows, list) and all(isinstance(r, dict) for r in rows), "Invalid pslist")
     if case in LAB:
         rows = [r for r in rows if r["COMM"] == "systemd" or r["COMM"].startswith("systemd-")]
-    if case == COHORT:
+    if case.endswith("-cohort") and not all_linux_tasks(case):
         rows = [r for r in rows if r["PID"] != 0]
     pids = [r["PID"] for r in rows]
     require(all(type(pid) is int and pid > 0 for pid in pids), "Invalid process ID")
     require(len(set(pids)) == len(pids), "Repeated process ID")
     if case in LAB:
         require(1 in pids, "Missing init task")
-    elif case == COHORT:
-        require(PIDS["winCI"] in pids and len(pids) > 1, "Incomplete Windows process list")
+    elif case.endswith("-cohort"):
+        require(len(pids) > 1, "Incomplete process list")
+        if all_linux_tasks(case):
+            require(1 in pids, "Missing init task")
+        elif case == COHORT:
+            require(PIDS["winCI"] in pids, "Missing Foundation example PID")
     else:
         require(pids == [PIDS[case]], "Expected PID missing or extra PID")
     return sorted(pids)
 
 
-def parse_report(report, pids, strict):
+def parse_report(report, pids, strict, *, pid_filter=True):
     require(isinstance(report, dict) and isinstance(report.get("interpretation"), dict), "No diagnostics")
     rows = report["records"]
     meta = report["interpretation"]
     counts = meta["counts"]
     require(meta["report"] == "cowdiff", "Expected a CoWDiff report")
-    require(meta["options"]["pid_filter"] is True and meta["options"]["include_smear"] is False
+    require(meta["options"]["pid_filter"] is pid_filter and meta["options"]["include_smear"] is False
             and meta["options"]["unbacked_only"] is strict, "Unexpected scan options")
     for key in (*COVERAGE, "cli_filtered_rows", "target_filtered_hunks", "emitted_rows"):
         require(type(counts[key]) is int and counts[key] >= 0, "Invalid count: " + key)
@@ -86,8 +104,9 @@ def parse_report(report, pids, strict):
 
 def score(case, pids, default, strict):
     require(pids and len(pids) == len(set(pids)), "Invalid PID selection")
-    rows, counts, status = parse_report(default, pids, False)
-    kept, filtered, strict_status = parse_report(strict, pids, True)
+    filtered_pids = not all_linux_tasks(case)
+    rows, counts, status = parse_report(default, pids, False, pid_filter=filtered_pids)
+    kept, filtered, strict_status = parse_report(strict, pids, True, pid_filter=filtered_pids)
     require(all(counts[key] == filtered[key] for key in COVERAGE), "Page coverage changed")
     require(counts["target_filtered_hunks"] == 0, "Default scan applied target filtering")
     expected = [r for r in rows if r["TargetKind"] in ("private", "anonymous")]
@@ -97,7 +116,10 @@ def score(case, pids, default, strict):
 
     require(bag(expected) == bag(kept), "Strict rows differ from the expected multiset")
     require(filtered["target_filtered_hunks"] == len(rows) - len(kept), "Incorrect removal count")
-    return {"case": case, "pids": pids if case != COHORT else "all positive pslist PIDs",
+    selection = pids
+    if case.endswith("-cohort"):
+        selection = "all pslist tasks" if not filtered_pids else "all positive pslist PIDs"
+    return {"case": case, "pids": selection,
             "coverage": {k: counts[k] for k in COVERAGE},
             "default_tasks_with_rows": len({r["PID"] for r in rows}),
             "strict_tasks_with_rows": len({r["PID"] for r in kept}),
@@ -110,7 +132,7 @@ def score(case, pids, default, strict):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail on a change from the published case")
-    parser.add_argument("--case", required=True, choices=(*LAB, COHORT, *PIDS))
+    parser.add_argument("--case", required=True, choices=(*LAB, *cohort_inputs(), *PIDS))
     parser.add_argument("--image", required=True, type=Path)
     parser.add_argument("--vol-py", required=True, type=Path)
     parser.add_argument("--cache-path", required=True, type=Path)
@@ -137,15 +159,24 @@ def main():
                 "Volatility reported a diagnostic. Check the framework, symbols and image.")
         return json.loads(result.stdout)
 
-    system = "linux" if args.case in LAB or args.case == "linCI" else "windows"
-    query = [] if args.case in LAB or args.case == COHORT else ["--pid", str(PIDS[args.case])]
-    pids = select_pids(args.case, run(["-r", "json", system + ".pslist"] + query))
-    command = ["-p", str(ROOT), "-r", "memtruth_json", f"memtruth.{system}.cowdiff",
-               "--pid", *map(str, pids)]
+    case = args.case
+    system = "linux" if case in LAB or case == "linCI" or all_linux_tasks(case) else "windows"
+    query = ["--pid", str(PIDS[case])] if case in PIDS else []
+    pids = select_pids(case, run(["-r", "json", system + ".pslist"] + query))
+    command = ["-p", str(ROOT), "-r", "memtruth_json", f"memtruth.{system}.cowdiff"]
+    if not all_linux_tasks(case):
+        command += ["--pid", *map(str, pids)]
     report = score(args.case, pids, run(command), run(command + ["--unbacked-only"]))
+    with args.image.open("rb") as stream:
+        require(hashlib.file_digest(stream, "sha256").digest() == digest.digest(), "Image changed during check")
     print(json.dumps(report, indent=2, sort_keys=True))
     if args.check:
-        reference = json.loads((ROOT / "docs/data/Control-Results.json").read_bytes())
+        reference = json.loads(RESULTS.read_bytes())
+        if case in reference["cohorts"]:
+            wanted = reference["cohorts"][case].get("selection_sha256")
+            if wanted:
+                key = json.dumps(pids) if all_linux_tasks(case) else " ".join(map(str, pids))
+                require(hashlib.sha256(key.encode("ascii")).hexdigest() == wanted, "PID set changed")
         matching = [item for item in reference["cases"] if item["case"] == args.case]
         require(matching == [report], f"{args.case} differs from the published reference")
 

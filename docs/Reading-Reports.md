@@ -37,7 +37,13 @@ record_count    = emitted_rows - cli_filtered_rows
 
 ## Observability and SmearAudit
 
-Treat grades A+ through F as [heuristics for the sampled mappings](validation/Score-Checks.md). Read the assessed page count, unresolved counts and clock availability alongside the grade. A missing denominator can withhold the grade. `N/A` means the measurement was unavailable. Read the grade before using numeric fields. Legacy APIs may return zero when the grade is unavailable.
+**Read the counts before the grade.** Observability counts conclusive checks of sampled virtual mappings. A shared physical frame can contribute several assessments. `Distinct assessed PFN values` counts each physical frame number once. In [CS2](../sample/RESULTS.md#cs2-observability), 165,668 assessments covered 44,026 distinct frames. Use assessments as the denominator for the conflict rate.
+
+An Observability check can establish that two mappings point to the same frame. CoWDiff skips that case because there is no separate pair to compare. The counters answer different questions.
+
+**When is the grade available?** Both grades are `N/A` below 31 completed assessments or when sampled pages or eligible metadata records are absent. At 30 or fewer assessments, a single conflict would incur the maximum frame penalty. The cutoff counts repeat observations and gives no statistical guarantee. Read the counts even when grading is withheld. Legacy APIs may return zero as a placeholder.
+
+The [A+ to F scale](validation/Score-Checks.md) combines consistency checks (60 points), metadata availability (15) and estimated visibility (25). Only visibility changes between the baseline and fallback scores. A higher score describes a change in estimated access to sampled pages. It cannot establish that the capture is complete or that recovered bytes belonged to a process.
 
 For SmearAudit, check the PID scope, the limit on MMU findings and whether the optional Windows journal scan ran. A disagreement can justify another check. Increased visibility alone cannot identify its cause, and a system clock observation cannot date a specific code change.
 

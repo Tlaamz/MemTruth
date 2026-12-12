@@ -22,12 +22,14 @@ docs/data/Held-Out-Results.json
 docs/data/Linux-Inputs.json
 docs/data/Linux-Results.json
 docs/data/Peer-Results.json
+docs/data/Score-Results.json
 docs/data/Windows-11-Results.json
 docs/data/Windows-Peers.json
 docs/validation/Control-Study.md
 docs/validation/Develop-Check.md
 docs/validation/Held-Out.md
 docs/validation/Linux-Extension.md
+docs/validation/Peer-Bytes.md
 docs/validation/Peer-Checks.md
 docs/validation/Score-Checks.md
 docs/validation/Upstream-Notes.md
@@ -78,6 +80,7 @@ tools/fetch_linux.py
 tools/held_out.py
 tools/held_windows.py
 tools/package_release.py
+tools/peer_bytes.py
 tools/peer_check.py
 tools/peer_windows.py
 tools/prepare_sample.py

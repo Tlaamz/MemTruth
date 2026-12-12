@@ -213,11 +213,458 @@
       "targets": {
         "private": 1
       }
+    },
+    {
+      "case": "win11-cohort",
+      "coverage": {
+        "compared_pairs": 24,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 226,
+        "same_frame_pages": 242143,
+        "selected_tasks": 103,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 246
+      },
+      "default_changed_bytes": 2502,
+      "default_rows": 156,
+      "default_status": "rows_reported",
+      "default_tasks_with_rows": 13,
+      "pids": "all positive pslist PIDs",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "filtered",
+      "strict_tasks_with_rows": 0,
+      "targets": {
+        "file_mapping": 154,
+        "unknown": 2
+      }
+    },
+    {
+      "case": "asyncrat-cohort",
+      "coverage": {
+        "compared_pairs": 10,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 2444,
+        "same_frame_pages": 17049,
+        "selected_tasks": 94,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 161,
+        "withheld_pages": 2945
+      },
+      "default_changed_bytes": 1664,
+      "default_rows": 104,
+      "default_status": "rows_reported",
+      "default_tasks_with_rows": 10,
+      "pids": "all positive pslist PIDs",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "filtered",
+      "strict_tasks_with_rows": 0,
+      "targets": {
+        "file_mapping": 104
+      }
+    },
+    {
+      "case": "cs1-cohort",
+      "coverage": {
+        "compared_pairs": 2,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 7476,
+        "same_frame_pages": 19603,
+        "selected_tasks": 98,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 4947,
+        "withheld_pages": 6601
+      },
+      "default_changed_bytes": 256,
+      "default_rows": 16,
+      "default_status": "rows_reported",
+      "default_tasks_with_rows": 2,
+      "pids": "all positive pslist PIDs",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "filtered",
+      "strict_tasks_with_rows": 0,
+      "targets": {
+        "file_mapping": 15,
+        "unmapped": 1
+      }
+    },
+    {
+      "case": "red-cohort",
+      "coverage": {
+        "compared_pairs": 9,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 2702,
+        "same_frame_pages": 48902,
+        "selected_tasks": 100,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 1445
+      },
+      "default_changed_bytes": 1136,
+      "default_rows": 71,
+      "default_status": "rows_reported",
+      "default_tasks_with_rows": 9,
+      "pids": "all positive pslist PIDs",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "filtered",
+      "strict_tasks_with_rows": 0,
+      "targets": {
+        "file_mapping": 71
+      }
+    },
+    {
+      "case": "cs2-cohort",
+      "coverage": {
+        "compared_pairs": 12,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 140,
+        "same_frame_pages": 487267,
+        "selected_tasks": 192,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 533
+      },
+      "default_changed_bytes": 1367,
+      "default_rows": 86,
+      "default_status": "rows_reported",
+      "default_tasks_with_rows": 12,
+      "pids": "all positive pslist PIDs",
+      "strict_changed_bytes": 7,
+      "strict_rows": 1,
+      "strict_status": "rows_reported",
+      "strict_tasks_with_rows": 1,
+      "targets": {
+        "file_mapping": 85,
+        "private": 1
+      }
+    },
+    {
+      "case": "linCI-cohort",
+      "coverage": {
+        "compared_pairs": 0,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 0,
+        "same_frame_pages": 61285,
+        "selected_tasks": 133,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "insufficient_evidence",
+      "default_tasks_with_rows": 0,
+      "pids": "all pslist tasks",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "insufficient_evidence",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
+    },
+    {
+      "case": "deb515-cohort",
+      "coverage": {
+        "compared_pairs": 0,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 0,
+        "same_frame_pages": 18477,
+        "selected_tasks": 127,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "insufficient_evidence",
+      "default_tasks_with_rows": 0,
+      "pids": "all pslist tasks",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "insufficient_evidence",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
+    },
+    {
+      "case": "htb-cohort",
+      "coverage": {
+        "compared_pairs": 0,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 0,
+        "same_frame_pages": 234693,
+        "selected_tasks": 238,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "insufficient_evidence",
+      "default_tasks_with_rows": 0,
+      "pids": "all pslist tasks",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "insufficient_evidence",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
+    },
+    {
+      "case": "fortrace-cohort",
+      "coverage": {
+        "compared_pairs": 2,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 0,
+        "same_frame_pages": 46017,
+        "selected_tasks": 153,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "no_difference_observed",
+      "default_tasks_with_rows": 0,
+      "pids": "all pslist tasks",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "no_difference_observed",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
+    },
+    {
+      "case": "desktop13-cohort",
+      "coverage": {
+        "compared_pairs": 0,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 0,
+        "same_frame_pages": 891363,
+        "selected_tasks": 344,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "insufficient_evidence",
+      "default_tasks_with_rows": 0,
+      "pids": "all pslist tasks",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "insufficient_evidence",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
+    },
+    {
+      "case": "mini13-cohort",
+      "coverage": {
+        "compared_pairs": 0,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 23,
+        "same_frame_pages": 193526,
+        "selected_tasks": 157,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "insufficient_evidence",
+      "default_tasks_with_rows": 0,
+      "pids": "all positive pslist PIDs",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "insufficient_evidence",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
     }
   ],
+  "cohorts": {
+    "asyncrat-cohort": {
+      "image": "AsyncRAT_Win10.mem",
+      "selection_sha256": "2863f27e10e5c8b185ef8c0f7c1a038ae2d4ee28b17c7a24913856d08a64470b",
+      "sha256": "9897c64de8f3788ec88774ea8fd5945393035ac4105c9d88cedb57cc8a34ff0c",
+      "system": "windows"
+    },
+    "cs1-cohort": {
+      "image": "ColbaltStrike_memdump.mem",
+      "selection_sha256": "00ea1f6d857c61917b5cec00ed9cf7a58cf231dec36e7cb865b902861fc55832",
+      "sha256": "f47a19f1bf7d67871374997980d94093e962afc7bdb725642ada3935ab075dd2",
+      "system": "windows"
+    },
+    "cs2-cohort": {
+      "image": "CobaltStrike_Injection_2.mem",
+      "selection_sha256": "c0f1bcb9aaec19ef0ad29b94dddbe4a00adbea89eed7b9ba256f8df776116485",
+      "sha256": "4847e71fad6b5682c552c1195be3eab613b672b8ef604c7b935e73d05ee06115",
+      "system": "windows"
+    },
+    "deb515-cohort": {
+      "archive_sha256": "fae863a1c815997f96621a8fa4f0259ab24e8088d62f308c0a902220a98152aa",
+      "image": "deb12-5.15.225-default.elf",
+      "selection_sha256": "ca488c49e8b7a424b4cd60731075c54a3c14e2d55d6c35bef8e42e89c6d3bb61",
+      "sha256": "063664605da98001ef75c194b97bcc36191be8a3e87641c554264712e9f884d3",
+      "symbol_sha256": {
+        "linux-5.15.225-lab.json.xz": "21dd2f6642cd2dd58bd2d7c8038f9ce904da043a3f139c971719ff806a420078"
+      },
+      "system": "linux"
+    },
+    "desktop13-cohort": {
+      "archive_sha256": "ca7f3f4c4638dcbf4b667e19d4406e4a3c5ca323abb42bf0e2a803ef711e4ec2",
+      "image": "memory.vmem",
+      "metadata_sha256": "7953e49f2f2ccef880ad5983ee2e491009f93c0c7837daffa5589aa7560c064f",
+      "selection_sha256": "19f2231bfa2c56d3339d94fc28cd1460d94fd10a0c9859f93bf88651d5a5f5f7",
+      "sha256": "d718483152a85e82a96c7c260131572556f5aeaf8951f8f73af281fd1840035e",
+      "symbol_sha256": {
+        "Ubuntu_6.5.0-41-generic_6.5.0-41.41.22.04.2_amd64.json.xz": "6b1b998a6804bce921e32756d3ca2545516a8b9a7b944f0cbcc2f9b0f2ccdc44"
+      },
+      "system": "linux"
+    },
+    "fortrace-cohort": {
+      "archive_sha256": "26303dda8db86d0688baf75ad233a16eb89ddc4b3315c8885fcc436814b7de9f",
+      "image": "memory_dump_0.elf",
+      "selection_sha256": "d3132023fe7496617e150914994a44df421b977f611e40a05e7b5bad50b9d2a1",
+      "sha256": "b621549424b43f3cbe379ab3c98d30a2afd5c3269ab596711d1538fbd77e441c",
+      "symbol_sha256": {
+        "rambtf_fortrace_ubuntu_5.15.0-67-generic.json": "bab865c0378d5a71dcd7596b65e929e7108824e92b77dcefdf469539bb99ecdc"
+      },
+      "system": "linux"
+    },
+    "htb-cohort": {
+      "image": "memory.elf",
+      "selection_sha256": "ac0cf9f3dd2fec644a4c095f3696eb529b4ff35fea43abb5faf04797d210613d",
+      "sha256": "1a386b8fe58f9d4c55e2851268648d1965ed576c052eecec9fef195b336fce0c",
+      "symbol_sha256": {
+        "rambtf_htb_linux_7.0.0-22-generic.json": "1568de9cc7e1041472546e79ff48fc0864689517cf78af68177b118b1f3c54f1"
+      },
+      "system": "linux"
+    },
+    "linCI-cohort": {
+      "image": "linux-sample-1.bin",
+      "selection_sha256": "b2c2c3b50c4cec54c9f92ca41e2f45a60712962e2af73acc5e1861ba3bc7f761",
+      "sha256": "8ce57b7c7b423173ce970fe8f51e7016c04ef1b4a5f73d5c5f1001d5c18780bc",
+      "symbol_sha256": {
+        "Debian_3.2.57-3+deb7u2_3.2.0-4-amd64_x64.json.xz": "c145cf7760899485869ae8981d9498ef950be0cc248f973f7f8eeb5c53a63f61"
+      },
+      "system": "linux"
+    },
+    "mini13-cohort": {
+      "image": "memdump.mem",
+      "selection_sha256": "2056d4459a919095f639ac62d85e4585315200b7a512555b1a6913d095145b96",
+      "sha256": "a18fff858422bc3957a71d242bb1776fff6d177281ff4bc6f86be5fb798e411b",
+      "system": "windows"
+    },
+    "red-cohort": {
+      "image": "MemoryDump.mem",
+      "selection_sha256": "37f6813e1450bfc7c7556ec8b311f0820d9ef87cbcde1374f95152d59632ef39",
+      "sha256": "2b3cedfd0b0573e174ab97d38f8cde09fa7c8d3154205cde514aee6e7cc4c9d2",
+      "system": "windows"
+    },
+    "win11-cohort": {
+      "image": "Win11Dump.mem",
+      "selection_sha256": "b6f61502ac6c9decd868f2d7d0666fcbd0aec527231713f50922b0c1c5c40aad",
+      "sha256": "0f00815b8f78f30a63d742c73152474b2a3c35183dbb1d92c8fc6a81fa3de9f1",
+      "system": "windows"
+    },
+    "winCI-cohort": {
+      "image": "win-10_19041-2025_03.dmp",
+      "sha256": "ef92b50aa2ba2f830e3f816eb55ed8d15b0658fdfff0ab7af8adb68f2c8da460",
+      "system": "windows"
+    }
+  },
   "date": "2026-12-13",
   "framework": "2.28.2",
+  "peer_range_checks": [
+    {
+      "changed_bytes": 2448,
+      "compared_pages": 20,
+      "exact_ranges": 153,
+      "image": "winCI",
+      "peer_support": [
+        {
+          "comparisons": 9,
+          "eligible": 96,
+          "same_reference": 88
+        },
+        {
+          "comparisons": 11,
+          "eligible": 109,
+          "same_reference": 99
+        }
+      ],
+      "processes": 11,
+      "sha256": "ef92b50aa2ba2f830e3f816eb55ed8d15b0658fdfff0ab7af8adb68f2c8da460",
+      "volatility": "2.28.2"
+    },
+    {
+      "changed_bytes": 16,
+      "compared_pages": 1,
+      "exact_ranges": 1,
+      "image": "winCI",
+      "peer_support": [
+        {
+          "comparisons": 1,
+          "eligible": 109,
+          "same_reference": 99
+        }
+      ],
+      "processes": 1,
+      "sha256": "ef92b50aa2ba2f830e3f816eb55ed8d15b0658fdfff0ab7af8adb68f2c8da460",
+      "volatility": "2.28.2"
+    },
+    {
+      "changed_bytes": 7,
+      "compared_pages": 1,
+      "exact_ranges": 1,
+      "image": "cs2",
+      "peer_support": [
+        {
+          "comparisons": 1,
+          "eligible": 178,
+          "same_reference": 178
+        }
+      ],
+      "processes": 1,
+      "sha256": "4847e71fad6b5682c552c1195be3eab613b672b8ef604c7b935e73d05ee06115",
+      "volatility": "2.28.2"
+    }
+  ],
   "rows": "Changed byte ranges. Repeated mappings across tasks can refer to the same physical frame.",
+  "selection": "Windows cohort selects every positive stock pslist PID. Linux cohort uses no PID filter. Counts precede eligibility checks. PID set digests use sorted ascending integers as space-delimited ASCII on Windows and json.dumps(list) on Linux.",
   "suite": "MemTruth 1.2.3 development build",
   "unit": "One image and PID selection per case. winCI is a subset of winCI-cohort. Do not pool cases."
 }

@@ -1,5 +1,10 @@
 # Release notes
 
+## Current review
+
+- Withhold both grades below 31 assessed mappings while preserving the observed counts. Record how alternative weights affect the grades and compare sampled visibility with full page walks.
+- Extend the CoWDiff study beyond previously selected processes. Check reported Windows byte ranges against a separate reader and preserve cases with no comparable pages.
+
 ## Distribution
 
 Use `python -B tools/verify.py --offline` to check plugin discovery and run the tests. To package the plugin with its Markdown guides, run `python -B tools/package_release.py` from the repository root.

@@ -2,6 +2,7 @@
 from collections import Counter
 from copy import deepcopy
 import importlib.util
+import json
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -14,6 +15,9 @@ if not __name__.startswith("volatility3.plugins"):
     spec = importlib.util.spec_from_file_location("score_controls", path)
     controls = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(controls)
+    peer_spec = importlib.util.spec_from_file_location("peer_bytes", path.with_name("peer_bytes.py"))
+    peer = importlib.util.module_from_spec(peer_spec)
+    peer_spec.loader.exec_module(peer)
 
 
 class ByteComparisonTests(unittest.TestCase):
@@ -92,6 +96,38 @@ class ControlScoringTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 controls.select_pids(controls.LAB[0], bad)
 
+    def test_whole_image_selections(self):
+        rows = [{"PID": 0}, {"PID": 555}, {"PID": 4}]
+        self.assertEqual(controls.select_pids("win11-cohort", rows), [4, 555])
+        self.assertEqual(controls.select_pids("linCI-cohort", [{"PID": 27}, {"PID": 1}]), [1, 27])
+        with self.assertRaises(ValueError):
+            controls.select_pids("linCI-cohort", [{"PID": 27}, {"PID": 2}])
+        with self.assertRaises(ValueError):
+            controls.select_pids("win11-cohort", rows + [{"PID": 555}])
+
+    def test_published_cohorts(self):
+        data = json.loads(controls.RESULTS.read_bytes())
+        cases = {x["case"]: x for x in data["cases"]}
+        self.assertEqual(len(cases), len(data["cases"]))
+        self.assertEqual({key for key in cases if key.endswith("-cohort")}, set(data["cohorts"]))
+        for key, meta in data["cohorts"].items():
+            row = cases[key]
+            with self.subTest(case=key):
+                self.assertRegex(controls.expected_digest(key), r"^[0-9a-f]{64}$")
+                self.assertIn(meta["system"], ("linux", "windows"))
+                self.assertGreater(row["coverage"]["selected_tasks"], 1)
+                self.assertEqual(row["default_rows"], sum(row["targets"].values()))
+                self.assertEqual(row["strict_rows"], sum(row["targets"].get(k, 0)
+                                                         for k in ("private", "anonymous")))
+                if row["default_rows"]:
+                    self.assertGreater(row["coverage"]["compared_pairs"], 0)
+                elif not row["coverage"]["compared_pairs"]:
+                    self.assertEqual(row["default_status"], "insufficient_evidence")
+                else:
+                    self.assertEqual(row["default_status"], "no_difference_observed")
+        self.assertEqual(cases["cs2-cohort"]["strict_rows"], 1)
+        self.assertEqual(cases["fortrace-cohort"]["default_status"], "no_difference_observed")
+
     def test_exact_subset(self):
         result = controls.score("linCI", [1], self.report(), self.report(True))
         self.assertEqual((result["default_rows"], result["strict_rows"]), (2, 1))
@@ -122,3 +158,45 @@ class ControlScoringTests(unittest.TestCase):
         meta["status"] = "no_difference_observed"
         with self.assertRaises(ValueError):
             controls.score("linCI", [1], empty, strict)
+
+
+class IndependentReaderTests(unittest.TestCase):
+    def setUp(self):
+        self.read = {7: bytes(98) + b"xyz" + bytes(peer.PAGE - 101), 8: bytes(peer.PAGE)}.get
+        self.views = {1: ("section", 7, 3), 2: ("section", 8, 4),
+                      3: ("section", 8, 5), 4: ("other", 9, 6)}
+        self.row = dict(PatchVA=peer.PAGE + 98, BytesChanged=3,
+                        OwnershipEvidence="_MMPFN[0x7].u4.PteFrame=0x3")
+
+    def test_majority_excludes_target_and_other_sections(self):
+        self.assertEqual(peer.verify_page(self.read, self.views, 1, [self.row]), (2, 2, 3))
+        for other in [("section", 9, 3), ("other", 8, 4)]:
+            with self.assertRaises(ValueError):
+                peer.majority({**self.views, 3: other}, 1)
+
+    def test_refuse_ties_or_same_frame(self):
+        with self.assertRaises(ValueError):
+            peer.majority({**self.views, 1: ("section", 8, 3)}, 1)
+        with self.assertRaises(ValueError):
+            peer.majority({**self.views, 5: ("section", 9, 6), 6: ("section", 9, 7)}, 1)
+
+    def test_wrong_range_or_frame(self):
+        for change in (dict(PatchVA=peer.PAGE + 97), dict(BytesChanged=2),
+                       dict(OwnershipEvidence="_MMPFN[0x9].u4.PteFrame=0x3"),
+                       dict(OwnershipEvidence="_MMPFN[0x7].u4.PteFrame=0x1")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                peer.verify_page(self.read, self.views, 1, [dict(self.row, **change)])
+
+    def test_unreported_difference(self):
+        read = {7: self.read(7)[:-1] + b"a", 8: self.read(8)}.get
+        with self.assertRaises(ValueError):
+            peer.verify_page(read, self.views, 1, [self.row])
+
+    def test_contiguous_at_page_boundaries(self):
+        blank = bytes(peer.PAGE)
+        self.assertEqual(peer.contiguous(blank, blank), [])
+        self.assertEqual(peer.contiguous(blank, b"ab" + bytes(peer.PAGE - 3) + b"z"),
+                         [(0, 2), (peer.PAGE - 1, 1)])
+        self.assertEqual(peer.contiguous(blank, b"x" * peer.PAGE), [(0, peer.PAGE)])
+        with self.assertRaises(ValueError):
+            peer.contiguous(blank, blank[:-1])

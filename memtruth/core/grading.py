@@ -4,6 +4,14 @@ from typing import List, Optional
 from .types import TrustScorecard
 
 
+_MMU_CAP = 30.0
+_MMU_RATE_WEIGHT = 800
+_MMU_FIRST_CONFLICT = 4
+# The first integer n for which one conflict costs less than the cap.
+# This is a resolution limit of the formula. Mappings may share a frame.
+MIN_MMU_COMPARISONS = math.floor(_MMU_RATE_WEIGHT / (_MMU_CAP - _MMU_FIRST_CONFLICT)) + 1
+
+
 def grade_from_score(score: float) -> str:
     if score >= 95.0:
         return "A+"
@@ -46,8 +54,9 @@ def compute_trust_scorecard(
 ) -> TrustScorecard:
     """Score consistency (60), metadata (15) and estimated visibility (25).
 
-    Grade N/A identifies missing denominators. Numeric fields keep their
-    legacy zero placeholders in that case. See docs/Score-Checks.md.
+    Grade N/A identifies missing denominators or too few assessed mappings.
+    Numeric scores keep their legacy zero placeholders in either case.
+    See docs/validation/Score-Checks.md.
     """
     for observed, total in (
         (smear_frames, checked_frames), (meta_observed, meta_total),
@@ -63,7 +72,9 @@ def compute_trust_scorecard(
     details = list(notes or [])
     details.append("Uncalibrated sample heuristic. Image-wide reliability is unknown.")
     rate = smear_frames / checked_frames if checked_frames else None
-    p_mmu = None if rate is None else min(30.0, rate * 800 + (4 if smear_frames else 0))
+    p_mmu = None if rate is None else min(
+        _MMU_CAP, rate * _MMU_RATE_WEIGHT + (_MMU_FIRST_CONFLICT if smear_frames else 0)
+    )
     p_sym = min(15.0, list_breaks * 5 + fd_conflicts * 2)
     p_clk = None
     if smear_clock_sec is not None:
@@ -77,6 +88,10 @@ def compute_trust_scorecard(
         acq_class = "INSUFFICIENT_SAMPLE_NO_MMU_COMPARISONS"
     elif not meta_total:
         acq_class = "INSUFFICIENT_SAMPLE_NO_METADATA"
+    elif checked_frames < MIN_MMU_COMPARISONS:
+        acq_class = "INSUFFICIENT_SAMPLE_TOO_FEW_MMU_COMPARISONS"
+        details.append(f"Assessed {checked_frames} mappings. Below {MIN_MMU_COMPARISONS}, "
+                       "one conflict reaches the full MMU penalty.")
     elif smear_frames or list_breaks or fd_conflicts or p_clk:
         acq_class = "INCONSISTENCY_OBSERVED"
     else:
@@ -84,7 +99,7 @@ def compute_trust_scorecard(
 
     stock_total = unblind_total = integrity = 0.0
     stock_grade = unblind_grade = "N/A"
-    if total_exec_pages and checked_frames and meta_total:
+    if total_exec_pages and checked_frames >= MIN_MMU_COMPARISONS and meta_total:
         available = 45 if p_clk is None else 60
         integrity = max(0.0, available - p_mmu - p_sym - (p_clk or 0)) * 60 / available
         base = integrity + 15 * meta_observed / meta_total
@@ -167,4 +182,5 @@ def score_rows(sc: TrustScorecard, sample_count: int, baseline: int, enhanced: i
             raise ValueError("Expected assessed <= candidates <= sampled pages")
         yield ("MMU assessment coverage", coverage(sc.checked_frames, candidates),
                f"Assessed / candidates. Unresolved {candidates - sc.checked_frames}. "
-               f"Assessed / sampled pages {coverage(sc.checked_frames, sample_count)}")
+               f"Assessed / sampled pages {coverage(sc.checked_frames, sample_count)}. "
+               f"Grading requires {MIN_MMU_COMPARISONS} assessed mappings. Mappings can share a frame.")

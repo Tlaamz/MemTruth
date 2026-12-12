@@ -90,7 +90,9 @@ The [Windows engine](../memtruth/windows/mmu_engine.py) checks page-table and pr
 
 ### Observability estimates visibility on a sample
 
-Each eligible executable mapping contributes its first 16 pages and then every fourth page. The [scoring function](../memtruth/core/grading.py) assigns up to 60 points for consistency, 15 for metadata and 25 for visibility. Only visibility changes between policies. Missing required denominators yield `N/A`.
+Each eligible executable mapping contributes its first 16 pages and then every fourth page. The [scoring function](../memtruth/core/grading.py) assigns up to 60 points for consistency, 15 for metadata and 25 for visibility. Only visibility changes between policies.
+
+Both grades are `N/A` if there are no sampled pages, no eligible metadata records or **fewer than 31 assessed MMU mappings**. The [minimum](../memtruth/core/grading.py#L12) follows from the penalty formula. With one conflict in 30 assessments, `4 + 800 / 30` reaches the 30-point cap. With 31 it costs 29.81 points. Several virtual pages can refer to the same physical frame, so 31 assessments do not guarantee 31 independent observations. The [raw counts](validation/Score-Checks.md#denominators) remain available when the grade is withheld.
 
 On [Debian 12 with kernel 6.6.162](validation/Score-Checks.md), estimated visibility rose from 607 to 847 of 917 sampled pages. The grade rose from 91.55 to 98.09. The frame check assessed 607 of 607 candidates, leaving 310 sampled pages outside that check. The grade is an uncalibrated heuristic. It gives no probability that the capture is complete.
 
@@ -100,7 +102,7 @@ On [Debian 12 with kernel 6.6.162](validation/Score-Checks.md), estimated visibi
 
 ### CoWDiff compares distinct frames
 
-[Windows](../memtruth/windows/cowdiff.py) and [Linux](../memtruth/linux/cowdiff.py) compare eligible process pages with in-memory file references after checking ownership evidence. [Shared helpers](../memtruth/core/symbols.py) group nearby changed bytes and resolve symbols where possible. The reference can differ from the original file on disk.
+CoWDiff checks present 4 KiB process pages with the leaf NX bit clear. [Windows](../memtruth/windows/cowdiff.py) looks up the corresponding subsection entry. [Linux](../memtruth/linux/cowdiff.py) uses the file mapping and page index. Both skip pairs that share a frame. By default, a pair of distinct frames reaches byte comparison only when the ownership evidence supports a private copy and both pages can be read. [Shared helpers](../memtruth/core/symbols.py) group nearby changed bytes and resolve symbols where possible. A difference identifies two versions in the capture. It cannot identify the writer, establish intent or authenticate the file on disk.
 
 On Edge PID 3952, one pair reached comparison. A 16-byte difference in `ntdll.dll` had a file-backed destination. The `--unbacked-only` filter removed it, producing `filtered`. On Debian PID 1, 163 pages already shared their reference frames. No pair reached comparison, producing `insufficient_evidence`. Neither empty table establishes that the process was clean. See [the controls](validation/Control-Study.md) and [report interpretation](Reading-Reports.md#cowdiff).
 
@@ -112,7 +114,9 @@ The reference comparisons used Volatility 3 v2.28.2. [A separate development bui
 
 ## Related work and authorship
 
-[Volatility’s malfind](https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.malware.malfind.html) looks for regions that may contain injected code. Frank Block’s [PTE analysis plugins](https://insinuator.net/2021/12/release-of-pte-analysis-plugins-for-volatility-3/) and [study of mapped image modifications](https://dfrws.org/wp-content/uploads/2023/07/block-windowsmemoryforensics.pdf) examine page-table evidence and memory references. MemTruth makes a second read policy available to existing plugins on both systems. [Oliveri and Balzarotti](https://arxiv.org/abs/2503.15065) studied inconsistencies during acquisition. MemTruth examines evidence left in an existing capture.
+Frank Block’s [PTE analysis plugins](https://insinuator.net/2021/12/release-of-pte-analysis-plugins-for-volatility-3/) examine individual page-table entries. His [DFRWS USA 2023 paper, sections 3.2–3.3](https://dfrws.org/wp-content/uploads/2023/07/block-windowsmemoryforensics.pdf#page=4) describes how [`imgmalfind`](https://github.com/f-block/volatility-plugins/blob/c4b6ad45ce34f0b7eae9aef80dd6e9594e8c5b84/README.md#imgmalfind) locates changed bytes in mapped Windows images. It follows subsection prototype entries to find the image section’s page in RAM and compares it with the process page. The [plugin](https://github.com/f-block/volatility-plugins/blob/c4b6ad45ce34f0b7eae9aef80dd6e9594e8c5b84/imgmalfind.py) also supports allow-list filters. Windows CoWDiff shares this in-memory comparison approach. The tests here do not compare the two plugins’ accuracy.
+
+Volatility 3 v2.28.2 also provides [`malfind`](https://volatility3.readthedocs.io/en/v2.28.2/volatility3.plugins.windows.malware.malfind.html) to flag possible injection regions and [`InodePages`](https://volatility3.readthedocs.io/en/v2.28.2/volatility3.plugins.linux.pagecache.html#volatility3.plugins.linux.pagecache.InodePages) to recover cached Linux file pages. MemTruth pairs process and reference frames on both systems. Its separate translation wrapper lets existing plugins consult those references when a process read fails. [Oliveri and Balzarotti](https://arxiv.org/abs/2503.15065) measured inconsistencies during acquisition. MemTruth can observe conflicts in a saved image but cannot reconstruct the acquisition sequence from those conflicts alone.
 
 I am a student at the Posts and Telecommunications Institute of Technology in Vietnam and a member of InfosecPTIT. I spent six months researching and developing MemTruth. I used AI assistance for design review, programming, testing and editing. I am the sole submitting author.
 

@@ -55,6 +55,28 @@ class LinuxEvidenceTests(unittest.TestCase):
         self.assertEqual(fetcher.filename({"name": "kernel.json.xz"}), "kernel.json.xz")
 
 
+    def testSampleVsFullWalk(self):
+        """Compare the two visibility measures for the same image and PID."""
+        data = Path(__file__).resolve().parents[1] / "docs/data"
+        scores = json.loads((data / "Score-Results.json").read_bytes())
+        walks = json.loads((data / "Peer-Results.json").read_bytes())
+        cases = {(scores["image_sha256"][s["image"]], s["pid"]): s["inputs"]
+                 for s in scores["cases"] if s["pid"] == 1}
+        self.assertEqual(len(walks), 7)
+        for numerator, missing, expected in (
+            ("stock_exec_ok", "missing", (10.18, 12.29, 11.49)),
+            ("unblind_exec_ok", "missing_after_fallback", (0.0, 2.72, 2.02)),
+        ):
+            gaps = []
+            for walk in walks.values():
+                sample = cases[walk["sha256"], walk["pid"]]
+                self.assertEqual(walk["missing"] - walk["predicted"], walk["missing_after_fallback"])
+                full_rate = (walk["examined"] - walk[missing]) / walk["examined"]
+                gaps.append(100 * (sample[numerator] / sample["total_exec_pages"] - full_rate))
+            self.assertEqual(tuple(round(x, 2) for x in
+                                   (min(gaps), max(gaps), sum(gaps) / len(gaps))), expected)
+
+
 if __name__ == "__main__":
     unittest.main()
 

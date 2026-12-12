@@ -31,7 +31,7 @@ The seven Windows captures yielded **77 byte comparisons** across 864 selected t
 
 On Foundation Windows 10, all 153 ranges in 11 tasks led to file mappings. A [separate reader](Peer-Bytes.md) reproduced their offsets and lengths, totaling 2,448 changed bytes. Twenty comparisons relied on just two reference frames. The rows are correlated.
 
-On CS2, 86 ranges became one. The surviving seven-byte difference in a security process (PID 3248) also matched a separate read. All 178 eligible peers agreed on the reference frame. The [PowerShell lead](../../sample/RESULTS.md#processes-chosen-from-case-notes) was PID 14484, a different process. A private destination alone does not establish malicious intent.
+In the second Cobalt Strike capture (CS2), the filter retained one of 86 ranges. The surviving seven-byte difference in a security process (PID 3248) also matched a separate read. All 178 eligible peers agreed on the reference frame. The [PowerShell lead](../../sample/RESULTS.md#processes-chosen-from-case-notes) was PID 14484, a different process. A private destination alone does not establish malicious intent.
 
 I included CS2 after seeing the PID 3248 result. Running the complete process list removes a PID selection step but does not undo the choice of image. Scenario names describe workloads. They do not label each modified page. These counts cannot estimate sensitivity or false-positive rates.
 

@@ -1,5 +1,7 @@
 # Rechecking CoWDiff against other processes
 
+When CoWDiff reports a difference, can another reader find the same changed bytes by choosing a reference frame independently of MemTruth? I tested this first on the Microsoft Edge process from the [Windows example](../../sample/RESULTS.md#windows-10).
+
 The Foundation Windows 10 report identified one changed range in Edge, PID 3952. A total of 99 of 109 eligible address spaces mapped the same comparison frame. A full 4 KiB comparison against that frame found differences at offsets 2,528 through 2,543 inclusive. The start and the 16 changed bytes agree with the report. The other 10 address spaces mapped different frames.
 
 ## Repeat the Edge check

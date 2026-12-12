@@ -4,7 +4,7 @@
 
 When a process scan comes up empty, did the scanner reach the page you were looking for?
 
-A process can map a file even when its page table no longer points to a readable page. MemTruth checks whether the capture still holds a copy elsewhere in RAM. It can offer that copy to an existing Volatility scanner and log the decision. A shared copy may differ from the process’s private bytes.
+A process can map a file even when its page table no longer points to a readable page. MemTruth’s **Unblind** component checks whether the capture still holds a copy elsewhere in RAM. It can offer that copy to an existing Volatility scanner and log the decision. A shared copy may differ from the process’s private bytes.
 
 [Usage](docs/USAGE.md) · [Technical details](docs/TECHNICAL_DETAILS.md) · [Sample guide](sample/README.md) · [RAM images on Google Drive](https://drive.google.com/drive/folders/1oPwuI3I88y6yaThdxLIG5O64TxVRd4i1?usp=drive_link) · [Validation](sample/VALIDATION.md)
 

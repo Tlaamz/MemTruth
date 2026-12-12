@@ -1,6 +1,12 @@
 # Can the cache recover a withheld process mapping?
 
-For PID 1 in two Linux images, MemTruth reproduced the original frame number and the SHA-256 of all 4,096 bytes for **1,614 of 1,614** present pages in executable file mappings. In non-executable file mappings, **273 replacements differed** in both frame and contents. A cached file page can differ from the process page that occupied the same virtual address.
+A shared file page can differ from the process’s own copy. To test how often the lookup chose the original page in a controlled setting, I saved known translations and hid them from the reader. Each match required both the original physical frame and the digest of the entire page.
+
+The first two Linux captures exposed a difference between executable and other file mappings. I then [repeated the test on two more Linux images](#two-additional-linux-images). Across all four, 4,732 of 4,732 executable file pages matched. Of 3,662 other file pages, 2,784 matched, 877 differed and one remained unreadable. The [Windows 10](#windows-10-control) and [Windows 11](#windows-11-check-after-selecting-a-new-image) sections use a separate selection by hardware permissions.
+
+## Linux results
+
+For the initial process (PID 1) in the first two images, MemTruth reproduced the original frame number and the SHA-256 of all 4,096 bytes for **1,614 of 1,614** present pages in executable file mappings. In non-executable file mappings, **273 replacements differed** in both frame and contents. A cached file page can differ from the process page that occupied the same virtual address.
 
 ## Linux results
 

@@ -1,0 +1,378 @@
+{
+  "linCI": {
+    "image_sha256": "8ce57b7c7b423173ce970fe8f51e7016c04ef1b4a5f73d5c5f1001d5c18780bc",
+    "volatility": "2.28.2",
+    "pid": 1,
+    "excluded_large": {},
+    "stock_after_mask": 0,
+    "nonzero_refused": 174,
+    "total_held_out": 174,
+    "groups": {
+      "file_exec": {
+        "examined": 522,
+        "held_out": 163,
+        "unique_pfns": 163,
+        "translated": 163,
+        "same_pfn": 163,
+        "same_bytes": 163,
+        "both": 163,
+        "sources": {
+          "xarray_cache": 163
+        },
+        "exec_only_translated": 163,
+        "exec_only_both": 163,
+        "exec_only_sources": {
+          "xarray_cache": 163
+        }
+      },
+      "file_other": {
+        "examined": 2059,
+        "held_out": 3,
+        "unique_pfns": 3,
+        "translated": 2,
+        "same_pfn": 0,
+        "same_bytes": 0,
+        "both": 0,
+        "sources": {
+          "UNKNOWN": 1,
+          "xarray_cache": 2
+        },
+        "exec_only_translated": 0,
+        "exec_only_both": 0,
+        "exec_only_sources": {
+          "linux_nonexec_refused": 3
+        }
+      },
+      "anonymous": {
+        "examined": 81,
+        "held_out": 8,
+        "unique_pfns": 8,
+        "translated": 0,
+        "same_pfn": 0,
+        "same_bytes": 0,
+        "both": 0,
+        "sources": {
+          "UNKNOWN": 8
+        },
+        "exec_only_translated": 0,
+        "exec_only_both": 0,
+        "exec_only_sources": {
+          "UNKNOWN": 8
+        }
+      }
+    },
+    "changed_links": {
+      "TRUE_COW_MODIFICATION / NO_TRANSLATION": 1,
+      "TRUE_COW_MODIFICATION / CLEAN_SHARED": 2
+    }
+  },
+  "deb12-6.6.162-default": {
+    "image_sha256": "7688f7c86dd066ecdbd5472184ff75c1777a7c6f72be3159f4920e44740be8c6",
+    "volatility": "2.28.2",
+    "pid": 1,
+    "excluded_large": {},
+    "stock_after_mask": 0,
+    "nonzero_refused": 3034,
+    "total_held_out": 3034,
+    "groups": {
+      "file_other": {
+        "examined": 1817,
+        "held_out": 1134,
+        "unique_pfns": 1134,
+        "translated": 1134,
+        "same_pfn": 863,
+        "same_bytes": 863,
+        "both": 863,
+        "sources": {
+          "xarray_cache": 1134
+        },
+        "exec_only_translated": 0,
+        "exec_only_both": 0,
+        "exec_only_sources": {
+          "linux_nonexec_refused": 1134
+        }
+      },
+      "file_exec": {
+        "examined": 2684,
+        "held_out": 1451,
+        "unique_pfns": 1451,
+        "translated": 1451,
+        "same_pfn": 1451,
+        "same_bytes": 1451,
+        "both": 1451,
+        "sources": {
+          "xarray_cache": 1451
+        },
+        "exec_only_translated": 1451,
+        "exec_only_both": 1451,
+        "exec_only_sources": {
+          "xarray_cache": 1451
+        }
+      },
+      "anonymous": {
+        "examined": 21036,
+        "held_out": 449,
+        "unique_pfns": 449,
+        "translated": 0,
+        "same_pfn": 0,
+        "same_bytes": 0,
+        "both": 0,
+        "sources": {
+          "UNKNOWN": 449
+        },
+        "exec_only_translated": 0,
+        "exec_only_both": 0,
+        "exec_only_sources": {
+          "UNKNOWN": 449
+        }
+      }
+    },
+    "changed_links": {
+      "TRUE_COW_MODIFICATION / CLEAN_SHARED": 271
+    }
+  },
+  "deb12-6.1.190-default": {
+    "image_sha256": "8875a7ac7d30a633cf713a263a37c39dbf783abae03f860cd9b5d11bc45a806f",
+    "volatility": "2.28.2",
+    "pid": 1,
+    "excluded_large": {},
+    "stock_after_mask": 0,
+    "nonzero_refused": 3029,
+    "total_held_out": 3029,
+    "groups": {
+      "file_other": {
+        "examined": 1817,
+        "held_out": 1135,
+        "unique_pfns": 1135,
+        "translated": 1135,
+        "same_pfn": 864,
+        "same_bytes": 864,
+        "both": 864,
+        "sources": {
+          "xarray_cache": 1135
+        },
+        "exec_only_translated": 0,
+        "exec_only_both": 0,
+        "exec_only_sources": {
+          "linux_nonexec_refused": 1135
+        }
+      },
+      "file_exec": {
+        "examined": 2684,
+        "held_out": 1441,
+        "unique_pfns": 1441,
+        "translated": 1441,
+        "same_pfn": 1441,
+        "same_bytes": 1441,
+        "both": 1441,
+        "sources": {
+          "xarray_cache": 1441
+        },
+        "exec_only_translated": 1441,
+        "exec_only_both": 1441,
+        "exec_only_sources": {
+          "xarray_cache": 1441
+        }
+      },
+      "anonymous": {
+        "examined": 21038,
+        "held_out": 453,
+        "unique_pfns": 453,
+        "translated": 0,
+        "same_pfn": 0,
+        "same_bytes": 0,
+        "both": 0,
+        "sources": {
+          "UNKNOWN": 453
+        },
+        "exec_only_translated": 0,
+        "exec_only_both": 0,
+        "exec_only_sources": {
+          "UNKNOWN": 453
+        }
+      }
+    },
+    "changed_links": {
+      "TRUE_COW_MODIFICATION / CLEAN_SHARED": 271
+    }
+  },
+  "deb13-7.2.12-containers": {
+    "image_sha256": "331f94bfb6ddeccc938a1211225a14e7a4d20b895e38ae4ac637512da432216a",
+    "volatility": "2.28.2",
+    "pid": 1,
+    "excluded_large": {},
+    "stock_after_mask": 0,
+    "nonzero_refused": 3752,
+    "total_held_out": 3752,
+    "groups": {
+      "file_other": {
+        "examined": 2111,
+        "held_out": 1390,
+        "unique_pfns": 1390,
+        "translated": 1390,
+        "same_pfn": 1057,
+        "same_bytes": 1057,
+        "both": 1057,
+        "sources": {
+          "xarray_cache": 1390
+        },
+        "exec_only_translated": 0,
+        "exec_only_both": 0,
+        "exec_only_sources": {
+          "linux_nonexec_refused": 1390
+        }
+      },
+      "file_exec": {
+        "examined": 3041,
+        "held_out": 1677,
+        "unique_pfns": 1677,
+        "translated": 1677,
+        "same_pfn": 1677,
+        "same_bytes": 1677,
+        "both": 1677,
+        "sources": {
+          "xarray_cache": 1677
+        },
+        "exec_only_translated": 1677,
+        "exec_only_both": 1677,
+        "exec_only_sources": {
+          "xarray_cache": 1677
+        }
+      },
+      "anonymous": {
+        "examined": 894,
+        "held_out": 685,
+        "unique_pfns": 685,
+        "translated": 0,
+        "same_pfn": 0,
+        "same_bytes": 0,
+        "both": 0,
+        "sources": {
+          "UNKNOWN": 685
+        },
+        "exec_only_translated": 0,
+        "exec_only_both": 0,
+        "exec_only_sources": {
+          "UNKNOWN": 685
+        }
+      }
+    },
+    "changed_links": {
+      "TRUE_COW_MODIFICATION / CLEAN_SHARED": 333
+    }
+  },
+  "winCI": {
+    "image_sha256": "ef92b50aa2ba2f830e3f816eb55ed8d15b0658fdfff0ab7af8adb68f2c8da460",
+    "volatility": "2.28.2",
+    "pid": 3952,
+    "counts": {
+      "private_controls": 128,
+      "named_exec_vads": 156,
+      "file_pages_examined": 104599
+    },
+    "stock_after_mask": 0,
+    "nonzero_refused": 18916,
+    "total_held_out": 18916,
+    "groups": {
+      "file_rx": {
+        "held_out": 13638,
+        "unique_pfns": 13638,
+        "translated": 13637,
+        "same_pfn": 13636,
+        "same_bytes": 13636,
+        "both": 13636,
+        "sources": {
+          "subsection_cache": 13637,
+          "UNKNOWN": 1
+        },
+        "divergent_links": {
+          "TRUE_COW_MODIFICATION": 1
+        }
+      },
+      "file_other": {
+        "held_out": 5150,
+        "unique_pfns": 5150,
+        "translated": 4824,
+        "same_pfn": 4465,
+        "same_bytes": 4467,
+        "both": 4465,
+        "sources": {
+          "subsection_cache": 4824,
+          "UNKNOWN": 326
+        },
+        "divergent_links": {
+          "MMU_FRAME_CONFLICT": 106,
+          "TRUE_COW_MODIFICATION": 253
+        }
+      },
+      "private": {
+        "held_out": 128,
+        "unique_pfns": 128,
+        "translated": 0,
+        "same_pfn": 0,
+        "same_bytes": 0,
+        "both": 0,
+        "sources": {
+          "UNKNOWN": 128
+        },
+        "divergent_links": {}
+      }
+    }
+  },
+  "win11": {
+    "image_sha256": "0f00815b8f78f30a63d742c73152474b2a3c35183dbb1d92c8fc6a81fa3de9f1",
+    "volatility": "2.28.2",
+    "pid": 3244,
+    "counts": {
+      "private_controls": 128,
+      "named_exec_vads": 303,
+      "file_pages_examined": 80896
+    },
+    "stock_after_mask": 0,
+    "nonzero_refused": 24451,
+    "total_held_out": 24451,
+    "groups": {
+      "file_rx": {
+        "held_out": 15586,
+        "unique_pfns": 15586,
+        "translated": 15585,
+        "same_pfn": 15585,
+        "same_bytes": 15585,
+        "both": 15585,
+        "sources": {
+          "subsection_cache": 15585,
+          "UNKNOWN": 1
+        },
+        "divergent_links": {}
+      },
+      "file_other": {
+        "held_out": 8737,
+        "unique_pfns": 8737,
+        "translated": 8146,
+        "same_pfn": 7373,
+        "same_bytes": 7411,
+        "both": 7373,
+        "sources": {
+          "subsection_cache": 8146,
+          "UNKNOWN": 591
+        },
+        "divergent_links": {
+          "TRUE_COW_MODIFICATION": 445,
+          "MMU_FRAME_CONFLICT": 328
+        }
+      },
+      "private": {
+        "held_out": 128,
+        "unique_pfns": 128,
+        "translated": 0,
+        "same_pfn": 0,
+        "same_bytes": 0,
+        "both": 0,
+        "sources": {
+          "UNKNOWN": 128
+        },
+        "divergent_links": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "cases": [
+    {
+      "case": "winCI-cohort",
+      "coverage": {
+        "compared_pairs": 20,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 8,
+        "same_frame_pages": 217812,
+        "selected_tasks": 120,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 2448,
+      "default_rows": 153,
+      "default_status": "rows_reported",
+      "default_tasks_with_rows": 11,
+      "pids": "all positive pslist PIDs",
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "filtered",
+      "strict_tasks_with_rows": 0,
+      "targets": {
+        "file_mapping": 153
+      }
+    },
+    {
+      "case": "winCI",
+      "coverage": {
+        "compared_pairs": 1,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 1,
+        "same_frame_pages": 13636,
+        "selected_tasks": 1,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 16,
+      "default_rows": 1,
+      "default_status": "rows_reported",
+      "default_tasks_with_rows": 1,
+      "pids": [
+        3952
+      ],
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "filtered",
+      "strict_tasks_with_rows": 0,
+      "targets": {
+        "file_mapping": 1
+      }
+    },
+    {
+      "case": "win11",
+      "coverage": {
+        "compared_pairs": 0,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 1,
+        "same_frame_pages": 15585,
+        "selected_tasks": 1,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "insufficient_evidence",
+      "default_tasks_with_rows": 0,
+      "pids": [
+        3244
+      ],
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "insufficient_evidence",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
+    },
+    {
+      "case": "linCI",
+      "coverage": {
+        "compared_pairs": 0,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 0,
+        "same_frame_pages": 163,
+        "selected_tasks": 1,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "insufficient_evidence",
+      "default_tasks_with_rows": 0,
+      "pids": [
+        1
+      ],
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "insufficient_evidence",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
+    },
+    {
+      "case": "deb12-6.1.190-default",
+      "coverage": {
+        "compared_pairs": 0,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 0,
+        "same_frame_pages": 9643,
+        "selected_tasks": 8,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "insufficient_evidence",
+      "default_tasks_with_rows": 0,
+      "pids": [
+        1,
+        256,
+        283,
+        365,
+        372,
+        423,
+        465,
+        491
+      ],
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "insufficient_evidence",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
+    },
+    {
+      "case": "deb12-6.6.162-default",
+      "coverage": {
+        "compared_pairs": 0,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 0,
+        "same_frame_pages": 9685,
+        "selected_tasks": 8,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 0
+      },
+      "default_changed_bytes": 0,
+      "default_rows": 0,
+      "default_status": "insufficient_evidence",
+      "default_tasks_with_rows": 0,
+      "pids": [
+        1,
+        293,
+        313,
+        374,
+        381,
+        438,
+        482,
+        498
+      ],
+      "strict_changed_bytes": 0,
+      "strict_rows": 0,
+      "strict_status": "insufficient_evidence",
+      "strict_tasks_with_rows": 0,
+      "targets": {}
+    },
+    {
+      "case": "cs2",
+      "coverage": {
+        "compared_pairs": 1,
+        "mapping_read_errors": 0,
+        "missing_mapping_references": 0,
+        "missing_reference_pages": 88,
+        "same_frame_pages": 1560,
+        "selected_tasks": 1,
+        "shared_mapping_pages": 0,
+        "unreadable_pairs": 0,
+        "unreadable_roots": 0,
+        "unreadable_walks": 0,
+        "withheld_pages": 188
+      },
+      "default_changed_bytes": 7,
+      "default_rows": 1,
+      "default_status": "rows_reported",
+      "default_tasks_with_rows": 1,
+      "pids": [
+        3248
+      ],
+      "strict_changed_bytes": 7,
+      "strict_rows": 1,
+      "strict_status": "rows_reported",
+      "strict_tasks_with_rows": 1,
+      "targets": {
+        "private": 1
+      }
+    }
+  ],
+  "date": "2026-12-13",
+  "framework": "2.28.2",
+  "rows": "Changed byte ranges. Repeated mappings across tasks can refer to the same physical frame.",
+  "suite": "MemTruth 1.2.3 development build",
+  "unit": "One image and PID selection per case. winCI is a subset of winCI-cohort. Do not pool cases."
+}

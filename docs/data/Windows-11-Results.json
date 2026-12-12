@@ -1,0 +1,93 @@
+{
+  "provider": "PassMark OSForensics",
+  "page": "https://www.osforensics.com/tools/volatility-workbench.html",
+  "url": "https://www.osforensics.com/downloads/Win11Dump.zip",
+  "zip_crc32": "83f6c839",
+  "local_sha256": {
+    "Win11Dump.zip": "150b62a071debc39651368c89ff2ba990fe825a8363be78af0e7889ce9605412",
+    "Win11Dump.mem": "0f00815b8f78f30a63d742c73152474b2a3c35183dbb1d92c8fc6a81fa3de9f1"
+  },
+  "pid": 3244,
+  "process": "explorer.exe",
+  "build": 22000,
+  "architecture": "x64",
+  "kernel_isf": "8E3373D6124E747F0E72EF8E02E676B3-1",
+  "scans": {
+    "windows.malware.ldrmodules": {
+      "stock": {
+        "rows": 284,
+        "unique": 284,
+        "inload": 268,
+        "retained": 284,
+        "added": 0,
+        "lost": 0,
+        "addresses_sha256": "367dcf1fee4044a3070ff60cbe3c50c6b9fdf327cb607f5632382f152dd4ec2f"
+      },
+      "off": {
+        "rows": 284,
+        "unique": 284,
+        "inload": 268,
+        "retained": 284,
+        "added": 0,
+        "lost": 0,
+        "addresses_sha256": "367dcf1fee4044a3070ff60cbe3c50c6b9fdf327cb607f5632382f152dd4ec2f"
+      },
+      "default": {
+        "rows": 353,
+        "unique": 353,
+        "inload": 303,
+        "retained": 284,
+        "added": 69,
+        "lost": 0,
+        "addresses_sha256": "5135e3999358461ea49ec2e0cfa24a37bd59e4508065bf22a12f046241e5f8ef"
+      },
+      "heal": {
+        "rows": 353,
+        "unique": 353,
+        "inload": 303,
+        "retained": 284,
+        "added": 69,
+        "lost": 0,
+        "addresses_sha256": "5135e3999358461ea49ec2e0cfa24a37bd59e4508065bf22a12f046241e5f8ef"
+      }
+    },
+    "windows.vadyarascan": {
+      "stock": {
+        "rows": 285,
+        "unique": 285,
+        "inload": null,
+        "retained": 285,
+        "added": 0,
+        "lost": 0,
+        "addresses_sha256": "f48887834a042e6a7598868c7acf9ff97f7f61e7e6e3db017a2983e08480b033"
+      },
+      "off": {
+        "rows": 285,
+        "unique": 285,
+        "inload": null,
+        "retained": 285,
+        "added": 0,
+        "lost": 0,
+        "addresses_sha256": "f48887834a042e6a7598868c7acf9ff97f7f61e7e6e3db017a2983e08480b033"
+      },
+      "default": {
+        "rows": 354,
+        "unique": 354,
+        "inload": null,
+        "retained": 285,
+        "added": 69,
+        "lost": 0,
+        "addresses_sha256": "a3ca297192e3dd3e7454400cf8088ea1dc2256e6030c6060614e57e2506c11f3"
+      },
+      "heal": {
+        "rows": 354,
+        "unique": 354,
+        "inload": null,
+        "retained": 285,
+        "added": 69,
+        "lost": 0,
+        "addresses_sha256": "a3ca297192e3dd3e7454400cf8088ea1dc2256e6030c6060614e57e2506c11f3"
+      }
+    }
+  }
+}

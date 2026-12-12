@@ -1,0 +1,673 @@
+{
+  "version": "1.2.1",
+  "date": "2026-12-12",
+  "volatility": "2.28.2",
+  "framework_commit": "881e970121c16f0932fb9d16fbd5fb258cbcbf75",
+  "environment": "Windows 11 x64, Python 3.11.9, yara-python 4.5.4, Capstone 5.0.9",
+  "scope": "One image can contribute multiple PIDs. All physical rereads use PFNs supplied by MemTruth. A matching literal is not independent proof of page ownership, execution or intent.",
+  "compressed": {
+    "win-10_19041-2025_03.dmp.gz": {
+      "sha256": "b377ecd13bf40c90f59a8c41ffc8bc81166462627a7800ec82a67a73520c7f9d",
+      "md5": "e752f37f03f231d5e137081f71b5ca89"
+    },
+    "linux-sample-1.bin.gz": {
+      "sha256": "910f272e5eeecdbf229e648d7b136a6722a11a5000f3995647364339417dfddd",
+      "md5": "ed70ab16687015fc9b9064ad4af24f73"
+    },
+    "CobaltStrike_Injection_2.mem.gz": {
+      "sha256": "1b65fb28914b9615acf72f6b022644e8fb6751afa78146f271671ab1e41c355a",
+      "md5": "7d9eed6a5ea40864c295c7be349c8ed9"
+    }
+  },
+  "inputs": {
+    "red": {
+      "file": "MemoryDump.mem",
+      "size": 2147483648,
+      "sha256": "2b3cedfd0b0573e174ab97d38f8cde09fa7c8d3154205cde514aee6e7cc4c9d2",
+      "md5": "804be2e0ec5315761891058342a52c2e"
+    },
+    "winCI": {
+      "file": "win-10_19041-2025_03.dmp",
+      "size": 2094154496,
+      "sha256": "ef92b50aa2ba2f830e3f816eb55ed8d15b0658fdfff0ab7af8adb68f2c8da460",
+      "md5": "470f1cf919b321269e739307f0d96140"
+    },
+    "cs2": {
+      "file": "CobaltStrike_Injection_2.mem",
+      "size": 6740246528,
+      "sha256": "4847e71fad6b5682c552c1195be3eab613b672b8ef604c7b935e73d05ee06115",
+      "md5": "2594be2d3ffe2f041be4fa68b4fb0279"
+    },
+    "cs1": {
+      "file": "ColbaltStrike_memdump.mem",
+      "size": 2147483648,
+      "sha256": "f47a19f1bf7d67871374997980d94093e962afc7bdb725642ada3935ab075dd2",
+      "md5": "ec030d5029f041f0331006972eb2228b"
+    },
+    "htb": {
+      "file": "memory.elf",
+      "size": 3251847140,
+      "sha256": "1a386b8fe58f9d4c55e2851268648d1965ed576c052eecec9fef195b336fce0c",
+      "md5": "5a3b150962c6e191fa570992daffd92c"
+    },
+    "linCI": {
+      "file": "linux-sample-1.bin",
+      "size": 536870912,
+      "sha256": "8ce57b7c7b423173ce970fe8f51e7016c04ef1b4a5f73d5c5f1001d5c18780bc",
+      "md5": "d50322e0f9b105d88b96e7c1ce524084"
+    }
+  },
+  "modes": {
+    "stock": "Volatility alone",
+    "mem": "-p <plugin root>",
+    "heal": "-p <plugin root> --memtruth-heal-smear (Windows only)",
+    "off": "-p <plugin root> --memtruth-no-unblind"
+  },
+  "cases": [
+    {
+      "image": "red",
+      "pid": 7732,
+      "mode": "mem",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 0,
+        "literal_exact": 0,
+        "unique_VA_pages": 0,
+        "unique_offsets": 0
+      },
+      "mem": {
+        "hits": 27,
+        "literal_exact": 27,
+        "unique_VA_pages": 27,
+        "unique_offsets": 27
+      },
+      "retained_stock_exact": 0,
+      "lost_stock_exact": 0,
+      "added_exact": 27,
+      "hit_to_log": {
+        "prototype_l1tf": 16,
+        "subsection_cache": 11
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 27
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "red",
+      "pid": 7732,
+      "mode": "heal",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 0,
+        "literal_exact": 0,
+        "unique_VA_pages": 0,
+        "unique_offsets": 0
+      },
+      "heal": {
+        "hits": 27,
+        "literal_exact": 27,
+        "unique_VA_pages": 27,
+        "unique_offsets": 27
+      },
+      "retained_stock_exact": 0,
+      "lost_stock_exact": 0,
+      "added_exact": 27,
+      "hit_to_log": {
+        "prototype_l1tf": 16,
+        "subsection_cache": 11
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 27
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "red",
+      "pid": 5896,
+      "mode": "mem",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 1,
+        "literal_exact": 1,
+        "unique_VA_pages": 1,
+        "unique_offsets": 1
+      },
+      "mem": {
+        "hits": 47,
+        "literal_exact": 47,
+        "unique_VA_pages": 47,
+        "unique_offsets": 47
+      },
+      "retained_stock_exact": 1,
+      "lost_stock_exact": 0,
+      "added_exact": 46,
+      "hit_to_log": {
+        "subsection_cache": 10,
+        "no_record": 1,
+        "prototype_l1tf": 36
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 46
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "red",
+      "pid": 5896,
+      "mode": "heal",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 1,
+        "literal_exact": 1,
+        "unique_VA_pages": 1,
+        "unique_offsets": 1
+      },
+      "heal": {
+        "hits": 47,
+        "literal_exact": 47,
+        "unique_VA_pages": 47,
+        "unique_offsets": 47
+      },
+      "retained_stock_exact": 1,
+      "lost_stock_exact": 0,
+      "added_exact": 46,
+      "hit_to_log": {
+        "subsection_cache": 10,
+        "no_record": 1,
+        "prototype_l1tf": 36
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 46
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "red",
+      "pid": 5328,
+      "mode": "mem",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 19,
+        "literal_exact": 2,
+        "unique_VA_pages": 19,
+        "unique_offsets": 19
+      },
+      "mem": {
+        "hits": 137,
+        "literal_exact": 120,
+        "unique_VA_pages": 137,
+        "unique_offsets": 137
+      },
+      "retained_stock_exact": 2,
+      "lost_stock_exact": 0,
+      "added_exact": 118,
+      "hit_to_log": {
+        "no_record": 19,
+        "subsection_cache": 17,
+        "prototype_l1tf": 101
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 118
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "red",
+      "pid": 5328,
+      "mode": "heal",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 19,
+        "literal_exact": 2,
+        "unique_VA_pages": 19,
+        "unique_offsets": 19
+      },
+      "heal": {
+        "hits": 121,
+        "literal_exact": 121,
+        "unique_VA_pages": 121,
+        "unique_offsets": 121
+      },
+      "retained_stock_exact": 1,
+      "lost_stock_exact": 1,
+      "added_exact": 120,
+      "hit_to_log": {
+        "no_record": 1,
+        "subsection_cache": 17,
+        "prototype_l1tf": 101,
+        "smear_healed": 2
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 120
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "winCI",
+      "pid": 3952,
+      "mode": "mem",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 49,
+        "literal_exact": 49,
+        "unique_VA_pages": 49,
+        "unique_offsets": 49
+      },
+      "mem": {
+        "hits": 160,
+        "literal_exact": 160,
+        "unique_VA_pages": 160,
+        "unique_offsets": 160
+      },
+      "retained_stock_exact": 49,
+      "lost_stock_exact": 0,
+      "added_exact": 111,
+      "hit_to_log": {
+        "subsection_cache": 8,
+        "no_record": 49,
+        "prototype_l1tf": 103
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 111
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "winCI",
+      "pid": 3952,
+      "mode": "heal",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 49,
+        "literal_exact": 49,
+        "unique_VA_pages": 49,
+        "unique_offsets": 49
+      },
+      "heal": {
+        "hits": 160,
+        "literal_exact": 160,
+        "unique_VA_pages": 160,
+        "unique_offsets": 160
+      },
+      "retained_stock_exact": 49,
+      "lost_stock_exact": 0,
+      "added_exact": 111,
+      "hit_to_log": {
+        "subsection_cache": 8,
+        "no_record": 49,
+        "prototype_l1tf": 103
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 111
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "cs2",
+      "pid": 3248,
+      "mode": "mem",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 22,
+        "literal_exact": 22,
+        "unique_VA_pages": 22,
+        "unique_offsets": 22
+      },
+      "mem": {
+        "hits": 111,
+        "literal_exact": 111,
+        "unique_VA_pages": 111,
+        "unique_offsets": 111
+      },
+      "retained_stock_exact": 22,
+      "lost_stock_exact": 0,
+      "added_exact": 89,
+      "hit_to_log": {
+        "prototype_l1tf": 69,
+        "subsection_cache": 20,
+        "no_record": 22
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 89
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "cs2",
+      "pid": 3248,
+      "mode": "heal",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 22,
+        "literal_exact": 22,
+        "unique_VA_pages": 22,
+        "unique_offsets": 22
+      },
+      "heal": {
+        "hits": 112,
+        "literal_exact": 112,
+        "unique_VA_pages": 112,
+        "unique_offsets": 112
+      },
+      "retained_stock_exact": 22,
+      "lost_stock_exact": 0,
+      "added_exact": 90,
+      "hit_to_log": {
+        "prototype_l1tf": 69,
+        "subsection_cache": 20,
+        "no_record": 22,
+        "smear_healed": 1
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 90
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "cs1",
+      "pid": 2956,
+      "mode": "mem",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 41,
+        "literal_exact": 3,
+        "unique_VA_pages": 41,
+        "unique_offsets": 41
+      },
+      "mem": {
+        "hits": 85,
+        "literal_exact": 47,
+        "unique_VA_pages": 85,
+        "unique_offsets": 85
+      },
+      "retained_stock_exact": 3,
+      "lost_stock_exact": 0,
+      "added_exact": 44,
+      "hit_to_log": {
+        "no_record": 41,
+        "subsection_cache": 44
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 44
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "cs1",
+      "pid": 2956,
+      "mode": "heal",
+      "literal": "This program cannot be run",
+      "stock": {
+        "hits": 41,
+        "literal_exact": 3,
+        "unique_VA_pages": 41,
+        "unique_offsets": 41
+      },
+      "heal": {
+        "hits": 81,
+        "literal_exact": 81,
+        "unique_VA_pages": 81,
+        "unique_offsets": 81
+      },
+      "retained_stock_exact": 0,
+      "lost_stock_exact": 3,
+      "added_exact": 81,
+      "hit_to_log": {
+        "subsection_cache": 44,
+        "smear_healed": 37
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 81
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "htb",
+      "pid": 1,
+      "mode": "mem",
+      "literal": "GLIBC_2.",
+      "stock": {
+        "hits": 0,
+        "literal_exact": 0,
+        "unique_VA_pages": 0,
+        "unique_offsets": 0
+      },
+      "mem": {
+        "hits": 248,
+        "literal_exact": 248,
+        "unique_VA_pages": 22,
+        "unique_offsets": 248
+      },
+      "retained_stock_exact": 0,
+      "lost_stock_exact": 0,
+      "added_exact": 248,
+      "cross_page": 1,
+      "hit_to_log": {
+        "xarray_cache": 248
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 248
+      },
+      "added_exact_without_log": 0
+    },
+    {
+      "image": "linCI",
+      "pid": 1,
+      "mode": "mem",
+      "literal": "GLIBC_2.",
+      "stock": {
+        "hits": 29,
+        "literal_exact": 29,
+        "unique_VA_pages": 5,
+        "unique_offsets": 29
+      },
+      "mem": {
+        "hits": 33,
+        "literal_exact": 33,
+        "unique_VA_pages": 6,
+        "unique_offsets": 33
+      },
+      "retained_stock_exact": 29,
+      "lost_stock_exact": 0,
+      "added_exact": 4,
+      "hit_to_log": {
+        "no_record": 29,
+        "xarray_cache": 4
+      },
+      "physical_reread_by_logged_PFN": {
+        "exact": 4
+      },
+      "added_exact_without_log": 0
+    }
+  ],
+  "runs": [
+    {
+      "case": "y_red_7732_stock",
+      "rc": 0,
+      "rows": 0,
+      "stdout_sha256": "d9163d874acf3f2987f4d52821f2dfb8c7a95473603f039c99e0b2102a306482"
+    },
+    {
+      "case": "y_red_7732_mem",
+      "rc": 0,
+      "rows": 27,
+      "stdout_sha256": "5093d865e2524e527288cf386eaa5d76a6370977aeb8b836d9b3d450096e120c"
+    },
+    {
+      "case": "y_red_7732_heal",
+      "rc": 0,
+      "rows": 27,
+      "stdout_sha256": "5093d865e2524e527288cf386eaa5d76a6370977aeb8b836d9b3d450096e120c"
+    },
+    {
+      "case": "y_red_5896_stock",
+      "rc": 0,
+      "rows": 1,
+      "stdout_sha256": "a1e681d907c0c2b394c83127411f5a6d6b2fed34f45fd904c8b9d2211bdf5ed9"
+    },
+    {
+      "case": "y_red_5896_mem",
+      "rc": 0,
+      "rows": 47,
+      "stdout_sha256": "5700a70b5cc0094920745d8837e73def1a32bc1a7fe0f1addd59d90ea93d828f"
+    },
+    {
+      "case": "y_red_5896_heal",
+      "rc": 0,
+      "rows": 47,
+      "stdout_sha256": "5700a70b5cc0094920745d8837e73def1a32bc1a7fe0f1addd59d90ea93d828f"
+    },
+    {
+      "case": "y_red_5328_stock",
+      "rc": 0,
+      "rows": 19,
+      "stdout_sha256": "196771761254aa34379a7b9942f511a2e154911983474c9d05595936cfda527a"
+    },
+    {
+      "case": "y_red_5328_mem",
+      "rc": 0,
+      "rows": 137,
+      "stdout_sha256": "9870dfef13c3a959d1768a02a6c0127874688b2c527f9bea935e41eed5ebecc2"
+    },
+    {
+      "case": "y_red_5328_heal",
+      "rc": 0,
+      "rows": 121,
+      "stdout_sha256": "e11c95d40197fbc23e3073c0b531e965cd134aaf461364080a5a639bb00b2d35"
+    },
+    {
+      "case": "y_red_5328_off",
+      "rc": 0,
+      "rows": 19,
+      "stdout_sha256": "196771761254aa34379a7b9942f511a2e154911983474c9d05595936cfda527a"
+    },
+    {
+      "case": "y_winCI_3952_stock",
+      "rc": 0,
+      "rows": 49,
+      "stdout_sha256": "adbf9a9301e66c1488147216f8be7222a0b5b348b729d3c8c1b7ecace4edc83d"
+    },
+    {
+      "case": "y_winCI_3952_mem",
+      "rc": 0,
+      "rows": 160,
+      "stdout_sha256": "51d4720dabf66e8a6a0738e75f29c1574bcda280db4ace934a53b6ef91fdb9fd"
+    },
+    {
+      "case": "y_winCI_3952_heal",
+      "rc": 0,
+      "rows": 160,
+      "stdout_sha256": "51d4720dabf66e8a6a0738e75f29c1574bcda280db4ace934a53b6ef91fdb9fd"
+    },
+    {
+      "case": "y_cs2_3248_stock",
+      "rc": 0,
+      "rows": 22,
+      "stdout_sha256": "ab9e7f592b6472d711b0446b9574ae6461311b403bc95dd9810f0967d05c4e4d"
+    },
+    {
+      "case": "y_cs2_3248_mem",
+      "rc": 0,
+      "rows": 111,
+      "stdout_sha256": "bbb3b0c28c8e5461660d9db3821253637ccdf3b6884140a28533c0313074a590"
+    },
+    {
+      "case": "y_cs2_3248_heal",
+      "rc": 0,
+      "rows": 112,
+      "stdout_sha256": "dcc405a11b733c568ca8ac3c91ec432cbaec63458976fd8ab32b04562c243570"
+    },
+    {
+      "case": "y_cs1_2956_stock",
+      "rc": 0,
+      "rows": 41,
+      "stdout_sha256": "3237a1aa96fa903be8a08c2c33dd8a1f814984a21cd1fc05d3015a9faaa5ff88"
+    },
+    {
+      "case": "y_cs1_2956_mem",
+      "rc": 0,
+      "rows": 85,
+      "stdout_sha256": "73f777f1fc1712cdfcf3e89b0c1f0bb19b131317438a464c88f7dc2ebf7a4da8"
+    },
+    {
+      "case": "y_cs1_2956_heal",
+      "rc": 0,
+      "rows": 81,
+      "stdout_sha256": "8faa7f8d4f7cfa82ca9f3e01cefd485bd5bc2d7c4bcbbe86e03fae67200e24b5"
+    },
+    {
+      "case": "y_htb_1_stock",
+      "rc": 0,
+      "rows": 0,
+      "stdout_sha256": "d9163d874acf3f2987f4d52821f2dfb8c7a95473603f039c99e0b2102a306482"
+    },
+    {
+      "case": "y_htb_1_mem",
+      "rc": 0,
+      "rows": 248,
+      "stdout_sha256": "61cd842a0cc9f79f243394122d20dd1b8f7bfee166ae638d66e59a53daa6cf69"
+    },
+    {
+      "case": "y_linCI_1_stock",
+      "rc": 0,
+      "rows": 29,
+      "stdout_sha256": "3fe63118bf5fbe4c864a3bac97923da0882dc28782f308dc596d9088b95d6edd"
+    },
+    {
+      "case": "y_linCI_1_mem",
+      "rc": 0,
+      "rows": 33,
+      "stdout_sha256": "f7af51d8a0401b2fded341c06810c63f59608754d60ff43cb0e92ec01e48e4b2"
+    },
+    {
+      "case": "y_linCI_1_off",
+      "rc": 0,
+      "rows": 29,
+      "stdout_sha256": "3fe63118bf5fbe4c864a3bac97923da0882dc28782f308dc596d9088b95d6edd"
+    }
+  ],
+  "module_counts": {
+    "stock": {
+      "rows": 1,
+      "unique_bases": 1,
+      "InLoad": 1
+    },
+    "memtruth": {
+      "rows": 90,
+      "unique_bases": 90,
+      "InLoad": 38
+    },
+    "heal": {
+      "rows": 91,
+      "unique_bases": 91,
+      "InLoad": 38
+    }
+  },
+  "cs2_filtered": [
+    {
+      "PID": 3248,
+      "Symbol": "KernelBase.dll!LoadLibraryExW",
+      "BytesChanged": 7,
+      "TargetKind": "private"
+    }
+  ],
+  "totals": {
+    "stock": {
+      "rows": 161,
+      "exact": 106
+    },
+    "default": {
+      "rows": 848,
+      "exact": 793
+    },
+    "final": {
+      "rows": 829,
+      "exact": 829
+    }
+  },
+  "delta": {
+    "added": 727,
+    "lost": 4
+  }
+}

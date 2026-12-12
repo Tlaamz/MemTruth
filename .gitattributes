@@ -1,0 +1,2 @@
+# Keep the exact bytes used for the reproducible ZIP across platforms.
+* -text

@@ -1,0 +1,136 @@
+{
+  "deb12-6.1.190-default": {
+    "examined": 2684,
+    "image": "deb12-6.1.190-default",
+    "ledger_sha256": "9388be077dcf945e15afeea0bd848837fdf658fb44493b9d9681fc2992ab8c33",
+    "missing": 1243,
+    "missing_after_fallback": 278,
+    "other_address_spaces": 30,
+    "outcomes": {
+      "no_peer": 628,
+      "same_frame_and_bytes": 615
+    },
+    "peer_absent": 11960,
+    "peer_observations": 1303,
+    "pid": 1,
+    "predicted": 965,
+    "predicted_without_peer": 350,
+    "sha256": "8875a7ac7d30a633cf713a263a37c39dbf783abae03f860cd9b5d11bc45a806f",
+    "volatility": "2.28.2"
+  },
+  "deb12-6.6.162-containers": {
+    "examined": 2684,
+    "image": "deb12-6.6.162-containers",
+    "ledger_sha256": "bf56eb9216aceab266d26945206f9512f4a663d2c014dbdabf0ec575f6814611",
+    "missing": 1243,
+    "missing_after_fallback": 169,
+    "other_address_spaces": 55,
+    "outcomes": {
+      "no_peer": 579,
+      "same_frame_and_bytes": 664
+    },
+    "peer_absent": 12588,
+    "peer_observations": 1372,
+    "pid": 1,
+    "predicted": 1074,
+    "predicted_without_peer": 410,
+    "sha256": "8a76b81d8de4e9e8d2398ba85f5a85db5bfeabed0bec2370b00d3b69630ca72f",
+    "volatility": "2.28.2"
+  },
+  "deb12-6.6.162-default": {
+    "examined": 2684,
+    "image": "deb12-6.6.162-default",
+    "ledger_sha256": "38ef427321d63cc6a11d75b3b3b72d5dc620c5cb6f4d0741586b74145972e9ea",
+    "missing": 1233,
+    "missing_after_fallback": 278,
+    "other_address_spaces": 30,
+    "outcomes": {
+      "no_peer": 628,
+      "same_frame_and_bytes": 605
+    },
+    "peer_absent": 11894,
+    "peer_observations": 1273,
+    "pid": 1,
+    "predicted": 955,
+    "predicted_without_peer": 350,
+    "sha256": "7688f7c86dd066ecdbd5472184ff75c1777a7c6f72be3159f4920e44740be8c6",
+    "volatility": "2.28.2"
+  },
+  "deb12-6.6.162-pti-on": {
+    "examined": 2684,
+    "image": "deb12-6.6.162-pti-on",
+    "ledger_sha256": "eded78c689003f6625d7be15f9994df4bb1d96e728a6a0feb48259d2a6fb7fac",
+    "missing": 1232,
+    "missing_after_fallback": 278,
+    "other_address_spaces": 29,
+    "outcomes": {
+      "no_peer": 628,
+      "same_frame_and_bytes": 604
+    },
+    "peer_absent": 11002,
+    "peer_observations": 1247,
+    "pid": 1,
+    "predicted": 954,
+    "predicted_without_peer": 350,
+    "sha256": "1d0a4886e28961db6b9285d845dc1bea3f30bfcdf77c03c757725a41590b6237",
+    "volatility": "2.28.2"
+  },
+  "deb13-6.12.115-containers": {
+    "examined": 3041,
+    "image": "deb13-6.12.115-containers",
+    "ledger_sha256": "db5f3257d2f4b73855c5b0e2c4bbadf116292e59808a26516b287081119d5361",
+    "missing": 1398,
+    "missing_after_fallback": 275,
+    "other_address_spaces": 48,
+    "outcomes": {
+      "no_peer": 506,
+      "same_frame_and_bytes": 892
+    },
+    "peer_absent": 13504,
+    "peer_observations": 2181,
+    "pid": 1,
+    "predicted": 1123,
+    "predicted_without_peer": 231,
+    "sha256": "d441072d35fda5c4c979eb897e88796cf9f2eabd72a2952f8ec13c24b7a591aa",
+    "volatility": "2.28.2"
+  },
+  "deb13-7.2.12-containers": {
+    "examined": 3041,
+    "image": "deb13-7.2.12-containers",
+    "ledger_sha256": "7b8c4aba98fe95156fe4ffffbda05eb5c76296bc55b6568f3c73dd9dc28b0093",
+    "missing": 1364,
+    "missing_after_fallback": 0,
+    "other_address_spaces": 48,
+    "outcomes": {
+      "no_peer": 793,
+      "same_frame_and_bytes": 571
+    },
+    "peer_absent": 11570,
+    "peer_large": 2048,
+    "peer_observations": 1113,
+    "pid": 1,
+    "predicted": 1364,
+    "predicted_without_peer": 793,
+    "sha256": "331f94bfb6ddeccc938a1211225a14e7a4d20b895e38ae4ac637512da432216a",
+    "volatility": "2.28.2"
+  },
+  "linCI": {
+    "examined": 522,
+    "image": "linCI",
+    "ledger_sha256": "59a3994a87590d58f6e68335f3b5ee96e95b4ba219f6f1598b5ec2bf764b9db3",
+    "missing": 359,
+    "missing_after_fallback": 116,
+    "other_address_spaces": 93,
+    "outcomes": {
+      "no_peer": 215,
+      "same_frame_and_bytes": 144
+    },
+    "peer_absent": 23212,
+    "peer_observations": 3239,
+    "pid": 1,
+    "predicted": 243,
+    "predicted_without_peer": 99,
+    "sha256": "8ce57b7c7b423173ce970fe8f51e7016c04ef1b4a5f73d5c5f1001d5c18780bc",
+    "volatility": "2.28.2"
+  }
+}

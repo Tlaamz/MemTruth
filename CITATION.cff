@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite this software when reporting results obtained with MemTruth."
+title: "MemTruth: Auditable process memory views for Volatility 3"
+version: "1.2.3"
+date-released: "2026-12-13"
+type: software
+authors:
+  - family-names: "Vu"
+    given-names: "Bao Tri Lam"
+    affiliation: "InfosecPTIT"
+    alias: "tlam"
+keywords:
+  - memory forensics
+  - Volatility 3
+  - memory acquisition
+  - copy-on-write

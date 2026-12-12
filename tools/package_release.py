@@ -1,0 +1,127 @@
+"""build a zip from the release manifest with stable metadata."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+import zipfile
+
+
+VERSION = "1.2.3"
+PREFIX = "MemTruth/"
+RELEASE_FILES = tuple(sorted("""
+LICENSE
+README.md
+docs/Field-Guide.md
+docs/README.md
+docs/REPRODUCIBILITY.md
+docs/Reading-Reports.md
+docs/Sample-Data.md
+docs/Sample-Outputs.md
+docs/WRITEUP.md
+docs/data/Control-Results.json
+docs/data/EVIDENCE.json
+docs/data/Held-Out-Results.json
+docs/data/Linux-Inputs.json
+docs/data/Linux-Results.json
+docs/data/Peer-Results.json
+docs/data/Windows-11-Results.json
+docs/data/Windows-Peers.json
+docs/validation/Control-Study.md
+docs/validation/Develop-Check.md
+docs/validation/Held-Out.md
+docs/validation/Linux-Extension.md
+docs/validation/Peer-Checks.md
+docs/validation/Score-Checks.md
+docs/validation/Upstream-Notes.md
+docs/validation/Windows-11.md
+docs/validation/Windows-Peers.md
+memtruth/__init__.py
+memtruth/automagic/__init__.py
+memtruth/automagic/unblind.py
+memtruth/core/__init__.py
+memtruth/core/grading.py
+memtruth/core/isf_utils.py
+memtruth/core/symbols.py
+memtruth/core/types.py
+memtruth/linux/__init__.py
+memtruth/linux/cowdiff.py
+memtruth/linux/mmu_engine.py
+memtruth/linux/observability.py
+memtruth/linux/smearaudit.py
+memtruth/renderers/__init__.py
+memtruth/renderers/memtruth_renderers.py
+memtruth/windows/__init__.py
+memtruth/windows/cowdiff.py
+memtruth/windows/mmu_engine.py
+memtruth/windows/observability.py
+memtruth/windows/smearaudit.py
+quickstart.py
+requirements.txt
+tests/test_audit.py
+tests/test_controls.py
+tests/test_grading.py
+tests/test_linux_evidence.py
+tests/test_memtruth.py
+tests/test_page_checks.py
+tests/test_release.py
+tests/test_reporting.py
+tests/test_sample_prep.py
+tests/test_windows_peers.py
+tests/test_workflows.py
+tools/Public-Strings.yar
+tools/audit_pages.py
+tools/check_win11.py
+tools/compare_linux.py
+tools/fetch_linux.py
+tools/held_out.py
+tools/held_windows.py
+tools/package_release.py
+tools/peer_check.py
+tools/peer_windows.py
+tools/prepare_sample.py
+tools/score_controls.py
+tools/score_linux.py
+tools/verify.ps1
+tools/verify.py
+tools/vol_cli.py
+""".split()))
+
+
+def build_release_zip(root_dir, out_zip):
+    root = Path(root_dir).resolve()
+    out = Path(out_zip).absolute()
+    if out.suffix.lower() != ".zip":
+        raise ValueError("The destination must be a .zip file")
+    for name in RELEASE_FILES:
+        src = root / name
+        if not src.is_file() or src.resolve() != src:
+            raise ValueError(f"Missing or redirected release file: {name}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # Use conventional ZIP compression. Entry order, dates and permissions are fixed.
+    with NamedTemporaryFile(dir=out.parent, delete=False) as stream:
+        temp = Path(stream.name)
+    try:
+        with zipfile.ZipFile(temp, "w") as archive:
+            for name in RELEASE_FILES:
+                entry = zipfile.ZipInfo(PREFIX + name, date_time=(1980, 1, 1, 0, 0, 0))
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                archive.writestr(entry, (root / name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+        with zipfile.ZipFile(temp) as archive:
+            if archive.testzip() is not None or archive.namelist() != [PREFIX + n for n in RELEASE_FILES]:
+                raise ValueError("Archive verification failed")
+        digest = hashlib.sha256(temp.read_bytes()).hexdigest()
+        os.replace(temp, out)
+    finally:
+        temp.unlink(missing_ok=True)
+    return len(RELEASE_FILES), out.stat().st_size, digest
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", default="./dist/MemTruth.zip")
+    args = parser.parse_args()
+    count, size, sha256 = build_release_zip(Path(__file__).resolve().parents[1], args.out)
+    print(f"Packaged {count} files -> {args.out} ({size:,} bytes)")
+    print(f"SHA-256: {sha256}")

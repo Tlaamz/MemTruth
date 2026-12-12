@@ -1,0 +1,38 @@
+{
+  "image_sha256": "ef92b50aa2ba2f830e3f816eb55ed8d15b0658fdfff0ab7af8adb68f2c8da460",
+  "marker_offsets_sha256": "6b71c35973a6da86b205f0d0dc8a9de0015a43b9a4fe8866d85fb2daf3cdf41c",
+  "pid": 3952,
+  "volatility": "2.28.2",
+  "added_pages": 111,
+  "predicted": 111,
+  "sources": {
+    "subsection_cache": 8,
+    "prototype_l1tf": 103
+  },
+  "other_address_spaces": 119,
+  "present_4k": 1039,
+  "not_present_4k": 1203,
+  "outcomes": {
+    "image": {
+      "same_frame_and_bytes": 102,
+      "no_peer": 3,
+      "peers_disagree": 2
+    },
+    "other_file": {
+      "same_frame_and_bytes": 4
+    }
+  },
+  "disagreements": [
+    {
+      "total": 4,
+      "matching": 1,
+      "distinct_digests": 4
+    },
+    {
+      "total": 19,
+      "matching": 17,
+      "distinct_digests": 3
+    }
+  ],
+  "ledger_sha256": "c349da92b6b4d5e4a22986b379ee9cae99e17ccde0adaca012e208429c9f200a"
+}

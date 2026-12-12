@@ -1,0 +1,6 @@
+# Install the selected Volatility 3 checkout first for reproducible CLI and test imports.
+# The reviewed baseline is v2.28.2. CI also checks the latest published release.
+volatility3>=2.26.0,<3
+capstone>=5.0.0,<6
+# Used by the optional built-in YARA benchmarks and demo.
+yara-python>=4.5.1,<5

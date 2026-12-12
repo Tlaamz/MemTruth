@@ -1,0 +1,74 @@
+{
+  "source_commit": "e8a340830ac729d619dad92001db669ac8a21fc6",
+  "images": [
+    {
+      "name": "deb12-6.1.190-default",
+      "url": "https://github.com/danitzhaki/linux-altview-samples/releases/download/v1.0/deb12-6.1.190-default.elf.xz",
+      "compressed_sha256": "b24a2bcc244d8f3a42b591d8195fd9c37e0e3ffa53ce3c9b3b45bb9075273ceb",
+      "sha256": "8875a7ac7d30a633cf713a263a37c39dbf783abae03f860cd9b5d11bc45a806f",
+      "bytes": 2164461275
+    },
+    {
+      "name": "deb12-6.6.162-default",
+      "url": "https://github.com/danitzhaki/linux-altview-samples/releases/download/v1.0/deb12-6.6.162-default.elf.xz",
+      "compressed_sha256": "ab100fac8b94b6d06b1feb570877b37cd380cc4822b8f3e68f9ef5e7c7489b24",
+      "sha256": "7688f7c86dd066ecdbd5472184ff75c1777a7c6f72be3159f4920e44740be8c6",
+      "bytes": 2164461275
+    },
+    {
+      "name": "deb12-6.6.162-pti-on",
+      "url": "https://github.com/danitzhaki/linux-altview-samples/releases/download/v1.0/deb12-6.6.162-pti-on.elf.xz",
+      "compressed_sha256": "9ebd097cbd6febb4f74546e982a7ebba18871d779c750e9d36c0c97bc91d8e66",
+      "sha256": "1d0a4886e28961db6b9285d845dc1bea3f30bfcdf77c03c757725a41590b6237",
+      "bytes": 2164461275
+    },
+    {
+      "name": "deb12-6.6.162-containers",
+      "url": "https://github.com/danitzhaki/linux-altview-samples/releases/download/v1.0/deb12-6.6.162-containers.elf.xz",
+      "compressed_sha256": "a927cdf9dcb8fb1e3835c6c6fd35fcb56628cabd8979355a56461fe72c5099d5",
+      "sha256": "8a76b81d8de4e9e8d2398ba85f5a85db5bfeabed0bec2370b00d3b69630ca72f",
+      "bytes": 2164461275
+    },
+    {
+      "name": "deb13-6.12.115-containers",
+      "url": "https://github.com/danitzhaki/linux-altview-samples/releases/download/v1.0/deb13-6.12.115-containers.elf.xz",
+      "compressed_sha256": "b14e20c5763b220e9fdd7ac19750857d3d8e32541b15b003155e18c453b6ed7d",
+      "sha256": "d441072d35fda5c4c979eb897e88796cf9f2eabd72a2952f8ec13c24b7a591aa",
+      "bytes": 2164461275
+    },
+    {
+      "name": "deb13-7.2.12-containers",
+      "url": "https://github.com/danitzhaki/linux-altview-samples/releases/download/v1.0/deb13-7.2.12-containers.elf.xz",
+      "compressed_sha256": "19de857aa8fb049dc45974f685e3d24eca5ce5041f9e8cce826f5f3b9818a661",
+      "sha256": "331f94bfb6ddeccc938a1211225a14e7a4d20b895e38ae4ac637512da432216a",
+      "bytes": 2164461275
+    }
+  ],
+  "symbols": [
+    {
+      "name": "linux-6.1.0-54-amd64-stock.json.xz",
+      "url": "https://raw.githubusercontent.com/danitzhaki/linux-altview-samples/e8a340830ac729d619dad92001db669ac8a21fc6/symbols-6.1/linux-6.1.0-54-amd64-stock.json.xz",
+      "sha256": "c9d215000bc0a21d161cd68b4e2d8c4963156d60ad51dc86997985ecf6e779ee"
+    },
+    {
+      "name": "linux-6.12.115+deb13.1-amd64-stock.json.xz",
+      "url": "https://raw.githubusercontent.com/danitzhaki/linux-altview-samples/e8a340830ac729d619dad92001db669ac8a21fc6/symbols-6.12/linux-6.12.115+deb13.1-amd64-stock.json.xz",
+      "sha256": "feb4fc60380a281615d883eccf57138fd5330e98a0c66d3d6d9d127e128ea1d1"
+    },
+    {
+      "name": "linux-6.6.162-lab.json.xz",
+      "url": "https://raw.githubusercontent.com/danitzhaki/linux-altview-samples/e8a340830ac729d619dad92001db669ac8a21fc6/symbols-6.6/linux-6.6.162-lab.json.xz",
+      "sha256": "873df329355dd7eb2da45340146fb1589ed65188927491c23ff2bf0bd047db4e"
+    },
+    {
+      "name": "linux-6.6.162-labc.json.xz",
+      "url": "https://raw.githubusercontent.com/danitzhaki/linux-altview-samples/e8a340830ac729d619dad92001db669ac8a21fc6/symbols-6.6/linux-6.6.162-labc.json.xz",
+      "sha256": "1ff74b30c1f1a546dafc974502b13ec3ad56835ea86b2c2e86ba37f7bc02492e"
+    },
+    {
+      "name": "linux-7.2.12+deb13-amd64-stock.json.xz",
+      "url": "https://raw.githubusercontent.com/danitzhaki/linux-altview-samples/e8a340830ac729d619dad92001db669ac8a21fc6/symbols-7.2/linux-7.2.12+deb13-amd64-stock.json.xz",
+      "sha256": "4d982cdbdc3dabb1c1f1b66296253db9e5c17393ed443f7dde88803a0db8261d"
+    }
+  ]
+}

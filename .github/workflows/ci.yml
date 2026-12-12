@@ -1,0 +1,58 @@
+name: MemTruth Volatility 3 CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12"]
+        volatility: ["v2.28.2"]
+        include:
+          - python: "3.11"
+            volatility: "pypi"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: memtruth
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check out the reviewed baseline
+        if: matrix.volatility != 'pypi'
+        uses: actions/checkout@v4
+        with:
+          repository: volatilityfoundation/volatility3
+          ref: ${{ matrix.volatility }}
+          path: framework
+          persist-credentials: false
+      - name: Install framework and demo dependencies
+        run: |
+          if [ "${{ matrix.volatility }}" != "pypi" ]; then
+            python -m pip install ./framework
+          fi
+          python -m pip install -r memtruth/requirements.txt
+          python -m pip check
+          python -c "import capstone, yara, volatility3.cli"
+      - name: Test the public package offline
+        run: |
+          python -B memtruth/tools/package_release.py --out dist/submission.zip
+          python -m zipfile -e dist/submission.zip extracted
+          cd extracted/MemTruth
+          python -B quickstart.py --help
+          if [ "${{ matrix.volatility }}" = "pypi" ]; then
+            python -B tools/verify.py --offline
+          else
+            python -B tools/verify.py --vol-py ../../framework/vol.py --offline
+          fi

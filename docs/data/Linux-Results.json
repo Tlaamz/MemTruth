@@ -1,0 +1,206 @@
+[
+  {
+    "image": "deb12-6.1.190-default.elf",
+    "pid": 1,
+    "stock": {
+      "exact": 287,
+      "by_marker": {
+        "$version": 256,
+        "$soname": 29,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "e1d8cf12706c52645df4f7fbc62e18bbfbd76f6d9051117b908d78a3aa0d2451"
+    },
+    "default": {
+      "exact": 287,
+      "by_marker": {
+        "$version": 256,
+        "$soname": 29,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "e1d8cf12706c52645df4f7fbc62e18bbfbd76f6d9051117b908d78a3aa0d2451"
+    },
+    "opt_out_byte_identical": true,
+    "added": 0,
+    "physical_checked": 0,
+    "lost": 0,
+    "fallback_pages": 1468,
+    "sampled_exec": {
+      "total": 917,
+      "baseline": 605,
+      "enhanced": 847
+    }
+  },
+  {
+    "image": "deb12-6.6.162-default.elf",
+    "pid": 1,
+    "stock": {
+      "exact": 287,
+      "by_marker": {
+        "$version": 256,
+        "$soname": 29,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "aad5f21e867a748eb7ff55ddc6aff181e2c470b7cf43aedfd49ab7c5ee42f5e8"
+    },
+    "default": {
+      "exact": 287,
+      "by_marker": {
+        "$version": 256,
+        "$soname": 29,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "aad5f21e867a748eb7ff55ddc6aff181e2c470b7cf43aedfd49ab7c5ee42f5e8"
+    },
+    "opt_out_byte_identical": true,
+    "added": 0,
+    "physical_checked": 0,
+    "lost": 0,
+    "fallback_pages": 1459,
+    "sampled_exec": {
+      "total": 917,
+      "baseline": 607,
+      "enhanced": 847
+    }
+  },
+  {
+    "image": "deb12-6.6.162-pti-on.elf",
+    "pid": 1,
+    "stock": {
+      "exact": 287,
+      "by_marker": {
+        "$version": 256,
+        "$soname": 29,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "97294fbd5687e6bbfc92ba8c0b343123c2b1f58594311bbdf6f45cca154ab04f"
+    },
+    "default": {
+      "exact": 287,
+      "by_marker": {
+        "$version": 256,
+        "$soname": 29,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "97294fbd5687e6bbfc92ba8c0b343123c2b1f58594311bbdf6f45cca154ab04f"
+    },
+    "opt_out_byte_identical": true,
+    "added": 0,
+    "physical_checked": 0,
+    "lost": 0,
+    "fallback_pages": 1462,
+    "sampled_exec": {
+      "total": 917,
+      "baseline": 607,
+      "enhanced": 847
+    }
+  },
+  {
+    "image": "deb12-6.6.162-containers.elf",
+    "pid": 1,
+    "stock": {
+      "exact": 287,
+      "by_marker": {
+        "$version": 256,
+        "$soname": 29,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "41e9da3c695fe405a3a9018d42466e49ff2bdef62e74d1616668bba58d1951ba"
+    },
+    "default": {
+      "exact": 287,
+      "by_marker": {
+        "$version": 256,
+        "$soname": 29,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "41e9da3c695fe405a3a9018d42466e49ff2bdef62e74d1616668bba58d1951ba"
+    },
+    "opt_out_byte_identical": true,
+    "added": 0,
+    "physical_checked": 0,
+    "lost": 0,
+    "fallback_pages": 1622,
+    "sampled_exec": {
+      "total": 917,
+      "baseline": 605,
+      "enhanced": 875
+    }
+  },
+  {
+    "image": "deb13-6.12.115-containers.elf",
+    "pid": 1,
+    "stock": {
+      "exact": 313,
+      "by_marker": {
+        "$version": 284,
+        "$soname": 27,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "0cc355e037e50bf584eed559c7abe50bc369ea2712d5b457e573bc57fc518fce"
+    },
+    "default": {
+      "exact": 313,
+      "by_marker": {
+        "$version": 284,
+        "$soname": 27,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "0cc355e037e50bf584eed559c7abe50bc369ea2712d5b457e573bc57fc518fce"
+    },
+    "opt_out_byte_identical": true,
+    "added": 0,
+    "physical_checked": 0,
+    "lost": 0,
+    "fallback_pages": 1659,
+    "sampled_exec": {
+      "total": 1003,
+      "baseline": 644,
+      "enhanced": 933
+    }
+  },
+  {
+    "image": "deb13-7.2.12-containers.elf",
+    "pid": 1,
+    "stock": {
+      "exact": 313,
+      "by_marker": {
+        "$version": 284,
+        "$soname": 27,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "96c6be938de95371a397ed9b26b178a64a89af39b45a78f475db239394411f40"
+    },
+    "default": {
+      "exact": 313,
+      "by_marker": {
+        "$version": 284,
+        "$soname": 27,
+        "$start": 2,
+        "$negative": 0
+      },
+      "addresses_sha256": "96c6be938de95371a397ed9b26b178a64a89af39b45a78f475db239394411f40"
+    },
+    "opt_out_byte_identical": true,
+    "added": 0,
+    "physical_checked": 0,
+    "lost": 0,
+    "fallback_pages": 2085,
+    "sampled_exec": {
+      "total": 1003,
+      "baseline": 664,
+      "enhanced": 1003
+    }
+  }
+]

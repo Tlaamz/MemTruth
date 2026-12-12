@@ -1,0 +1,23 @@
+Volatility Software License 1.0 (VSL 1.0)
+
+This software (MemTruth — Auditable process memory views for Volatility 3)
+is submitted for the 14th Annual Volatility Plugin Contest (2026) and is licensed under
+the Volatility Software License 1.0 (VSL 1.0), available at:
+
+    https://www.volatilityfoundation.org/license/vsl-v1.0
+
+MemTruth code contribution by Vu Bao Tri Lam (tlam)
+Donated under VFI Individual Contributor Licensing Agreement
+
+External software installed separately
+Volatility 3, Volatility Foundation, Volatility Software License 1.0
+https://github.com/volatilityfoundation/volatility3/blob/v2.28.2/LICENSE.txt
+Capstone, Capstone contributors, see the upstream BSD terms and notices
+https://github.com/capstone-engine/capstone/blob/5.0.9/LICENSE.TXT
+yara-python, Apache License 2.0
+https://github.com/VirusTotal/yara-python/blob/master/LICENSE
+
+No third-party memory capture, symbol archive or dependency distribution
+is included in this source ZIP. See Sample-Data.md for sample provenance,
+access conditions and attribution. These references do not convey rights
+in the third-party material.

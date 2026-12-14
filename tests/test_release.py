@@ -1,9 +1,10 @@
 """exercise the release tools with local fixtures."""
 import contextlib
+import hashlib
 import io
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import posixpath
 import re
 import shlex
@@ -20,8 +21,8 @@ if not __name__.startswith("volatility3.plugins"):
     from tools import verify
 
 
-def guide_commands(*guides):
-    """Read examples from code blocks and inline commands without executing them."""
+def GuideCommands(*guides):
+    """parse command examples without running them."""
     root = Path(__file__).resolve().parents[1]
     for guide in guides or ("README.md", "docs/USAGE.md"):
         text = (root / guide).read_text(encoding="utf-8")
@@ -29,46 +30,52 @@ def guide_commands(*guides):
             yield shlex.split(line.replace("\\", "/"), comments=True)
 
 
-class ReleaseTests(unittest.TestCase):
-    def testBothLaunchersUseThePluginParentAndAcceptAnImage(self):
-        launchers = set()
-        images = set()
-        for args in guide_commands():
-            if "-p" not in args:
-                continue
-            directory = posixpath.normpath(args[args.index("-p") + 1])
-            help_command = "-h" in args or "--help" in args
-            if (help_command or "-f" in args) and directory == "MemTruth":
-                if args[0] == "vol":
-                    launchers.add("installed")
-                if any(posixpath.normpath(arg) == "vol.py" for arg in args):
-                    launchers.add("checkout")
-            if help_command:
-                continue
-            for plugin in (arg for arg in args if arg.startswith("memtruth.")):
-                self.assertIn("-f", args)
-                image = args.index("-f") + 1
-                self.assertLess(image, args.index(plugin), args)
-                self.assertTrue(args[image] and not args[image].startswith("-"), args)
-                images.add(plugin.split(".")[1])
-        self.assertEqual(launchers, {"installed", "checkout"})
-        self.assertEqual(images, {"windows", "linux"})
+def GuideInstalls():
+    for args in GuideCommands():
+        if "pip" in args and "install" in args and "-r" in args:
+            path = args[args.index("-r") + 1]
+            if posixpath.basename(path) == "requirements.txt":
+                yield posixpath.dirname(path), args
 
-    def testExamplesRunFromTheWorkingDirectory(self):
-        samples = []
-        for args in guide_commands("README.md", "docs/USAGE.md", "sample/README.md"):
+
+class ReleaseTests(unittest.TestCase):
+    def testCaseExamplesAcceptIndependentPluginImageAndSymbolPaths(self):
+        absolute_examples = set()
+        # discovery starts one directory above the package
+        packages = {posixpath.join(root, "memtruth").casefold() for root, _ in GuideInstalls()}
+        for args in GuideCommands():
+            plugin = next((arg for arg in args if arg.startswith("memtruth.")), None)
+            if not plugin or "-h" in args or "--help" in args:
+                continue
+            system = plugin.split(".")[1]
+            options = args[:args.index(plugin)]
+            paths = {}
+            for flag in ("-p", "-f", "-s"):
+                if flag == "-s" and system != "linux" and flag not in options:
+                    continue
+                self.assertIn(flag, options, args)
+                index = options.index(flag) + 1
+                self.assertLess(index, len(options), args)
+                self.assertTrue(options[index] and not options[index].startswith("-"), args)
+                if index + 1 < len(options):
+                    self.assertTrue(options[index + 1].startswith("-"), f"Quote the path after {flag} in {args}")
+                paths[flag] = posixpath.normpath(options[index])
+            self.assertFalse(paths["-p"].lower().endswith(".py"), args)
+            self.assertNotIn(paths["-p"].casefold(), packages, args)
+            self.assertNotEqual(paths["-p"], paths["-f"], args)
+            if all(PureWindowsPath(p).is_absolute() or PurePosixPath(p).is_absolute() for p in paths.values()):
+                absolute_examples.add(system)
+        self.assertEqual(absolute_examples, {"windows", "linux"})
+
+    def testCommandsAvoidParentTraversal(self):
+        for args in GuideCommands("README.md", "docs/USAGE.md", "sample/README.md"):
             for arg in args:
                 self.assertNotIn("..", arg.split("/"), args)
-                if posixpath.basename(arg) == "quickstart.py":
-                    samples.append(posixpath.normpath(arg))
-        self.assertIn("MemTruth/sample/quickstart.py", samples)
 
     def testOrdinaryInstallDoesNotPinPackageVersions(self):
         root = Path(__file__).resolve().parents[1]
-        installs = [" ".join(args) for args in guide_commands()
-                    if "pip" in args and "install" in args and "-r" in args
-                    and posixpath.normpath(args[args.index("-r") + 1]) == "MemTruth/requirements.txt"]
-        self.assertTrue(installs, "Show how to install MemTruth/requirements.txt")
+        installs = [" ".join(args) for _, args in GuideInstalls()]
+        self.assertTrue(installs, "Show how to install dependencies from requirements.txt")
         for line in installs + (root / "requirements.txt").read_text(encoding="utf-8").splitlines():
             self.assertNotIn("==", line.partition("#")[0], line)
 
@@ -77,6 +84,7 @@ class ReleaseTests(unittest.TestCase):
         files = set(release.RELEASE_FILES)
         self.assertEqual("MemTruth/", release.PREFIX)
         self.assertTrue({
+            "docs/CONTEST.md", "docs/Observability.png", "docs/SOURCE.sha256",
             "docs/USAGE.md", "docs/TECHNICAL_DETAILS.md", "tools/verify.py", "docs/README.md",
             "sample/quickstart.py", "sample/README.md", "sample/VALIDATION.md", "sample/RESULTS.md",
             "sample/SHA256SUMS"
@@ -98,6 +106,56 @@ class ReleaseTests(unittest.TestCase):
                     self.assertTrue(any(f.startswith(key + "/") for f in files), (name, path))
                 else:
                     self.assertIn(key, files, (name, path))
+
+    def SourceTree(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name) / "extracted source"
+        for name in release.SOURCE_FILES:
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(name.encode("ascii") + b"\r\n")
+        (root / "tools/package_release.py").write_bytes(Path(release.__file__).read_bytes())
+        manifest = root / release.SOURCE_MANIFEST
+        manifest.parent.mkdir()
+        manifest.write_bytes(release.SourceManifest(root))
+        return root, manifest
+
+    def testSourceCheckUsesExactBytesAndWorksOutsideThePackage(self):
+        root, manifest = self.SourceTree()
+        files = {n for n in release.RELEASE_FILES if n.endswith((".py", ".ps1", ".yar"))}
+        files.add("requirements.txt")
+        self.assertEqual(set(release.SOURCE_FILES), files)
+        expected = [hashlib.sha256((root / n).read_bytes()).hexdigest() + "  " + n for n in sorted(files)]
+        self.assertEqual(manifest.read_text(encoding="ascii").splitlines(), expected)
+        self.assertEqual(release.CheckSources(root), len(files))
+        manifest.write_bytes(manifest.read_bytes().replace(b"\n", b"\r\n"))
+        cmd = [sys.executable, "-I", "-S", "-B", str(root / "tools/package_release.py"), "--check"]
+        result = subprocess.run(cmd, cwd=root.parent, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(list(root.parent.rglob("*.zip")))
+        (root / "requirements.txt").write_bytes(b"requirements.txt\n")
+        altered = subprocess.run(cmd, cwd=root.parent, capture_output=True)
+        self.assertNotEqual(altered.returncode, 0)
+        self.assertIn(b"requirements.txt", altered.stderr)
+
+    def testSourceCheckRejectsMissingFilesAndManifest(self):
+        root, manifest = self.SourceTree()
+        (root / "sample/quickstart.py").unlink()
+        with self.assertRaisesRegex(ValueError, "sample/quickstart.py"):
+            release.CheckSources(root)
+        manifest.unlink()
+        with self.assertRaisesRegex(ValueError, "docs/SOURCE.sha256"):
+            release.CheckSources(root)
+
+    def testSourceCheckRejectsMissingDuplicateAndUnlistedEntries(self):
+        root, manifest = self.SourceTree()
+        rows = manifest.read_bytes().splitlines()
+        for altered in (rows[:-1], rows + [rows[0]], rows[:-1] + [rows[0]],
+                        rows[:-1] + [b"0" * 64 + b"  unlisted.py"], rows[:-1] + [b"invalid"]):
+            with self.subTest(last=altered[-1]), self.assertRaises(ValueError):
+                manifest.write_bytes(b"\n".join(altered) + b"\n")
+                release.CheckSources(root)
 
     def testStableArchiveIgnoresLocalMaterialAndMtime(self):
         with tempfile.TemporaryDirectory() as staging:
@@ -147,7 +205,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(out.read_bytes(), b"original")
 
     def testBenchmarkRequiresAnAvailableScannerForTheRequestedPlatform(self):
-        # Volatility may also list an unavailable plugin in its import diagnostics.
+        # the import diagnostics can also mention missing plugins
         help_text = (b"    windows.vadyarascan.VadYaraScan\n"
                      b"Could not load volatility3.plugins.linux.vmayarascan.VmaYaraScan\n")
         verify.check_scanner(help_text, "windows")

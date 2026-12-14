@@ -189,46 +189,22 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
                     if mm:
                         unblind_pct = float(mm.group(1))
             if stock_pct is not None and unblind_pct is not None and max(stock_pct, unblind_pct) <= 100:
-                bar_x = 112.0
-                bar_w = 736.0
-                sw = min(100.0, stock_pct) / 100.0 * bar_w
-                uw = min(100.0, unblind_pct) / 100.0 * bar_w
-                s_inside = sw >= 76.0
-                u_inside = uw >= 168.0
-                sx = (bar_x + sw - 8.0) if s_inside else (bar_x + sw + 8.0)
-                sa = ' text-anchor="end"' if s_inside else ""
-                sfill = "#ffffff" if s_inside else "#171c22"
-                scls = ' class="svg-in"' if s_inside else ' class="svg-out"'
-                ux = (bar_x + uw - 8.0) if u_inside else (bar_x + uw + 8.0)
-                ua = ' text-anchor="end"' if u_inside else ""
-                ufill = "#ffffff" if u_inside else "#171c22"
-                ucls = ' class="svg-in"' if u_inside else ' class="svg-out"'
-                ticks = []
-                for pct in (0, 25, 50, 75, 100):
-                    tx = bar_x + (pct / 100.0) * bar_w
-                    anc = "start" if pct == 0 else ("end" if pct == 100 else "middle")
-                    ticks.append(
-                        f'<line x1="{tx:.1f}" y1="16" x2="{tx:.1f}" y2="86" class="svg-grid"/>'
-                        f'<text x="{tx:.1f}" y="11" text-anchor="{anc}" class="svg-tick">{pct}%</text>'
+                # keep numeric labels outside the chart so they stay legible at any width
+                bars = []
+                for label, value, style in (("Volatility", stock_pct, "baseline"),
+                                             ("With MemTruth", unblind_pct, "enhanced")):
+                    bars.append(
+                        f'<div class="comparison {style}"><span>{label}</span>'
+                        '<svg width="100%" height="14" aria-hidden="true">'
+                        '<rect width="100%" height="14" class="svg-track"/>'
+                        f'<rect width="{value:.2f}%" height="14" class="measurement"/></svg>'
+                        f'<strong>{value:.2f}%</strong></div>'
                     )
-                delta = unblind_pct - stock_pct
                 return (
-                    '<section class="viz-panel" aria-label="Executable code visibility lift">'
-                    '<div class="viz-head">'
-                    '<h2 class="viz-title">Executable Code Visibility Lift (estimate)</h2>'
-                    f'<span class="viz-note">{stock_pct:.2f}% to {unblind_pct:.2f}% ({delta:+.2f} percentage points)</span>'
-                    '</div>'
-                    '<svg viewBox="0 0 860 94" class="lift-svg" role="img" aria-label="Visibility comparison chart">'
-                    f'{"".join(ticks)}'
-                    '<text x="0" y="38" class="svg-lbl">Stock Vol3</text>'
-                    f'<rect x="{bar_x:.0f}" y="22" width="{bar_w:.0f}" height="22" rx="3" class="svg-track"/>'
-                    f'<rect x="{bar_x:.0f}" y="22" width="{sw:.1f}" height="22" rx="3" fill="#905206"/>'
-                    f'<text x="{sx:.1f}" y="37"{sa} fill="{sfill}"{scls} font-weight="700" font-size="11.5">{stock_pct:.2f}%</text>'
-                    '<text x="0" y="72" class="svg-lbl strong">MemTruth</text>'
-                    f'<rect x="{bar_x:.0f}" y="56" width="{bar_w:.0f}" height="22" rx="3" class="svg-track"/>'
-                    f'<rect x="{bar_x:.0f}" y="56" width="{uw:.1f}" height="22" rx="3" fill="#0f6f5c"/>'
-                    f'<text x="{ux:.1f}" y="71"{ua} fill="{ufill}"{ucls} font-weight="700" font-size="11.5">{unblind_pct:.2f}% ({delta:+.2f} pp)</text>'
-                    '</svg></section>'
+                    '<section class="viz-panel" aria-label="Estimated page coverage">'
+                    '<div class="viz-head"><h2 class="viz-title">Estimated readable pages</h2>'
+                    f'<span class="viz-note">{unblind_pct - stock_pct:+.2f} percentage points</span></div>'
+                    f'{"".join(bars)}</section>'
                 )
             return ""
         rects = []
@@ -276,12 +252,17 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
 
     def output_result(self, outfd, result):
         cols = [k for k in result[0].keys() if k != "__children"] if result else []
-        now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        report_time = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
 
         total_rows = len(result)
         interpretation = self._interpret(result)
         report_mode = interpretation.get("report", "generic") if interpretation else "generic"
         scope_note = self._scope_note(interpretation)
+        if report_mode == "observability" and interpretation["status"] == "sample_heuristic":
+            scope_note = (
+                '<p class="scope">Only eligible mappings enter the consistency check. '
+                'The grades in the table are heuristic estimates for this sample.</p>'
+            )
         cow_hits = sum(1 for r in result if r.get("Verdict") == "TRUE_COW_MODIFICATION")
         private_targets = sum(1 for r in result if r.get("TargetKind") in ("private", "anonymous"))
         file_targets = sum(1 for r in result if r.get("TargetKind") == "file_mapping")
@@ -298,8 +279,12 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
         filtered = self._grid is not None and self._grid.row_count > total_rows
         pte_chart = "" if filtered else self._build_pte_chart_svg(result)
 
-        if "ProcessPFN" in cols or "Category" in cols:
+        # an empty grid still identifies the report, but supplies no values for its summary
+        fields = set(cols) if result else {column.name for column in getattr(self._grid, "columns", ())}
+        if "ProcessPFN" in fields or "Category" in fields:
             report_mode = "smear"
+        elif not result and {"Metric", "Value", "Evidence / Detail"} <= fields:
+            report_mode = "observability"
 
         thead = "".join(
             f'<th scope="col"><button type="button" onclick="sortCol({i})" aria-label="Sort by {html.escape(str(c))}">'
@@ -389,15 +374,21 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
             tbody_rows.append(f'<tr data-sev="{sev}"{row_cls}>' + "".join(tds) + "</tr>")
 
         if report_mode == "observability":
-            title = "Page visibility"
+            title = "Executable page coverage"
             metrics = {str(r["Metric"]): r.get("Value") for r in result if "Metric" in r}
-            metrics = {key: "N/A" if value in (None, "") else value for key, value in metrics.items()}
+            # group whole counts in the summary only, preserving table cells for export
+            def CountLabel(metric):
+                value = metrics.get(metric)
+                if value in (None, ""):
+                    return "N/A"
+                return re.sub(r"(?<![\d.,])\d{4,18}(?![\d.,])", lambda m: f"{int(m[0]):,}", str(value))
+
             summary = [
-                ("Baseline heuristic", metrics.get("Stock Vol3 Trust Grade", "N/A"), ""),
-                ("Heuristic with fallback", metrics.get("MemTruth Unblinded Grade", "N/A"), ""),
-                ("Consistency checks", metrics.get("Acquisition Class", "N/A"), "tel-mono"),
+                ("Pages sampled", CountLabel("Sampled virtual pages"), ""),
+                ("Mappings checked", CountLabel("MMU assessment coverage"), ""),
+                ("Conflicts among checked mappings", CountLabel("MMU conflicts / assessed"), ""),
             ]
-            filters = [("warn", "Review flags"), ("ok", "No inconsistency observed")]
+            filters = [("warn", "Flagged rows"), ("ok", "Consistent rows")]
         elif report_mode == "smear":
             title = "Mapping and time checks"
             summary = [
@@ -426,6 +417,9 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
             summary = []
             filters = []
 
+        if not result and report_mode in ("observability", "smear"):
+            summary = []
+
         tel_extra = "".join(
             f'<div class="tel-cell"><span class="tel-k">{label}</span>'
             f'<span class="tel-v {style if value else "zero"}">{html.escape(str(value))}</span></div>'
@@ -439,8 +433,8 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
         table_cls = ' class="table-dense"' if wide else ""
 
         empty_msg = (
-            '<tr id="empty-row" style="display:none"><td colspan="99" class="empty-cell">'
-            "Table filters hide all rows. Press Escape to show the full report."
+            f'<tr id="empty-row" style="display:none"><td colspan="{max(1, len(cols))}" class="empty-cell">'
+            "No rows match these filters. Select All and clear the search, or press Escape."
             "</td></tr>"
         )
         if not tbody_rows:
@@ -452,20 +446,20 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>MemTruth | {title}</title>
+<title>{title} · MemTruth</title>
 <style>
   :root, [data-theme="paper"] {{
-    --bg:#f5f3ee; --surface:#fdfcfa; --surface-2:#f0ede6; --rail:#151b23; --rail-fg:#f3f1eb; --rail-muted:#9ca6b4;
+    --bg:#fff; --surface:#fff; --surface-2:#eef2f1;
     color-scheme:light;
-    --fg:#171c22; --muted:#4b5563; --subtle:#515b68; --border:#dcd7cc; --border-soft:#eae6dc;
+    --fg:#192829; --muted:#485b61; --subtle:#516268; --border:#c6d0d0; --border-soft:#dfe6e6;
     --accent:#1d4ed8; --crit:#b42318; --crit-bg:rgba(180,35,24,0.075); --crit-bd:rgba(180,35,24,0.28);
     --warn:#804307; --warn-bg:rgba(161,92,7,0.08); --warn-bd:rgba(161,92,7,0.30);
     --ok:#0f6f5c; --ok-bg:rgba(15,111,92,0.08); --ok-bd:rgba(15,111,92,0.28);
     --orig-fg:#0f5132; --orig-bg:rgba(15,111,92,0.08); --pat-fg:#991b1b; --pat-bg:rgba(180,35,24,0.09);
-    --track:#e6e2d8; --grid:#d6d1c6; --hover:#f3efe6; --sel-bg:#1d4ed8; --sel-fg:#ffffff;
+    --track:#e8eeee; --grid:#ccd6da; --hover:#f3f7f6; --sel-bg:#19505a; --sel-fg:#ffffff;
   }}
   [data-theme="dark"] {{
-    --bg:#11151b; --surface:#171d26; --surface-2:#1e2633; --rail:#0c1015; --rail-fg:#eceae4; --rail-muted:#8f9ba8;
+    --bg:#151e21; --surface:#151e21; --surface-2:#233034;
     color-scheme:dark;
     --fg:#e7e5df; --muted:#b7c3cf; --subtle:#a8b6c8; --border:#2a3444; --border-soft:#222b38;
     --accent:#60a5fa; --crit:#ffaaa7; --crit-bg:rgba(248,113,113,0.11); --crit-bd:rgba(248,113,113,0.34);
@@ -475,6 +469,7 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
     --track:#242e3d; --grid:#2e394a; --hover:#1f2836; --sel-bg:#1d4ed8; --sel-fg:#ffffff;
   }}
   * {{ box-sizing:border-box; }}
+  [hidden] {{ display:none !important; }}
   ::selection {{ background:var(--sel-bg); color:var(--sel-fg); }}
   ::-webkit-scrollbar {{ width:9px; height:9px; }}
   ::-webkit-scrollbar-track {{ background:var(--bg); }}
@@ -485,65 +480,55 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
     font-family:"Segoe UI",system-ui,sans-serif;
     font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased;
   }}
-  .topbar {{
-    background:var(--rail); color:var(--rail-fg); padding:14px 28px;
-    display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
-    border-bottom:1px solid rgba(255,255,255,0.08);
+  .topbar, main {{
+    width:min(92%, 1460px); margin-inline:auto;
   }}
-  .brand {{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }}
-  .brand h1 {{ margin:0; font-size:18px; font-weight:700; letter-spacing:-0.015em; color:var(--rail-fg); }}
-  .brand .meta {{ font-size:12.5px; color:var(--rail-muted); font-variant-numeric:tabular-nums; }}
-  .rail-actions {{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }}
-  button, #search {{ min-height:44px; font-family:inherit; }}
+  .topbar {{
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+    gap:8px 20px; padding:28px 0 14px; border-bottom:2px solid var(--fg);
+  }}
+  h1 {{ margin:0; font:600 clamp(26px,3vw,36px)/1.18 Georgia,"Times New Roman",serif; }}
+  .rail-actions {{ display:flex; flex-wrap:wrap; gap:6px; }}
+  button, #search {{ min-height:44px; font:inherit; }}
   button:enabled:active {{ text-decoration:underline; }}
   button:disabled {{ opacity:0.65; cursor:default; }}
-  .rail-btn {{
-    display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.07);
-    color:var(--rail-fg); border:1px solid rgba(255,255,255,0.16); border-radius:6px;
-    padding:6px 11px; font-size:12px; font-weight:500; cursor:pointer;
+  .rail-btn, .btn, .chip {{
+    display:inline-flex; justify-content:center; align-items:center; gap:7px;
+    padding:6px 12px; font-size:13px; font-weight:500; cursor:pointer;
+    background:transparent; color:var(--fg); border:1px solid transparent; border-radius:3px;
   }}
-  .rail-btn:hover {{ background:rgba(255,255,255,0.14); border-color:rgba(255,255,255,0.3); }}
-  :focus-visible {{
-    outline:2px solid var(--accent); outline-offset:2px;
-  }}
-  .rail-btn:focus-visible {{ outline-color:var(--rail-fg); }}
-  main {{ max-width:1560px; margin:0 auto; padding:18px 24px 28px; }}
+  .rail-btn:hover, .btn:hover, .chip:hover {{ background:var(--surface-2); }}
+  :focus-visible {{ outline:2px solid var(--accent); outline-offset:2px; }}
+  main {{ padding-bottom:28px; }}
   .telemetry {{
-    display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-    background:var(--surface); border:1px solid var(--border); border-radius:8px;
-    margin-bottom:16px; overflow:hidden;
+    display:flex; flex-wrap:wrap; gap:14px 6%; margin:20px 0;
+    font-variant-numeric:tabular-nums;
   }}
-  .tel-cell {{
-    padding:12px 18px; border-right:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);
-    display:flex; flex-direction:column; gap:3px; overflow-wrap:anywhere;
-  }}
-  .tel-cell:last-child {{ border-right:none; }}
-  .tel-k {{ font-size:12px; color:var(--muted); font-weight:500; }}
-  .tel-v {{ font-size:20px; font-weight:700; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; color:var(--fg); }}
-  .tel-v.tel-mono {{ font-size:13px; font-family:"Cascadia Code",Consolas,ui-monospace,monospace; padding-top:4px; }}
-  .tel-v.crit {{ color:var(--crit); }} .tel-v.warn {{ color:var(--warn); }} .tel-v.ok {{ color:var(--ok); }}
-  .tel-v.meta {{ color:var(--accent); }} .tel-v.zero {{ color:var(--subtle); font-weight:600; }}
-  .scope {{ margin:0 0 16px; line-height:1.5; overflow-wrap:anywhere; }}
+  .tel-cell {{ min-width:0; display:grid; gap:2px; overflow-wrap:anywhere; }}
+  .tel-k {{ font-size:13px; color:var(--muted); }}
+  .tel-v {{ font-size:21px; line-height:1.35; font-weight:600; }}
+  .tel-v.warn {{ color:var(--warn); }}
+  .scope {{ margin:0 0 20px; line-height:1.55; overflow-wrap:anywhere; color:var(--muted); }}
   .scope p {{ margin:0; }}
-  .scope ul {{ display:flex; flex-wrap:wrap; gap:4px 18px; margin:6px 0 0;
-    padding:0; list-style:none; color:var(--muted); font-size:13px; }}
+  .scope ul {{ display:flex; flex-wrap:wrap; gap:4px 18px; margin:8px 0 0;
+    padding:0; list-style:none; font-size:13px; }}
   .scope strong {{ color:var(--fg); font-variant-numeric:tabular-nums; }}
   #printCount {{ display:none; }}
   #filterNote {{ margin:0 0 12px; color:var(--muted); font-size:13px; }}
-  .viz-panel {{
-    background:var(--surface); border:1px solid var(--border); border-radius:8px;
-    padding:16px 20px; margin-bottom:16px;
-  }}
-  .viz-head {{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:12px; }}
-  .viz-title {{ margin:0; font-size:14px; font-weight:650; color:var(--fg); letter-spacing:-0.01em; }}
-  .viz-note {{ font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }}
-  .bar-svg, .lift-svg {{ width:100%; height:auto; display:block; }}
+  .viz-panel {{ padding:17px 0 21px; border-block:1px solid var(--border); margin-bottom:20px; }}
+  .viz-head {{ display:flex; justify-content:space-between; align-items:baseline; gap:4px 16px; flex-wrap:wrap; margin-bottom:14px; }}
+  .viz-title {{ margin:0; font-size:16px; font-weight:600; }}
+  .viz-note {{ color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums; }}
+  .comparison {{ display:grid; align-items:center; grid-template-columns:126px minmax(0,1fr) 72px; gap:14px; }}
+  .comparison + .comparison {{ margin-top:10px; }}
+  .comparison strong {{ text-align:right; font-size:16px; font-variant-numeric:tabular-nums; }}
+  .baseline {{ color:var(--muted); }}
+  .enhanced {{ color:var(--ok); font-weight:600; }}
+  .measurement {{ fill:currentColor; }}
+  .bar-svg {{ width:100%; height:auto; display:block; }}
   .svg-track {{ fill:var(--track); }}
   .svg-grid {{ stroke:var(--grid); stroke-width:1; stroke-dasharray:2 2; }}
-  .svg-tick {{ fill:var(--subtle); font-size:10px; font-family:ui-monospace,Consolas,monospace; }}
-  .svg-lbl {{ fill:var(--muted); font-size:12px; font-weight:500; font-family:ui-monospace,Consolas,monospace; }}
-  .svg-lbl.strong {{ fill:var(--fg); font-weight:700; }}
-  [data-theme="dark"] .svg-out {{ fill:#e7e5df; }}
+  .svg-tick {{ fill:var(--subtle); font-size:10px; font-family:Consolas,monospace; }}
   .legend-grid {{
     display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     gap:8px 20px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-soft);
@@ -556,35 +541,22 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
   .toolbar {{
     display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;
   }}
-  .search-wrap {{ position:relative; flex:1; min-width:min(100%,225px); max-width:440px; }}
+  .search-wrap {{ position:relative; flex:1; min-width:min(100%,210px); max-width:335px; }}
   .search-wrap svg {{ position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--subtle); pointer-events:none; }}
   #search {{
-    width:100%; padding:8px 12px 8px 32px; border-radius:6px;
-    border:1px solid var(--border); background:var(--surface); color:var(--fg); font-size:13px;
+    width:100%; padding:8px 12px 8px 33px; border-radius:3px;
+    border:1px solid var(--subtle); background:var(--surface); color:var(--fg); font-size:14px;
   }}
   #search::placeholder {{ color:var(--subtle); }}
-  .chip {{
-    background:var(--surface); color:var(--muted); border:1px solid var(--border);
-    border-radius:6px; padding:6px 11px; font-size:12px; font-weight:500; cursor:pointer;
-  }}
-  .chip:hover {{ color:var(--fg); border-color:var(--subtle); }}
-  .chip[aria-pressed=true] {{ background:var(--rail); color:var(--rail-fg); border-color:var(--rail); }}
-  [data-theme="dark"] .chip[aria-pressed=true] {{ background:var(--accent); color:#0b111b; border-color:var(--accent); }}
-  .btn {{
-    display:inline-flex; align-items:center; gap:6px; background:var(--surface); color:var(--fg);
-    border:1px solid var(--border); border-radius:6px; padding:6px 12px; font-size:12px; font-weight:600;
-    cursor:pointer; margin-left:auto;
-  }}
-  .btn:hover {{ background:var(--surface-2); border-color:var(--subtle); }}
-  .count-note {{ font-size:12px; color:var(--subtle); font-variant-numeric:tabular-nums; margin-left:4px; }}
-  .wrap {{
-    overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:8px;
-  }}
+  .chip[aria-pressed=true] {{ background:var(--surface-2); box-shadow:inset 0 -2px var(--ok); color:var(--ok); }}
+  .btn {{ margin-left:auto; border-color:var(--border); }}
+  .count-note {{ font-size:13px; color:var(--subtle); font-variant-numeric:tabular-nums; margin-left:4px; }}
+  .wrap {{ overflow-x:auto; background:var(--surface); border-block:1px solid var(--border); }}
   table {{ width:100%; border-collapse:collapse; font-size:12.5px; table-layout:auto; }}
   th, td {{ text-align:left; padding:9px 12px; border-bottom:1px solid var(--border-soft); vertical-align:top; }}
   table.table-dense th, table.table-dense td {{ padding:8px 8px; }}
   th {{
-    background:var(--surface-2); color:var(--muted); font-weight:600; font-size:11.5px;
+    background:var(--surface-2); color:var(--fg); font-weight:600; font-size:13px;
     position:sticky; top:0; cursor:pointer; user-select:none; white-space:nowrap;
     border-bottom:1px solid var(--border);
   }}
@@ -596,7 +568,10 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
   .sort-ind {{ margin-left:4px; font-size:10px; }}
   td {{ font-family:"Cascadia Code",Consolas,ui-monospace,monospace; font-size:13px; line-height:1.45; }}
   table.table-dense td {{ font-size:12px; line-height:1.4; }}
-  td.cell-metric {{ font-family:inherit; font-weight:600; color:var(--fg); font-size:12.5px; white-space:nowrap; }}
+  td.cell-metric {{ font-family:inherit; font-weight:600; font-size:14px; min-width:175px; }}
+  table:not(.table-dense) td {{ font-family:inherit; font-size:14px; font-variant-numeric:tabular-nums; }}
+  table:not(.table-dense) td:nth-child(2) {{ overflow-wrap:anywhere; min-width:252px; }}
+  .search-label {{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }}
   td.cell-num {{ font-variant-numeric:tabular-nums; white-space:nowrap; }}
   td.cell-nowrap {{ white-space:nowrap; }}
   td.cell-badge {{ white-space:nowrap; }}
@@ -636,16 +611,42 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
     display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
     color:var(--subtle); font-size:12px;
   }}
-  @media (max-width:640px) {{
-    main, .topbar, .viz-panel {{ padding:12px; }}
-    .brand {{ gap:4px; }}
+  @media screen and (max-width:760px) {{
+    .topbar {{ padding:18px 0 6px; }}
+    .rail-actions {{ margin-left:-12px; }}
     .search-wrap {{ flex-basis:100%; max-width:none; }}
-    .toolbar {{ gap:6px; }}
-    .tel-cell {{ padding:10px 12px; }}
-    .tel-v {{ font-size:17px; }}
+    .toolbar {{ gap:4px; }}
+    .telemetry {{ display:grid; gap:9px; margin:14px 0; }}
+    .tel-cell {{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; }}
+    .tel-v {{ font-size:15px; text-align:right; }}
+    .comparison {{ grid-template-columns:minmax(0,1fr) auto; gap:5px; }}
+    .comparison svg {{ grid-row:2; grid-column:1 / -1; }}
+    .chip {{ padding:5px 8px; }}
     .wrap {{ overscroll-behavior-inline:contain; }}
     .bar-svg .svg-tick {{ display:none; }}
-    .lift-svg {{ display:none; }}
+    .table-dense, .table-dense :is(thead,tbody) {{ display:block; width:100%; }}
+    .table-dense thead tr {{ display:flex; overflow-x:auto; background:var(--surface-2); }}
+    .table-dense thead tr::before {{ content:"Sort by"; flex:none; padding:13px 8px; color:var(--muted); }}
+    .table-dense th {{ position:static; border:0; }}
+    .table-dense tr[data-sev] {{ display:block; border-bottom:1px solid var(--border); padding:8px 0; }}
+    table.table-dense tr[data-sev] td {{
+      display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:10px;
+      min-width:0; max-width:none; padding:5px 8px; border:0; text-align:left;
+      white-space:normal; overflow-wrap:anywhere;
+    }}
+    .table-dense .badge {{ white-space:normal; justify-self:start; min-width:0; }}
+    .table-dense td[data-field]::before {{
+      content:attr(data-field); color:var(--muted); font:600 12px/1.45 "Segoe UI",sans-serif;
+    }}
+    table:not(.table-dense) thead tr {{ display:flex; flex-wrap:wrap; background:var(--surface-2); }}
+    table:not(.table-dense) th {{ position:static; border:0; }}
+    table:not(.table-dense), table:not(.table-dense) :is(thead,tbody) {{ display:block; }}
+    table:not(.table-dense) tr[data-sev] {{ display:flex; flex-wrap:wrap; gap:5px 14px;
+      border-bottom:1px solid var(--border); padding:10px 6px; }}
+    table:not(.table-dense) td, table:not(.table-dense) td:nth-child(2) {{ white-space:normal; min-width:0; border:0; padding:0;
+      max-width:100%; overflow-wrap:anywhere; }}
+    table:not(.table-dense) td.cell-proof {{ flex-basis:100%; color:var(--muted); }}
+    table:not(.table-dense) .empty-cell {{ padding:16px; }}
   }}
   @media (prefers-reduced-motion:reduce) {{
     * {{ scroll-behavior:auto; }}
@@ -658,23 +659,25 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
       box-shadow:none !important; border-radius:0 !important;
     }}
     .topbar {{ padding:0 0 5pt; border-bottom:1pt solid black; }}
-    .brand h1 {{ font-size:14pt; }}
-    .rail-actions, .toolbar, .sort-ind, .bar-svg, .leg-dot, .lift-svg, #filterNote {{ display:none !important; }}
+    h1 {{ font-size:17pt; }}
+    main, .topbar {{ width:100%; }}
+    .rail-actions, .toolbar, .sort-ind, #filterNote {{ display:none !important; }}
     main {{ padding:6pt 0; max-width:none; }}
     .telemetry {{ border:none; break-inside:avoid; margin:0 0 6pt; padding:0; }}
-    .telemetry {{ display:grid; grid-template-columns:0.6fr 1.2fr 1.3fr 1.8fr; }}
+    .telemetry {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8pt; }}
     .tel-cell {{ min-width:0; padding:3pt; border:0; }}
-    .tel-v, .tel-v.tel-mono {{ font-size:10pt; overflow-wrap:anywhere; }}
+    .tel-v, .tel-k {{ font-size:10pt; overflow-wrap:anywhere; }}
     .scope, .scope ul {{ font-size:10pt; line-height:1.2; break-inside:avoid; }}
     .scope {{ margin-bottom:6pt; }}
     #printCount:not(:empty) {{ display:block; font-size:10pt; margin:0 0 6pt; }}
     .viz-panel {{ display:none; }}
-    .wrap {{ overflow:visible; border:none; }}
+    .wrap {{ overflow:visible; border:none; break-after:avoid; }}
+    th button {{ min-height:0; }}
     table {{ table-layout:fixed; width:100%; }}
     th, td, th button, td code, .badge {{
       white-space:normal !important; overflow-wrap:anywhere !important;
       font-size:9.5pt !important; min-width:0 !important; max-width:none !important;
-      line-height:1.14 !important; padding:1.5pt !important;
+      line-height:1.14 !important; padding:1pt 1.5pt !important;
     }}
     th, td {{ border-bottom:.5pt solid #777; }}
     th {{ position:static; }}
@@ -698,40 +701,34 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
       [data-field="ProcessBytes"],[data-field="ReferencePreview"]) {{ grid-column:span 2; }}
     .table-dense :is([data-field="HookTarget"],[data-field="OwnershipEvidence"],
       [data-field="Proof"]) {{ grid-column:1 / -1; }}
-    footer {{ font-size:9pt; margin-top:5pt; }}
+    footer {{ font-size:9pt; margin-top:5pt; padding-top:3pt; break-before:avoid; break-inside:avoid; }}
   }}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">
-    <h1>MemTruth | {title}</h1>
-    <span class="meta">Generated {html.escape(now_utc)}</span>
-  </div>
+  <h1>{title}</h1>
   <div class="rail-actions">
     <button type="button" class="rail-btn" id="themeBtn" onclick="toggleTheme()" title="Switch report theme">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-      <span id="themeLbl">Dark Lab</span>
+      <span id="themeLbl">Dark mode</span>
     </button>
-    <button type="button" class="rail-btn" onclick="window.print()" title="Print or save PDF dossier">
+    <button type="button" class="rail-btn" onclick="window.print()" title="Print or save as PDF">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-      Print / PDF
+      Print
     </button>
   </div>
 </header>
 <main>
-  <section class="telemetry" aria-label="Summary metrics">
-    <div class="tel-cell"><span class="tel-k">Records</span><span class="tel-v">{total_rows}</span></div>
-    {tel_extra}
-  </section>
+  <section class="telemetry" aria-label="Summary" {'' if summary else 'hidden'}>{tel_extra}</section>
   {scope_note}
   {pte_chart}
   <div class="toolbar" role="region" aria-label="Table filters" {'style="display:none"' if not total_rows else ''}>
-    <label for="search">Search</label>
+    <label for="search" class="search-label">Search report rows</label>
     <div class="search-wrap">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input id="search" name="search" type="search" autocomplete="off" spellcheck="false"
-             placeholder="Search rows (/)" aria-keyshortcuts="/" aria-controls="grid" oninput="applyFilters()"/>
+             placeholder="Search this table" aria-keyshortcuts="/" aria-controls="grid" oninput="applyFilters()"/>
     </div>
     {filter_chips}
     <span class="count-note" id="visCount" role="status">{total_rows} / {total_rows} shown</span>
@@ -750,7 +747,7 @@ class MemTruthHtmlRenderer(_ReportContext, text_renderer.JsonRenderer):
   </div>
   <footer>
     <span>MemTruth v{html.escape(__version__)} by Vu Bao Tri Lam, InfosecPTIT</span>
-    {'<span>Table filters apply to print and CSV. Totals include all report rows.</span>' if total_rows else ''}
+    <span>Report time <time datetime="{report_time.isoformat()}">{report_time:%Y-%m-%d %H:%M:%S UTC}</time></span>
   </footer>
 </main>
 <script>
@@ -759,7 +756,7 @@ function toggleTheme() {{
   const root = document.documentElement;
   const next = root.getAttribute('data-theme') === 'dark' ? 'paper' : 'dark';
   root.setAttribute('data-theme', next);
-  document.getElementById('themeLbl').textContent = next === 'dark' ? 'Paper Mode' : 'Dark Lab';
+  document.getElementById('themeLbl').textContent = next === 'dark' ? 'Light mode' : 'Dark mode';
 }}
 function setSev(el) {{
   curSev = el?.dataset.filter || 'all';

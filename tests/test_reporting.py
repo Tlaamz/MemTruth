@@ -105,6 +105,33 @@ class ReportingTests(unittest.TestCase):
                     self.assertIn(status.replace("_", " ").capitalize(), page)
                     self.assertEqual(json.loads(render(text_renderer.JsonRenderer(), grid)), [])
 
+    def testSummaryGroupsPageCountsAndPreservesRawTableData(self):
+        rows = [
+            ("Acquisition Class", "INCONSISTENCY_OBSERVED"),
+            ("Sampled virtual pages", "1216703"),
+            ("MMU assessment coverage", "165668 / 165708 (99.98%)"),
+            ("MMU conflicts / assessed", "306 / 165668 (0.185%)"),
+        ]
+        grid = renderers.TreeGrid([("Metric", str), ("Value", str)], ((0, row) for row in rows))
+        summary, table = render(MemTruthHtmlRenderer(), grid).split('<table id="grid"')
+        self.assertIn("1,216,703", summary)
+        self.assertIn("165,668 / 165,708 (99.98%)", summary)
+        self.assertIn("306 / 165,668 (0.185%)", summary)
+        for _, value in rows:
+            self.assertIn(f"<td>{value}</td>", table)
+
+    def testEmptyReportsKeepTheirTitlesWithoutInventingTotals(self):
+        for labels, title in (
+            (["Category", "ProcessPFN"], "Mapping and time checks"),
+            (["Metric", "Value", "Evidence / Detail"], "Executable page coverage"),
+        ):
+            with self.subTest(title=title):
+                grid = renderers.TreeGrid([(label, str) for label in labels], iter(()))
+                page = render(MemTruthHtmlRenderer(), grid)
+                self.assertIn(f"<h1>{title}</h1>", page)
+                self.assertIn("Coverage is unknown", page)
+                self.assertNotIn('<div class="tel-cell">', page)
+
     def testDashboardVerifierAcceptsOnlyExplainedZeroRows(self):
         grid = renderers.TreeGrid([("Context", str)], iter(()))
         raw = render(MemTruthHtmlRenderer(), grid).encode()
@@ -172,6 +199,7 @@ class ReportingTests(unittest.TestCase):
         self.assertIn("Grade withheld", page)
         self.assertIn("heuristic", page)
         self.assertIn("<td>N/A</td>", page)
+        self.assertIn('<td colspan="2" class="empty-cell">', page)
         self.assertIn("5 sampled virtual pages", page)
         self.assertNotIn("5 sampled virtual pages", render(MemTruthHtmlRenderer(), grid, ["+Metric,PTE Anatomy"]))
         doc = json.loads(render(MemTruthJsonRenderer(), grid))

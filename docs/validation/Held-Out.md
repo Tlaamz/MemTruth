@@ -38,7 +38,7 @@ For example, in the 3.2.57 image, PID 1 at `0x7f48979a4000` mapped PFN `0xa322`.
 
 ## Reproduce the Linux checks
 
-The reference run used Python 3.11 and Volatility 3 v2.28.2. Follow [installation](../../README.md#installation) and [choose a launcher](../USAGE.md#choose-a-launcher). Run from `work/`, the folder containing `MemTruth/`. Both checks import Volatility from the active Python environment. If `work/` is a Volatility source checkout, install it into that environment with `python -m pip install -e .`.
+The reference run used Python 3.11 and Volatility 3 v2.28.2. Follow [installation](../../README.md#installation) and [choose a launcher](../USAGE.md#choose-a-launcher). Substitute your own [project and sample paths](../../sample/README.md#use-your-own-paths). Both checks import Volatility from the active Python environment. To use a source checkout, install it into that environment with a command such as `python -m pip install -e "C:/Source/Volatility 3"`.
 
 Use the [prepared Debian image](../../sample/VALIDATION.md#linux-ci) for the first command. The second uses [a separate lab capture](Linux-Extension.md). The [script](../../tools/held_out.py) works offline. Choose a fresh ledger filename for each run.
 
@@ -52,7 +52,7 @@ python -B MemTruth/tools/held_out.py --image ci/linux-sample-1.bin --symbols ci/
 
 ### Debian 12 Linux 6.6.162
 
-Use the [Linux Alternate-View sample release](https://github.com/danitzhaki/linux-altview-samples/releases/tag/v1.0). Decompress `deb12-6.6.162-default.elf.xz` into `lab/`. In `lab/symbols/linux/`, place the [6.6.162-lab ISF](https://raw.githubusercontent.com/danitzhaki/linux-altview-samples/e8a340830ac729d619dad92001db669ac8a21fc6/symbols-6.6/linux-6.6.162-lab.json.xz). Its SHA-256 is `873df329355dd7eb2da45340146fb1589ed65188927491c23ff2bf0bd047db4e`.
+Use the [Linux Alternate-View sample release](https://github.com/danitzhaki/linux-altview-samples/releases/tag/v1.0). Decompress `deb12-6.6.162-default.elf.xz`. In this example `lab/` contains the ELF file and `lab/symbols/linux/` contains the [6.6.162-lab ISF](https://raw.githubusercontent.com/danitzhaki/linux-altview-samples/e8a340830ac729d619dad92001db669ac8a21fc6/symbols-6.6/linux-6.6.162-lab.json.xz). Its SHA-256 is `873df329355dd7eb2da45340146fb1589ed65188927491c23ff2bf0bd047db4e`.
 
 ```console
 python -B MemTruth/tools/held_out.py --image lab/deb12-6.6.162-default.elf --symbols lab/symbols --sha256 7688f7c86dd066ecdbd5472184ff75c1777a7c6f72be3159f4920e44740be8c6 --ledger debian-pages.json
@@ -91,7 +91,7 @@ After fixing the policy and scoring procedure, I repeated the check on two more 
 
 Across all four Linux images the two modes reproduced all 4,732 executable file pages. Of 3,662 other file pages the default recovered 2,784 exactly, returned 877 different pages and left one untranslated. The restricted mode declined all 3,662. Both left 1,595 anonymous addresses untranslated. Masked stock returned zero translations. The nonzero control caused 9,989 refusals. [Machine-readable summaries](../data/Held-Out-Results.json) include all six experiments, keyed by input ID and SHA-256.
 
-After [preparing the additional images](Linux-Extension.md), run from `work/`.
+After [preparing the additional images](Linux-Extension.md), replace `lab` with the directory you used.
 
 ```console
 python -B MemTruth/tools/held_out.py --image lab/deb12-6.1.190-default.elf --symbols lab/symbols --sha256 8875a7ac7d30a633cf713a263a37c39dbf783abae03f860cd9b5d11bc45a806f --ledger linux61.json

@@ -16,7 +16,7 @@ complete, internally consistent or suitable for a particular investigation.
 
 Matching start, end and flags retained 31 regions, lost one executable region and added none. The missing region never entered the second sample. A larger minimum assessment count cannot validate the completeness of that list. **Report the sample size with the grade.** The three read modes agreed on 47 `GLIBC_2.` addresses in the variant. CoWDiff saw 292 same-frame mappings and no distinct pair to compare.
 
-I used Volatility 3 v2.28.2 for the reference run. Prepare the [6.6.162 lab symbols](Held-Out.md#debian-12-linux-66162), decompress both files under `work/lab/` and [choose a launcher](../USAGE.md#choose-a-launcher). From `work/`, the folder containing `MemTruth/` and `lab/`, run these commands once per image, substituting `r2_exec_hide_vma.elf` for the second run.
+I used Volatility 3 v2.28.2 for the reference run. Prepare the [6.6.162 lab symbols](Held-Out.md#debian-12-linux-66162), decompress both files and [choose a launcher](../USAGE.md#choose-a-launcher). Replace `MemTruth` and `lab` with your project and data paths. Run these commands once per image, substituting `r2_exec_hide_vma.elf` for the second run.
 
 ```console
 vol --offline -q -r json -s lab/symbols -f lab/deb12-6.6.162-default.elf linux.proc.Maps --pid 622
@@ -80,7 +80,7 @@ Both had zero observed conflicts. The new status
 
 ## Reproduction
 
-From `work/`, the folder containing `MemTruth/`, [replay the counters](../../tests/test_grading.py)
+[Replay the counters](../../tests/test_grading.py) using your project path
 and check the linked scan counts without an image. In the JSON, `reported`
 holds the earlier baseline and enhanced scores. A null PID means all tasks.
 A null `exact_matches` means no paired scan.

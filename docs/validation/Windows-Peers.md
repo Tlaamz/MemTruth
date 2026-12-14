@@ -53,7 +53,7 @@ unresolved.
 
 ## Reproduce
 
-The reference run used Python 3.11 and Volatility 3 v2.28.2. Prepare the [Foundation Windows sample](../../sample/README.md) with local symbols and [choose a launcher](../USAGE.md#choose-a-launcher). Run from `work/`, the folder containing `MemTruth/` and `ci-win/`. If `work/` is a Volatility checkout, run `python -m pip install -e .` for `peer_windows.py` and add `--vol-py vol.py` to `verify.py`.
+The reference run used Python 3.11 and Volatility 3 v2.28.2. Prepare the [Foundation Windows sample](../../sample/README.md) with local symbols and [choose a launcher](../USAGE.md#choose-a-launcher). Replace `MemTruth` and `ci-win` with your [project and sample paths](../../sample/README.md#use-your-own-paths). To use a Volatility checkout, install it in the active Python environment for `peer_windows.py` and pass its launcher to `verify.py`, for example `--vol-py "C:/Source/Volatility 3/vol.py"`.
 
 If you already ran the [Windows quick start](../../sample/VALIDATION.md#windows-ci), skip the first command and replace `results_win` in the second with the directory that contains `windows-audit.json`.
 

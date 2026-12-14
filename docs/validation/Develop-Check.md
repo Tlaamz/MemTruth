@@ -52,22 +52,24 @@ A literal match checks returned bytes. Inferring which process owned a page or w
 
 ## Repeat the check
 
-Run from `work/`. Keep the selected MemTruth release in `MemTruth/` and the two pinned framework trees in `vol-baseline/` and `vol-dev/`. Use the dependencies above. Save the following as `repeat.py` in `work/`. With 1.2.2, use the `vol-dev` commands for the direct comparison. Repeating the first comparison requires the earlier 1.2.1 package. The script checks the PID before measuring the scans. Use Python without optimization so the assertions run.
+This historical check compares two pinned [Volatility launchers](../USAGE.md#choose-a-launcher). The examples use `work/` as the current directory, `MemTruth/` for the selected release and `vol-baseline/` and `vol-dev/` for the framework trees. Use the dependencies above and save this script as `repeat.py`. With 1.2.2, use the `vol-dev` commands for the direct comparison. Repeating the first comparison requires the earlier 1.2.1 package. The script checks the PID before measuring the scans. Use Python without optimization so the assertions run.
 
 ```python
 from pathlib import Path
 import hashlib, json, subprocess, sys, time
 
 framework, image, pid = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])
+project = sys.argv[4] if len(sys.argv) > 4 else "MemTruth"
+symbols = Path(sys.argv[5]) if len(sys.argv) > 5 else image.parent / "symbols"
 cache = Path("cache") / framework.name
 cache.mkdir(exist_ok=True, parents=True)
 cli = [sys.executable, "-B", str(framework / "vol.py"), "--offline", "-q",
-       "--cache-path", str(cache), "-s", str(image.parent / "symbols"), "-r", "json"]
+       "--cache-path", str(cache), "-s", str(symbols), "-r", "json"]
 literal = "This program cannot be run"
 ps = subprocess.check_output(cli + ["-f", str(image), "windows.pslist", "--pid", str(pid)])
 assert [row["PID"] for row in json.loads(ps)] == [pid]
 query = ["-f", str(image), "windows.vadyarascan", "--pid", str(pid), "--yara-string", literal]
-plugin = ["-p", "MemTruth"]
+plugin = ["-p", project]
 modes = {"stock": [], "default": plugin, "optional": plugin + ["--memtruth-heal-smear"],
          "off": plugin + ["--memtruth-no-unblind"]}
 for mode, flags in modes.items():
@@ -88,7 +90,7 @@ for mode, flags in modes.items():
           "offsets", address_hash, "JSON", hashlib.sha256(raw).hexdigest())
 ```
 
-Put the decompressed Foundation image in `ci-win/` and its symbols in `ci-win/symbols/windows/`. For the other two images, use `cases/` and `cases/symbols/windows/`. Run each available pair with both framework directories. The CI pair can be run independently.
+Supply the checkout directory, decompressed image path and PID for each run. You may append the project directory and symbol root after the PID, quoting paths with spaces. The defaults are `MemTruth/` and a `symbols/` folder beside the image. Run each available pair with both framework trees. The Foundation pair works independently.
 
 ```console
 python -B repeat.py vol-dev ci-win/win-10_19041-2025_03.dmp 3952

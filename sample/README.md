@@ -1,10 +1,10 @@
 # Try MemTruth on a public capture
 
-These optional examples use two fixed images. For a different image, follow [the case guide](../docs/USAGE.md#select-a-process).
+These optional checks use two public Volatility Foundation captures. **You can run MemTruth on your own image without downloading either sample.** For that workflow, [select a process in your capture](../docs/USAGE.md#select-a-process).
 
-[Install MemTruth](../README.md#installation) and [choose a launcher](../docs/USAGE.md#choose-a-launcher). Run these commands from `work/`, the folder containing `MemTruth/`. Use the same Python environment throughout. If you extracted `MemTruth-main/`, rename it to `MemTruth/` or adjust the paths below.
+[Install MemTruth](../README.md#installation) and [choose a launcher](../docs/USAGE.md#choose-a-launcher). Use the same Python environment throughout. The short commands assume you are in a folder called `work/` containing `MemTruth/`. Both names are examples. [Use your own paths](#use-your-own-paths) to keep the code, archives and results in separate locations.
 
-With an installed Volatility package, the helper uses your Python environment. For a source checkout, `work/` also contains `vol.py` and `volatility3/`. Use `python vol.py` in place of `vol` and add `--vol-py vol.py` to quick start and verifier commands.
+If you installed Volatility in that environment, the helper uses it automatically. For a source checkout, pass the path to its `vol.py` with `--vol-py`.
 
 | Capture | What to look for | Exact matches | Free space |
 |---|---|---:|---:|
@@ -42,20 +42,9 @@ The [Drive folder](https://drive.google.com/drive/folders/1oPwuI3I88y6yaThdxLIG5
 
 ## Run a local comparison
 
-Keep both files from the same row compressed in `Samples/`. The helper and its documentation live in `MemTruth/sample/`.
+`--archives` reads both files from one folder. Keep the original filenames and leave both files compressed. Replace `Samples` with the path to that folder.
 
-```text
-work/
-├── MemTruth/
-│   ├── requirements.txt
-│   └── sample/
-│       └── quickstart.py
-└── Samples/
-    ├── linux-sample-1.bin.gz
-    └── linux.zip
-```
-
-**Debian** · use the two files shown above.
+**Debian** · use `linux-sample-1.bin.gz` and `linux.zip`.
 
 ```console
 python MemTruth/sample/quickstart.py --archives Samples
@@ -67,18 +56,28 @@ python MemTruth/sample/quickstart.py --archives Samples
 python MemTruth/sample/quickstart.py --windows --archives Samples
 ```
 
-You can replace `Samples` with any folder containing the pair. Both methods prepare `ci/` or `ci-win/` beside `MemTruth/`. Each run creates a new `run-…/` folder there. Rerunning a command reuses the prepared image offline, even if you supply another archive path.
+By default the helper creates `ci/` for Debian or `ci-win/` for Windows beside the project directory. Each run writes a new `run-…/` subfolder.
 
 | Capture | Prepared image | Symbol directory | Audit file inside the run folder |
 |---|---|---|---|
 | Debian | `ci/linux-sample-1.bin` | `ci/symbols` | `results/linux-audit.json` |
 | Windows 10 | `ci-win/win-10_19041-2025_03.dmp` | `ci-win/symbols` | `results/windows-audit.json` |
 
-To prepare a separate copy, add `--work fresh-run` with a new directory. Use that path in place of `ci` or `ci-win` in the [manual commands](VALIDATION.md#run-the-built-in-plugins-directly).
+### Use your own paths
+
+This command runs on Windows and checks the Debian sample. Replace the paths with your own. Omit `--vol-py` and its value for an installed Volatility package.
+
+```console
+python "C:/DFIR tools/MemTruth-main/sample/quickstart.py" --archives "E:/Public samples/Debian" --work "F:/Lab results/Debian CI" --vol-py "C:/Tools/Volatility 3/vol.py"
+```
+
+`--work` selects the prepared sample directory itself. Here the image is `F:/Lab results/Debian CI/linux-sample-1.bin`. Use `"F:/Lab results/Debian CI"` in place of `ci` in the [manual commands](VALIDATION.md#run-the-built-in-plugins-directly). For the Windows sample, add `--windows`, choose the Windows archive pair and use a separate directory in place of `ci-win`.
+
+For a first run, give `--work` a path that **does not exist yet**. If the directory exists, the helper reuses the prepared image and symbols offline and ignores `--download` or `--archives`. An empty or incomplete directory fails the check. Use a new path to verify another archive pair.
 
 ## Open the three reports
 
-Once the sample is ready, use its image, symbols and known PID together. Run one line from the same terminal. Each command needs a new or empty output directory.
+Once the sample is ready, use its image, symbols and known PID together. Replace `MemTruth`, `ci` or `ci-win` with your actual paths. If using a checkout, pass `--vol-py` as above. Each command needs a new or empty output directory.
 
 **Debian** · initial process, PID 1
 
@@ -98,7 +97,7 @@ Open `case-linux` or `case-windows`. [Read the three HTML files](../docs/Reading
 
 [SHA256SUMS](SHA256SUMS) contains the digests of all four compressed files. Compare them with the Foundation’s [image hashes](https://github.com/volatilityfoundation/volatility3-test-data/blob/v0.0.1/images/SHA256SUMS) and [symbol hashes](https://github.com/volatilityfoundation/volatility3-test-data/blob/v0.0.1/symbols/SHA256SUMS). The [preparation helper](../tools/prepare_sample.py) verifies the chosen pair and their extracted contents before scanning.
 
-From `work/`, check the downloaded files with PowerShell or GNU coreutils.
+Check the downloaded files with PowerShell or GNU coreutils. The examples use the short paths above.
 
 ```powershell
 Get-ChildItem -LiteralPath Samples -File | Get-FileHash -Algorithm SHA256 | Format-List Path, Hash
@@ -133,7 +132,7 @@ The following studies use separate captures. Only the two Foundation examples ab
 
 ### Three Windows exercises on Zenodo
 
-Use a separate `cases/` folder for these images. Keep the Foundation archives in `Samples/`.
+Here `cases/` stands for the folder containing your Zenodo files.
 
 The [process examples](RESULTS.md#processes-chosen-from-case-notes) use PowerShell on CS1 and CS2. AsyncRAT provides another complete process list for [CoWDiff](../docs/validation/Control-Study.md). The [sample results](RESULTS.md) show three lost matches on CS1 and the change in mapped bases on CS2. Both exercises may require Volatility to fetch matching Windows symbols.
 
@@ -152,8 +151,8 @@ The spelling `ColbaltStrike` follows Zenodo. The local MD5 digests matched the [
 
 These commands examine Elastic Endpoint (PID 3248). The [PowerShell investigation](RESULTS.md#processes-chosen-from-case-notes) concerns a different process in the same capture (PID 14484).
 
-1. Follow [installation](../README.md#installation). Save the compressed CS2 file in `cases/` beside `MemTruth/`. Allow at least 8 GiB for both copies, plus space for symbols and output.
-2. Verify the compressed digest, extract once with 7-Zip or gzip and verify the extracted digest. From `work/` the extracted file is `cases/CobaltStrike_Injection_2.mem`.
+1. Follow [installation](../README.md#installation). Use the compressed CS2 file above. Allow at least 8 GiB for both copies, plus space for symbols and output.
+2. Verify the compressed digest, extract once with 7-Zip or gzip and verify the extracted digest. The commands use `cases/CobaltStrike_Injection_2.mem` for the extracted file.
 3. Make matching Windows symbols available. The commands below allow the framework to retrieve missing symbols. For a prepared offline environment, add `--offline` before the plugin or to the verifier.
 
 ```console

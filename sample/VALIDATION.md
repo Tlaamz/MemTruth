@@ -1,16 +1,16 @@
 # Reproduce the comparisons
 
-[Choose a sample](README.md) and run the commands from `work/`, the folder containing `MemTruth/`. If you have already prepared the sample, [run the scans directly](#run-the-built-in-plugins-directly) or [check your results](RESULTS.md).
+[Choose a sample](README.md) or skip to [direct scans](#run-the-built-in-plugins-directly) and [expected results](RESULTS.md) if you have already prepared one. The examples use `work/` as an optional starting directory. [Substitute your actual paths](README.md#use-your-own-paths) wherever you see `MemTruth/`, `Samples/`, `ci/` or `ci-win/`.
 
 ## Quick preparation for either sample
 
-Follow [installation](../README.md#installation) and [choose a launcher](../docs/USAGE.md#choose-a-launcher). With a source checkout, `work/` also contains `vol.py` and `volatility3/`. Replace `vol` with `python vol.py` and add `--vol-py vol.py` to quick start and verifier commands.
+Follow [installation](../README.md#installation) and [choose a launcher](../docs/USAGE.md#choose-a-launcher). With a source checkout, replace `vol` with a command such as `python "C:/Source/Volatility 3/vol.py"` and add `--vol-py "C:/Source/Volatility 3/vol.py"` to `quickstart.py` and `verify.py`.
 
 The [published measurements](../docs/data/EVIDENCE.json) used Python 3.11 and [Volatility 3 v2.28.2](https://github.com/volatilityfoundation/volatility3/releases/tag/v2.28.2). Record your versions when comparing results. Keep `memtruth/` outside the default plugin directories. If bare Volatility already discovers MemTruth, the verifier rejects the baseline. Disabling fallback still leaves the extension loaded.
 
 ### Use local archives
 
-Put the image gzip and matching symbol ZIP from [sample access](README.md) together in `Samples/` beside `MemTruth/`. Leave the archives compressed. Choose the line for your capture.
+For `--archives`, use the folder containing the [image gzip and matching symbol ZIP](README.md#images-and-symbols) under their original names. Leave both files compressed. Choose the line for your capture.
 
 ```console
 python MemTruth/sample/quickstart.py --windows --archives Samples
@@ -28,9 +28,9 @@ python MemTruth/sample/quickstart.py --download
 
 ### Locate the prepared files
 
-Both methods prepare Windows in `ci-win` (allow 2.7 GiB) or Debian in `ci` (700 MiB). The helper verifies the SHA-256 of each archive, the decompressed image and the selected symbol file. All scans run offline.
+By default, Windows uses `ci-win/` (allow 2.7 GiB) and Debian uses `ci/` (700 MiB) beside the project. `--work` overrides this location. During preparation the helper checks the SHA-256 of each archive, the decompressed image and the selected symbol file. All scans run offline.
 
-If the prepared directory already exists, the helper reuses it offline. Repeat with `python MemTruth/sample/quickstart.py --windows` or `python MemTruth/sample/quickstart.py`. To check a new set of archives, add `--work` with a fresh directory and substitute that path in the commands below.
+To reuse a prepared sample, repeat `python MemTruth/sample/quickstart.py --windows` or `python MemTruth/sample/quickstart.py` with the same `--work` path if you set one. An existing directory triggers offline reuse, even with `--archives` or `--download`. To check another pair of archives, supply a `--work` path that does not yet exist.
 
 ## What the verifier checks
 
@@ -50,13 +50,13 @@ Counts refer to distinct offsets whose decoded `Value` equals the ASCII query. O
 
 The helper enables `--audit-pages`. Only its default scan writes a provenance log (`results/windows-default.jsonl` or `results/linux-default.jsonl`). The [direct comparisons](#run-the-built-in-plugins-directly) omit logging and add only `-p MemTruth` to the second scan.
 
-Each run creates a fresh `ci-win/run-…/` or `ci/run-…/` directory. Check `run.log` for errors and warnings. In `results/`, open `windows-audit.json` or `linux-audit.json` and compare it with the [worked results](RESULTS.md). A failed check returns a nonzero exit status.
+Each run creates a fresh `run-…/` folder inside the prepared sample directory. Check `run.log` for errors and warnings. In `results/`, open `windows-audit.json` or `linux-audit.json` and compare it with the [worked results](RESULTS.md). A failed check returns a nonzero exit status.
 
 The audit verifies the SHA-256 of each sorted address set and rereads the new default matches directly from the image. Windows added 111 matches on 111 pages. Debian added four matches on one page. MemTruth supplied the frame numbers, so matching bytes confirm the contents at those locations. Process ownership and execution require separate evidence.
 
 ## Run the built-in plugins directly
 
-After preparing the image, run the two scans for that system. **The second scan adds only `-p MemTruth`.** This path points to the folder containing `memtruth/`. Use the same Volatility installation as the helper.
+After preparing the image, run the two scans for that system. **The second scan adds only `-p MemTruth`.** Replace `MemTruth` with the path to the folder containing `memtruth/`. Use the same Volatility installation as the helper.
 
 With an installed package, the helpers use the [current Python interpreter](../tools/vol_cli.py).
 
@@ -150,7 +150,7 @@ vol --offline -q -r memtruth_json -p MemTruth -f cases/CobaltStrike_Injection_2.
 
 Stock, default and optional Windows scans found 1, 90 and 91 distinct image bases. The corresponding `InLoad` counts were 1, 38 and 38. For PID 3248, Observability reported 69 conflicts in 540 assessments.
 
-For the [capture-wide comparison](RESULTS.md#cs2-observability), omit the PID filter. This command saves the report in `work/`. Choose a fresh output filename.
+For the [capture-wide comparison](RESULTS.md#cs2-observability), omit the PID filter. This command saves the report in the current directory. Choose a fresh output filename.
 
 ```console
 vol --offline -q -r memtruth_html -p MemTruth -f cases/CobaltStrike_Injection_2.mem memtruth.windows.observability > cs2-observability.html
@@ -160,7 +160,7 @@ Find `MMU conflicts / assessed` and `Distinct assessed PFN values`. The [report 
 
 ### Severed on Linux
 
-Place `memory.elf` in `cases/` and matching symbols in `cases/severed_symbols/linux/`. PID 1 produced 248 new exact matches across 22 distinct starting pages. Use a fresh log filename for each run.
+The example uses `cases/memory.elf` and matching symbols under `cases/severed_symbols/linux/`. Substitute your paths. PID 1 produced 248 new exact matches across 22 distinct starting pages. Use a fresh log filename for each run.
 
 ```console
 vol --offline -q -r json -s cases/severed_symbols -f cases/memory.elf linux.vmayarascan --pid 1 --yara-string "GLIBC_2."

@@ -513,7 +513,11 @@ class TestMemTruthInvariants(unittest.TestCase):
         MemTruthHtmlRenderer().output_result(buf, rows)
         out = buf.getvalue()
         self.assertIn("<svg", out)
-        self.assertIn("Executable Code Visibility Lift", out)
+        self.assertIn("<h1>Executable page coverage</h1>", out)
+        self.assertIn("Estimated readable pages", out)
+        self.assertNotIn("Generated ", out)
+        self.assertNotIn("<time ", out.split("</header>")[0])
+        self.assertRegex(out.split("<footer>")[1], r'<time datetime="[^"]+\+00:00">[^<]+ UTC</time>')
         self.assertIn("95.21%", out)
 
     def test34WindowsPfnWidth(self):
@@ -711,7 +715,7 @@ class TestMemTruthInvariants(unittest.TestCase):
         struct.pack_into("<Q", kpages[node_sib], 0x28, (255 << 2) | 2)
         self.assertIsNone(leng.xarray_lookup(xa_page, 0))
 
-    def test43VisibilityLabelContrast(self):
+    def test43VisibilityLabelsStayOutsideBars(self):
         rows_hi = [
             {"Metric": "Stock Vol3 Trust Grade", "Value": "87.91 / 100 (Grade B)", "Evidence / Detail": "Stock Exec Vis: 51.65%"},
             {"Metric": "MemTruth Unblinded Grade", "Value": "98.80 / 100 (Grade A+)", "Evidence / Detail": "Lift: +10.89 pts | Unblinded Exec Vis: 95.21%"},
@@ -719,8 +723,9 @@ class TestMemTruthInvariants(unittest.TestCase):
         buf_hi = io.StringIO()
         MemTruthHtmlRenderer().output_result(buf_hi, rows_hi)
         out_hi = buf_hi.getvalue()
-        self.assertIn('text-anchor="end" fill="#ffffff"', out_hi)
-        self.assertIn("95.21% (+43.56 pp)", out_hi)
+        self.assertIn('width="95.21%" height="14" class="measurement"', out_hi)
+        self.assertIn("</svg><strong>95.21%</strong>", out_hi)
+        self.assertIn("+43.56 percentage points", out_hi)
 
         rows_lo = [
             {"Metric": "Stock Vol3 Trust Grade", "Value": "40.0 / 100 (Grade F)", "Evidence / Detail": "Stock Exec Vis: 4.00%"},
@@ -729,8 +734,9 @@ class TestMemTruthInvariants(unittest.TestCase):
         buf_lo = io.StringIO()
         MemTruthHtmlRenderer().output_result(buf_lo, rows_lo)
         out_lo = buf_lo.getvalue()
-        self.assertIn('fill="#171c22" class="svg-out"', out_lo)
-        self.assertIn("12.00% (+8.00 pp)", out_lo)
+        self.assertIn('width="4.00%" height="14" class="measurement"', out_lo)
+        self.assertIn("</svg><strong>12.00%</strong>", out_lo)
+        self.assertIn("+8.00 percentage points", out_lo)
 
     def test44Wow64ModuleNames(self):
         import re

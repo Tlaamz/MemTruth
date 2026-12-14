@@ -12,6 +12,8 @@ The [technical write-up](TECHNICAL_DETAILS.md) explains how MemTruth reads a pag
 | Interpret a grade, an empty result or a changed byte | [Report fields](Reading-Reports.md) |
 | Review implementation and test coverage | [Plugin package](../memtruth/) and [tests](../tests/) |
 
+[Contest write-up](CONTEST.md) · [Check the source files](../README.md#source-integrity)
+
 ## Read policies and reports
 
 The [global options](USAGE.md#global-options) control which pages are eligible and whether MemTruth records each fallback. See [technical details](TECHNICAL_DETAILS.md) for the read decision on each operating system. The [HTML and JSON guide](Reading-Reports.md) explains coverage and the limits of each finding.
@@ -33,6 +35,8 @@ These are separate experiments. An address, a page, a mapping and a changed byte
 
 ## Check the installation without a memory image
 
-From the folder containing `MemTruth/`, run `python -B MemTruth/tools/verify.py --offline` to check the tests and confirm that Volatility discovers all six plugins. This command does not examine a capture.
+Run `python3 "/opt/dfir/MemTruth/tools/verify.py" --offline` with the path to your copy of the project and your [chosen Python launcher](USAGE.md#choose-a-launcher) to check the tests and confirm that Volatility discovers all six plugins. This command does not examine a capture.
+
+You can check [the source hashes](SOURCE.sha256) without installing Volatility. Follow the [cross-platform instructions](../README.md#source-integrity) or run `sha256sum -c docs/SOURCE.sha256` from the project root on systems with GNU coreutils.
 
 Keep evidence outside the project folder. See [handling guidance](Reading-Reports.md#sharing-a-report).

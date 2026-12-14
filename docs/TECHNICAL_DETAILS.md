@@ -18,7 +18,7 @@ Choose the plugin family for the **captured kernel**, independently of the compu
 
 Volatility normally follows a process’s page tables from a virtual address to the physical frame holding the requested bytes. If translation fails, the operating system may still record the file and offset mapped there. **Unblind** uses those records to look for a candidate frame. This second lookup is called **fallback**.
 
-Save an ordinary Volatility scan, then [repeat the search](USAGE.md#compare-a-search) with `-p MemTruth` using the same image, symbols, PID and query. These are the **stock** and **default** views. Loading the extension with `--memtruth-no-unblind` disables fallback for an additional check. A clean stock run establishes the baseline.
+Save an ordinary Volatility scan, then [repeat the search](USAGE.md#compare-a-search) with `-p` and your plugin directory using the same image, symbols, PID and query. These are the **stock** and **default** views. Loading the extension with `--memtruth-no-unblind` disables fallback for an additional check. A clean stock run establishes the baseline.
 
 [`MemTruthUnblindAutomagic`](../memtruth/automagic/unblind.py) wraps `EPROCESS.add_process_layer` on Windows and `task_struct.add_process_layer` on Linux at runtime. Each eligible layer calls its original `_translate` first. By default, successful translations pass through unchanged.
 

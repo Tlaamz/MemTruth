@@ -4,37 +4,39 @@
 
 ## Installation
 
-Use your usual Python environment. Start in the directory **containing** `MemTruth/`. The examples call that directory `work/`. When running from source, use the directory containing Volatility’s `vol.py` as `work/`.
+You can work from any directory. Use full paths for each input or use paths relative to your terminal’s current directory. The following locations are examples. Change each independently and keep the quotes around paths with spaces.
 
-```text
-work/
-├── vol.py                 source checkout only
-├── volatility3/           source checkout only
-├── MemTruth/
-│   ├── memtruth/
-│   └── requirements.txt
-├── memory.raw             example filename
-└── symbols/               for local symbols
-    ├── windows/
-    └── linux/
-```
-
-Use your actual image and symbol paths. There is no need to move evidence. Quote paths with spaces, for example `-f "Case files/Windows 10.raw"`. If you kept the GitHub ZIP folder name, use `MemTruth-main` wherever an example says `MemTruth`.
+| Input | Windows example | Linux or macOS example |
+|---|---|---|
+| Volatility source launcher, if used | `C:\Tools\Volatility 3\vol.py` | `/opt/volatility3/vol.py` |
+| `-p` · folder containing `memtruth/__init__.py` | `F:\Plugins\MemTruth` | `/opt/dfir/MemTruth` |
+| `-f` · path to the RAM image file | `E:\Case 01\memory.raw` | `/mnt/Case 01/memory.raw` |
+| `-s` · folder containing `windows/` or `linux/` for local symbols | `C:\Symbols` | `/srv/symbols` |
 
 ### Load MemTruth per command
 
-**Already running Volatility 3?** [Check discovery](#choose-a-launcher) first. Install dependencies only if needed. Pick one of the commands below. For a separate environment, see [optional setup](#optional-virtual-environment).
+[Download and extract the project](https://github.com/Tlaamz/MemTruth/archive/refs/heads/main.zip) anywhere. If the folder is named `MemTruth-main`, use its actual name in the paths. Loading with `-p` applies to one invocation.
 
-**Source checkout** · Run beside `vol.py`. The editable install uses your checkout. Replace `py` with `python3` or `python` as appropriate.
+**Already running Volatility 3?** Start with [plugin discovery](#choose-a-launcher). For a new installation, use the Python environment that will run Volatility. You can [create a virtual environment](#optional-virtual-environment) first.
 
-```console
-py -m pip install -e . -r MemTruth/requirements.txt
+**Volatility source checkout.** Install the checkout and dependencies together. Choose the command for your host.
+
+```powershell
+py -m pip install -e "C:\Tools\Volatility 3" -r "F:\Plugins\MemTruth\requirements.txt"
 ```
 
-**Packaged Volatility** · Run beside `MemTruth/`.
+```sh
+python3 -m pip install -e "/opt/volatility3" -r "/opt/dfir/MemTruth/requirements.txt"
+```
 
-```console
-python -m pip install -r MemTruth/requirements.txt
+**Packaged Volatility.** The requirements file includes Volatility 3. Use one of these commands.
+
+```powershell
+py -m pip install -r "F:\Plugins\MemTruth\requirements.txt"
+```
+
+```sh
+python3 -m pip install -r "/opt/dfir/MemTruth/requirements.txt"
 ```
 
 ### Compatibility
@@ -51,11 +53,14 @@ The [requirements file](../requirements.txt) installs dependencies for all featu
 
 | How you run Volatility | Check discovery without an image |
 |---|---|
-| Windows source checkout | `py vol.py -p MemTruth -h` |
-| Linux or macOS source checkout | `python3 vol.py -p MemTruth -h` |
-| Packaged installation | `vol -p MemTruth -h` |
+| Windows source checkout | `py "C:\Tools\Volatility 3\vol.py" -p "F:\Plugins\MemTruth" -h` |
+| Linux or macOS source checkout | `python3 "/opt/volatility3/vol.py" -p "/opt/dfir/MemTruth" -h` |
+| Packaged installation on Windows | `vol -p "F:\Plugins\MemTruth" -h` |
+| Packaged installation on Linux or macOS | `vol -p "/opt/dfir/MemTruth" -h` |
 
-Look for three `memtruth.windows` and three `memtruth.linux` plugins. In the remaining examples, replace `vol` with your usual launcher. For commands beginning with `python`, use the interpreter from installation. Keep the same working directory throughout.
+Look for three `memtruth.windows` and three `memtruth.linux` plugins. Both launchers can analyze either operating system. The remaining direct commands use `vol` for brevity. If you run from source, replace `vol` with the launcher and path to `vol.py` from the table. When already in the source directory you can shorten this to `py vol.py` or `python3 vol.py`.
+
+For `tools/verify.py` and `sample/quickstart.py`, use the same Python interpreter. These helpers default to the installed Volatility package. To select a checkout, append `--vol-py "C:\Tools\Volatility 3\vol.py"` or `--vol-py "/opt/volatility3/vol.py"` to the helper command.
 
 ### Optional virtual environment
 
@@ -85,32 +90,32 @@ For direct Volatility commands, you can copy just the [memtruth/](../memtruth/) 
 
 ## Select a process
 
-Use a working copy of a Windows x64 or Linux x86-64 capture. Choose the section for the **captured system**. Supply its matching symbols with `-s symbols`, pointing at the parent of `windows/` or `linux/`.
+Use a working copy of a Windows x64 or Linux x86-64 capture. Choose the section for the **captured system**. Supply its matching symbols with `-s`, pointing at the parent of `windows/` or `linux/`.
 
 ### Windows image
 
 With network access, Volatility can fetch Windows symbols. List processes before adding any MemTruth options.
 
 ```console
-vol -f memory.raw windows.pslist
+vol -f "E:\Case 01\memory.raw" windows.pslist
 ```
 
 For an offline case, supply the matching local symbols instead.
 
 ```console
-vol --offline -s symbols -f memory.raw windows.pslist
+vol --offline -s "C:\Symbols" -f "E:\Case 01\memory.raw" windows.pslist
 ```
 
-Choose a process by name and creation time. Read its `PID` column. Replace `1234` with that PID in the commands below. For an online Windows run, you may omit `--offline -s symbols` from the direct `vol` commands.
+Choose a process by name and creation time. Read its `PID` column. Replace `1234` with that PID in the commands below. For an online Windows run, you may omit `--offline` and the local `-s` path from the direct `vol` commands.
 
 [Run one plugin](#plugins) · [Save HTML using local symbols](#run-the-three-reports) · [Compare a search](#compare-a-search)
 
 ### Linux image
 
-Place the Volatility symbol file (ISF) matching the captured kernel under `symbols/linux/`. If you need to identify the kernel, see [Volatility's Linux guide](https://volatility3.readthedocs.io/en/latest/getting-started-linux-tutorial.html).
+Place the Volatility symbol file (ISF) matching the captured kernel under `/srv/symbols/linux/` in this example. If you need to identify the kernel, see [Volatility's Linux guide](https://volatility3.readthedocs.io/en/latest/getting-started-linux-tutorial.html).
 
 ```console
-vol --offline -s symbols -f memory.raw linux.pslist
+vol --offline -s "/srv/symbols" -f "/mnt/Case 01/memory.raw" linux.pslist
 ```
 
 Select a row and note its PID. Replace `1234` with that number. If the process list fails, [check the symbols](#troubleshooting) before continuing.
@@ -119,21 +124,21 @@ Select a row and note its PID. Replace `1234` with that number. If the process l
 
 ## Run the three reports
 
-From `work/` with the full project present, use this shortcut for a single active process if you have local symbols. It reads your image directly, without running sample checks or the test suite. Select **one** command. Replace the paths and `1234`, then choose a new or empty output directory.
+When local symbols are available, the full project can save all three reports for a single active process. Choose one command, replace the paths and `1234`, and select a new or empty output directory. To use a source checkout, append [the `--vol-py` argument](#choose-a-launcher).
 
 **Windows image**
 
 ```console
-python -B MemTruth/tools/verify.py --win-dump memory.raw --win-sym-dir symbols --case-pid 1234 --out-dir reports
+py "F:\Plugins\MemTruth\tools\verify.py" --win-dump "E:\Case 01\memory.raw" --win-sym-dir "C:\Symbols" --case-pid 1234 --out-dir "E:\Reports\Case 01"
 ```
 
 **Linux image**
 
 ```console
-python -B MemTruth/tools/verify.py --linux-dump memory.raw --linux-sym-dir symbols --case-pid 1234 --out-dir reports
+python3 "/opt/dfir/MemTruth/tools/verify.py" --linux-dump "/mnt/Case 01/memory.raw" --linux-sym-dir "/srv/symbols" --case-pid 1234 --out-dir "/home/analyst/reports/Case 01"
 ```
 
-The helper runs offline. It checks the PID with `pslist`, limits mapping conflicts to 25 and leaves the Windows journal scan off. In `reports/` open the HTML file ending in `_observability.html` first. Then look at `_smearaudit.html` and `_cowdiff.html` for specific disagreements.
+The helper runs offline. It checks the PID with `pslist`, limits mapping conflicts to 25 and leaves the Windows journal scan off. In the chosen output folder, open the HTML file ending in `_observability.html` first. Then look at `_smearaudit.html` and `_cowdiff.html` for specific disagreements.
 
 ### Check the receipt
 
@@ -141,35 +146,35 @@ The helper writes `case.json` after all three reports finish and the final image
 
 ## Compare a search
 
-Unblind runs when a supported plugin reads process memory with MemTruth loaded. Save an ordinary search first. Add `-p MemTruth` only on the second run. Keep the same image, symbols, process and query.
+Unblind runs when a supported plugin reads process memory with MemTruth loaded. Save an ordinary search first. Add `-p` and your plugin directory only on the second run. Keep the same image, symbols, process and query.
 
 **Windows image** · Look for a string that occurs in many executable headers.
 
 ```console
-vol --offline -s symbols -f memory.raw windows.vadyarascan --pid 1234 --yara-string "This program cannot be run"
-vol --offline -s symbols -f memory.raw -p MemTruth windows.vadyarascan --pid 1234 --yara-string "This program cannot be run"
+vol --offline -s "C:\Symbols" -f "E:\Case 01\memory.raw" windows.vadyarascan --pid 1234 --yara-string "This program cannot be run"
+vol --offline -s "C:\Symbols" -f "E:\Case 01\memory.raw" -p "F:\Plugins\MemTruth" windows.vadyarascan --pid 1234 --yara-string "This program cannot be run"
 ```
 
 **Linux image** · Search for a library version marker.
 
 ```console
-vol --offline -s symbols -f memory.raw linux.vmayarascan --pid 1234 --yara-string "GLIBC_2."
-vol --offline -s symbols -f memory.raw -p MemTruth linux.vmayarascan --pid 1234 --yara-string "GLIBC_2."
+vol --offline -s "/srv/symbols" -f "/mnt/Case 01/memory.raw" linux.vmayarascan --pid 1234 --yara-string "GLIBC_2."
+vol --offline -s "/srv/symbols" -f "/mnt/Case 01/memory.raw" -p "/opt/dfir/MemTruth" linux.vmayarascan --pid 1234 --yara-string "GLIBC_2."
 ```
 
 Compare the addresses and returned bytes. A higher total can hide a lost result. A file page in RAM may differ from a private copy the process had. [Follow a match back to the image](../sample/RESULTS.md#debian) or [repeat both scans on known inputs](../sample/VALIDATION.md#run-the-built-in-plugins-directly).
 
 ## Plugins
 
-For just one report, run its Volatility command directly. Use global options before the plugin name and plugin options after it. All six accept `--pid` followed by one or more process IDs. Omit it to examine eligible processes. For help with a plugin, use `vol --offline -p MemTruth memtruth.windows.cowdiff -h`.
+For just one report, run its Volatility command directly. Use global options before the plugin name and plugin options after it. All six accept `--pid` followed by one or more process IDs. Omit it to examine eligible processes. For help with a plugin, use `vol --offline -p "/opt/dfir/MemTruth" memtruth.windows.cowdiff -h`.
 
 ### Observability
 
 How much of the sampled executable memory was readable?
 
 ```console
-vol --offline -p MemTruth -s symbols -f memory.raw memtruth.windows.observability --pid 1234
-vol --offline -p MemTruth -s symbols -f memory.raw memtruth.linux.observability --pid 1234
+vol --offline -p "F:\Plugins\MemTruth" -s "C:\Symbols" -f "E:\Case 01\memory.raw" memtruth.windows.observability --pid 1234
+vol --offline -p "/opt/dfir/MemTruth" -s "/srv/symbols" -f "/mnt/Case 01/memory.raw" memtruth.linux.observability --pid 1234
 ```
 
 Read `Sampled virtual pages` first. The total is the number of pages examined. MemTruth uses mapping information to estimate how many sampled pages the original process layer can read (`Baseline`) and how many it can reach with fallback (`Enhanced`). It does not read and verify every byte for this estimate. More readable pages need not produce more hits for a particular search.
@@ -181,8 +186,8 @@ Next, check `MMU assessment coverage`. Both [grades](validation/Score-Checks.md)
 Which mappings, process records or timestamps disagree?
 
 ```console
-vol --offline -p MemTruth -s symbols -f memory.raw memtruth.windows.smearaudit --pid 1234 --max-mmu-findings 25
-vol --offline -p MemTruth -s symbols -f memory.raw memtruth.linux.smearaudit --pid 1234 --max-mmu-findings 25
+vol --offline -p "F:\Plugins\MemTruth" -s "C:\Symbols" -f "E:\Case 01\memory.raw" memtruth.windows.smearaudit --pid 1234 --max-mmu-findings 25
+vol --offline -p "/opt/dfir/MemTruth" -s "/srv/symbols" -f "/mnt/Case 01/memory.raw" memtruth.linux.smearaudit --pid 1234 --max-mmu-findings 25
 ```
 
 Start with `Category`, `TargetVA` and `Proof`. For a mapping conflict, compare `ProcessPFN` with `ReferencePFN`. A disagreement alone cannot establish its cause.
@@ -195,8 +200,8 @@ Start with `Category`, `TargetVA` and `Proof`. For a mapping conflict, compare `
 Where does a private page differ from the file reference in RAM?
 
 ```console
-vol --offline -p MemTruth -r memtruth_json -s symbols -f memory.raw memtruth.windows.cowdiff --pid 1234
-vol --offline -p MemTruth -r memtruth_json -s symbols -f memory.raw memtruth.linux.cowdiff --pid 1234
+vol --offline -p "F:\Plugins\MemTruth" -r memtruth_json -s "C:\Symbols" -f "E:\Case 01\memory.raw" memtruth.windows.cowdiff --pid 1234
+vol --offline -p "/opt/dfir/MemTruth" -r memtruth_json -s "/srv/symbols" -f "/mnt/Case 01/memory.raw" memtruth.linux.cowdiff --pid 1234
 ```
 
 Check `interpretation.status` and `interpretation.counts.compared_pairs` first. Each row in `records` describes a changed range. Review `PatchVA`, `Symbol`, `BytesChanged`, `TargetKind` and `OwnershipEvidence`. Several ranges can share a page. [An empty report can have several causes](Reading-Reports.md).
@@ -220,17 +225,17 @@ Check `interpretation.status` and `interpretation.counts.compared_pairs` first. 
 To record fallback decisions for the Linux search, add a fresh log path. Match `pid` and `va_page` to the hit's PID and starting page.
 
 ```console
-vol --offline -p MemTruth --memtruth-provenance-log pages.jsonl -r json -s symbols -f memory.raw linux.vmayarascan --pid 1234 --yara-string "GLIBC_2."
+vol --offline -p "/opt/dfir/MemTruth" --memtruth-provenance-log "/mnt/Case 01/pages.jsonl" -r json -s "/srv/symbols" -f "/mnt/Case 01/memory.raw" linux.vmayarascan --pid 1234 --yara-string "GLIBC_2."
 ```
 
 ## Troubleshooting
 
-Use one Python environment for both installation and analysis. `python -m pip show volatility3` reports the installed package location. When using a checkout, run `py vol.py -h` or `python3 vol.py -h` in the directory containing the file to check what actually runs.
+Use one Python environment for both installation and analysis. `python -m pip show volatility3` reports the installed package location. When using a checkout, run the [discovery command](#choose-a-launcher) for your checkout to check what actually runs.
 
 | Symptom | First thing to check |
 |---|---|
 | `py`, `python` or `python3` is missing | Use the launcher that runs your chosen Python interpreter. Use the same launcher for `-m pip`. |
-| `vol` is missing or reports a different version | [Choose a launcher](#choose-a-launcher). For a pip install without `vol` on the search path, run `python MemTruth/tools/vol_cli.py -p MemTruth -h` from `work/` with that same interpreter. |
+| `vol` is missing or reports a different version | [Choose a launcher](#choose-a-launcher). For a pip install without `vol` on the search path, run `py "F:\Plugins\MemTruth\tools\vol_cli.py" -p "F:\Plugins\MemTruth" -h` with that same interpreter. |
 | `vol.py` cannot be opened | Run the command in the Volatility source directory or supply the full path to `vol.py`. Installing with pip provides `vol`. |
 | No MemTruth names in help | Check that the directory after `-p` contains `memtruth/__init__.py`. Add `-vv` before `-h` to inspect import errors. |
 | Scanner missing or a dependency failed to build | Run `python -c "import capstone, yara, volatility3.cli"` in the analysis environment. Try a Python version with a compatible `yara-python` wheel for your platform. |
@@ -243,9 +248,9 @@ Use one Python environment for both installation and analysis. `python -m pip sh
 From a dedicated Volatility source checkout, copy the entire [memtruth/](../memtruth/) directory to `volatility3/plugins/`. Check for `volatility3/plugins/memtruth/__init__.py`, then run
 
 ```console
-py vol.py -h
+py "C:\Tools\Volatility 3\vol.py" -h
 ```
 
-Use `python3` on Linux or macOS. Look for all six plugin names and omit `-p MemTruth` when using that checkout.
+Use `python3` on Linux or macOS. Look for all six plugin names and omit `-p` and its argument when using that checkout.
 
 **For comparisons, use a clean Volatility installation.** A permanent copy also enables fallback on ordinary runs. The benchmark stops if Volatility already finds MemTruth without `-p`. Disabling fallback still leaves the suite loaded.

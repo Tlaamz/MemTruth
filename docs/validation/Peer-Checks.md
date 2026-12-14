@@ -4,7 +4,7 @@ In the Foundation Debian image the stock layer could not translate 359 of the 52
 
 ## Reproduce the smallest case
 
-The reference run used Python 3.11 and Volatility 3 v2.28.2. Follow the [Debian setup](../../sample/VALIDATION.md#linux-ci) and [choose a launcher](../USAGE.md#choose-a-launcher). Run this command from `work/`, the folder containing `MemTruth/` and `ci/`. The checker imports Volatility from the active Python environment. For a source checkout in `work/`, install it there with `python -m pip install -e .`.
+The reference run used Python 3.11 and Volatility 3 v2.28.2. Follow the [Debian setup](../../sample/VALIDATION.md#linux-ci) and [choose a launcher](../USAGE.md#choose-a-launcher). Replace `MemTruth` and `ci` with your [project and sample paths](../../sample/README.md#use-your-own-paths). The checker imports Volatility from the active Python environment. If you use a checkout, install it in that environment.
 
 ```console
 python -B MemTruth/tools/peer_check.py --image ci/linux-sample-1.bin --symbols ci/symbols --check

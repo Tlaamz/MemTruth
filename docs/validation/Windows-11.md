@@ -24,9 +24,9 @@ The separate [held-out experiment](Held-Out.md#windows-11-check-after-selecting-
 
 ## Reproduce
 
-Follow [installation](../../README.md#installation) and [choose a launcher](../USAGE.md#choose-a-launcher). Put the ZIP in `work/win11/` and verify its hash. Run these commands from `work/`, alongside `MemTruth/` and `win11/`. The helper uses the active Python environment. If `work/` is a Volatility checkout, add `--vol-py vol.py` to `check_win11.py`.
+Follow [installation](../../README.md#installation) and [choose a launcher](../USAGE.md#choose-a-launcher). Verify the ZIP hash before extraction. Replace the example paths with your project, archive and output locations. The helper uses the active Python environment. To select a source checkout, pass its path to `check_win11.py`, for example `--vol-py "C:/Source/Volatility 3/vol.py"`.
 
-The first framework invocation can retrieve the matching public kernel symbols if your setup permits. For offline use, put the matching kernel ISF in `win11/symbols/windows/ntkrnlmp.pdb/` and add `--offline` to the info command. Initial symbol validation can take several minutes.
+The first framework invocation can retrieve the matching public kernel symbols if your setup permits. For offline use, point `-s` and `--symbols` at the folder containing `windows/ntkrnlmp.pdb/` with the matching kernel ISF. Add `--offline` to the info command. Initial symbol validation can take several minutes.
 
 ```console
 python -m zipfile -e win11/Win11Dump.zip win11

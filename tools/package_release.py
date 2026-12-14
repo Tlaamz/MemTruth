@@ -1,4 +1,4 @@
-"""Build the public ZIP or add the contest paper on explicit request."""
+"""check source hashes or build the public or contest archive."""
 import argparse
 import hashlib
 import os
@@ -12,6 +12,9 @@ PREFIX = "MemTruth/"
 RELEASE_FILES = tuple(sorted("""
 LICENSE
 README.md
+docs/CONTEST.md
+docs/Observability.png
+docs/SOURCE.sha256
 docs/USAGE.md
 docs/README.md
 docs/Reading-Reports.md
@@ -91,6 +94,45 @@ tools/verify.py
 tools/vol_cli.py
 """.split()))
 
+SOURCE_MANIFEST = "docs/SOURCE.sha256"
+SOURCE_FILES = tuple(
+    name for name in RELEASE_FILES
+    if name in ("requirements.txt", "sample/quickstart.py")
+    or (name.startswith(("memtruth/", "tests/")) and name.endswith(".py"))
+    or (name.startswith("tools/") and name.endswith((".py", ".ps1", ".yar")))
+)
+
+
+def ReleasePath(root, name):
+    path = root / name
+    if not path.is_file() or path.resolve() != path:
+        raise ValueError(f"Missing or redirected release file: {name}")
+    return path
+
+
+def SourceRows(root):
+    for name in SOURCE_FILES:
+        digest = hashlib.sha256(ReleasePath(root, name).read_bytes()).hexdigest()
+        yield name, f"{digest}  {name}".encode("ascii")
+
+
+def SourceManifest(root_dir):
+    """return entries in sha256sum format."""
+    return b"".join(row + b"\n" for _, row in SourceRows(Path(root_dir).resolve()))
+
+
+def CheckSources(root_dir):
+    """compare whole lines so the manifest never selects which paths to open."""
+    root = Path(root_dir).resolve()
+    rows = ReleasePath(root, SOURCE_MANIFEST).read_bytes().splitlines()
+    if len(rows) != len(SOURCE_FILES):
+        raise ValueError(f"Expected {len(SOURCE_FILES)} entries in {SOURCE_MANIFEST}, found {len(rows)}")
+    recorded = set(rows)
+    for name, row in SourceRows(root):
+        if row not in recorded:
+            raise ValueError(f"Missing or incorrect SHA-256 entry for {name}")
+    return len(SOURCE_FILES)
+
 
 def build_release_zip(root_dir, out_zip, *, include_paper=False):
     files = RELEASE_FILES + (("docs/MemTruth.pdf",) if include_paper else ())
@@ -99,11 +141,9 @@ def build_release_zip(root_dir, out_zip, *, include_paper=False):
     if out.suffix.lower() != ".zip":
         raise ValueError("The destination must be a .zip file")
     for name in files:
-        src = root / name
-        if not src.is_file() or src.resolve() != src:
-            raise ValueError(f"Missing or redirected release file: {name}")
+        ReleasePath(root, name)
     out.parent.mkdir(parents=True, exist_ok=True)
-    # Use conventional ZIP compression. Entry order, dates and permissions are fixed.
+    # fixed metadata makes repeated builds byte-identical
     with NamedTemporaryFile(dir=out.parent, delete=False) as stream:
         temp = Path(stream.name)
     try:
@@ -125,11 +165,22 @@ def build_release_zip(root_dir, out_zip, *, include_paper=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", default="./dist/MemTruth.zip")
+    parser.add_argument("--check", action="store_true",
+                        help="Check distributed source files against docs/SOURCE.sha256 without building a ZIP")
+    parser.add_argument("--out", help="Output ZIP path (default: ./dist/MemTruth.zip)")
     parser.add_argument("--include-paper", action="store_true", help="Include the local contest paper from docs/MemTruth.pdf")
     args = parser.parse_args()
-    count, size, sha256 = build_release_zip(
-        Path(__file__).resolve().parents[1], args.out, include_paper=args.include_paper
-    )
-    print(f"Packaged {count} files -> {args.out} ({size:,} bytes)")
-    print(f"SHA-256: {sha256}")
+    root = Path(__file__).resolve().parents[1]
+    if args.check:
+        if args.out is not None or args.include_paper:
+            parser.error("--check cannot be combined with --out or --include-paper")
+        try:
+            count = CheckSources(root)
+        except (OSError, ValueError) as exc:
+            parser.exit(1, f"[FAIL] {exc}\n")
+        print(f"[PASS] {count} source files match {SOURCE_MANIFEST}")
+    else:
+        out = args.out or "./dist/MemTruth.zip"
+        count, size, sha256 = build_release_zip(root, out, include_paper=args.include_paper)
+        print(f"Packaged {count} files -> {out} ({size:,} bytes)")
+        print(f"SHA-256: {sha256}")

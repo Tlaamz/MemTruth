@@ -1,4 +1,4 @@
-"""Reproduce one public comparison. For your own image use vol -p MemTruth or python -B MemTruth/tools/verify.py --case-pid. Downloads require --download."""
+"""Reproduce one public comparison. For your own image see the case guide in docs/USAGE.md. Downloads require --download."""
 import argparse
 from contextlib import contextmanager
 import json
@@ -130,7 +130,8 @@ def main(argv=None):
         import volatility3.cli
         from volatility3.framework import constants
     except (ImportError, OSError) as exc:
-        raise ValueError(f"{exc}. From the directory containing MemTruth, run python -m pip install -r MemTruth/requirements.txt") from exc
+        install = f'"{sys.executable}" -m pip install -r "{ROOT / "requirements.txt"}"'
+        raise ValueError(f"{exc}. Install the dependencies with {install}") from exc
     print(f"Volatility {constants.PACKAGE_VERSION} | Python {sys.version.split()[0]} | "
           f"YARA {yara.__version__} | Capstone package {version('capstone')}", flush=True)
     image = inputs(system, folder, args.archives, args.download)

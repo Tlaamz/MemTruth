@@ -4,7 +4,7 @@ Start with the task that produced the report. For [Observability](#observability
 
 ## CoWDiff
 
-The Windows and Linux reports use the same counters. In HTML, open the comparison details. In `-r memtruth_json`, read `interpretation.status` together with `interpretation.counts` and `interpretation.options`.
+The Windows and Linux reports use the same counters. In HTML, read the counts under the summary. In `-r memtruth_json`, read `interpretation.status` together with `interpretation.counts` and `interpretation.options`.
 
 | Status | What the run established |
 |---|---|
@@ -57,6 +57,8 @@ Neither result establishes that the process is clean.
 - `-r memtruth_json` stores rows in `records` and can include `interpretation` alongside them. For CoWDiff, `interpretation.options` records `pid_filter`, `include_smear` and `unbacked_only`. Read `schema_version` for the record layout and `release_version` for the software that produced the report.
 
 ## Sharing a report
+
+The UTC time in the footer tells you when the report was written. Record the acquisition time separately.
 
 HTML retains every row that passed CLI filtering. A recipient can press Escape to restore rows hidden by a browser search or table filter. Review the complete file locally before sharing it.
 

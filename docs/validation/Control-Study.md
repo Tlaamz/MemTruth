@@ -52,7 +52,7 @@ The two Debian 12 images are default lab captures from [Linux Alternate-View](ht
 
 Use the [sample guide](../../sample/README.md), [PassMark notes](Windows-11.md) and [Debian setup](Linux-Extension.md) to prepare matching images and symbols. The 5.15.225 default image comes from [Linux Alternate-View](https://github.com/danitzhaki/linux-altview-samples). [ForTrace](https://zenodo.org/records/8359194) and Severed used experimental local symbol files. Their digests are in the [manifest](../data/Control-Results.json). These symbols are not bundled. Skip cases where the input or symbols are unavailable.
 
-[Choose a launcher](../USAGE.md#choose-a-launcher) and run from `work/`, the folder containing `MemTruth/`. The scorer uses the active Python environment. If `work/` is a Volatility checkout, add `--vol-py vol.py`.
+[Choose a launcher](../USAGE.md#choose-a-launcher). The short paths assume the [example layout](../../sample/README.md#use-your-own-paths). Substitute the paths to your project, image, symbols and cache. The scorer uses the active Python environment. For a source checkout, add `--vol-py "C:/Source/Volatility 3/vol.py"` with your own path.
 
 Supply the directory containing `linux/` or `windows/` for `--symbols`. For the 13Cubed Linux case keep `memory.vmsn` beside `memory.vmem`. Check the companion file and symbol hashes separately. The tool verifies the main image before and after each run. The first two examples also compare the summary and, where recorded, the sorted PID set with the manifest.
 

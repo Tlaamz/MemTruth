@@ -1,92 +1,95 @@
 # MemTruth
 
-MemTruth adds six plugins to **Volatility 3** for Windows x64 and Linux x86-64 memory images. Check which pages a scanner could read, investigate conflicting mappings and compare executable pages with file copies still in RAM.
+**Vu Bao Tri Lam (tlam)** · InfosecPTIT · [Volatility Software License 1.0](LICENSE) · [Cite MemTruth](https://github.com/Tlaamz/MemTruth/blob/main/CITATION.cff)
 
-[Installation](#installation) · [Use your own image](#run-volatility-directly) · [Read a report](docs/Reading-Reports.md) · [Try a public image](sample/README.md)
+A process scan can miss a string even when its bytes are still in RAM. MemTruth helps you check what **Volatility 3** could read, repeat the scan using file pages still in memory and trace an extra match back to its source. It works with Windows x64 and Linux x86-64 captures.
+
+[Run on your image](#run-volatility-directly) · [Install](#installation) · [Choose a plugin](#plugins) · [Try a public capture](sample/README.md) · [Contest entry](#2026-volatility-plugin-contest) · [Source integrity](#source-integrity)
+
+## What changes in a scan?
+
+I ran the same Volatility search twice on each of two public captures. On the second run I added the MemTruth directory with `-p`. **Unblind** lets supported scanners consult a file page in RAM when the ordinary process read fails.
+
+| Public capture and search | Stock matches | With MemTruth | Added | Lost |
+|---|---:|---:|---:|---:|
+| [Windows 10 · Edge · executable header text](sample/RESULTS.md#windows-10) | 49 | 160 | 111 | 0 |
+| [Debian · init · library version marker](sample/RESULTS.md#debian) | 29 | 33 | 4 | 0 |
+
+These counts measure exact string matches. A shared page can differ from a process’s private copy. [Other processes agreed](docs/validation/Windows-Peers.md) on the frame and contents for 106 of the 111 additional Windows pages. Three lacked a comparison and two had conflicting evidence. I left those five unresolved.
 
 ## Installation
 
-[Download the ZIP](https://github.com/Tlaamz/MemTruth/archive/refs/heads/main.zip) and extract it as `MemTruth`, or run
+[Download and extract the ZIP](https://github.com/Tlaamz/MemTruth/archive/refs/heads/main.zip) anywhere, or clone the repository.
 
 ```sh
 git clone https://github.com/Tlaamz/MemTruth.git
 ```
 
-Open a terminal **in the folder that contains `MemTruth/`**. Stay there for every command below. If the folder is called `MemTruth-main`, use that name in your commands.
-
-### I use vol.py
-
-Place `MemTruth/` beside `vol.py`. If Volatility already works, check that it finds the plugins.
-
-```text
-vol.py
-volatility3/
-MemTruth/
-    memtruth/
-    requirements.txt
-```
+**Already using Volatility 3?** Try the [discovery check](docs/USAGE.md#choose-a-launcher). For a fresh pip install, use the command for your host and replace the path to `requirements.txt`. This installs Volatility 3, Capstone and the YARA bindings. Then follow [the installed `vol` example](#with-the-installed-vol-command).
 
 **Windows**
 
 ```powershell
-py vol.py -p MemTruth -h
+py -m pip install -r "F:\Plugins\MemTruth\requirements.txt"
 ```
 
 **Linux or macOS**
 
 ```sh
-python3 vol.py -p MemTruth -h
+python3 -m pip install -r "/opt/dfir/MemTruth/requirements.txt"
 ```
 
-For a fresh Volatility checkout or missing dependencies, see [source setup](docs/USAGE.md#load-memtruth-per-command).
-
-### I use pip
-
-Run these commands in your Python environment. Use `py` or `python3` if that is how you start Python.
-
-```console
-python -m pip install -r MemTruth/requirements.txt
-vol -p MemTruth -h
-```
-
-Volatility installs `vol`. Both launchers use `-p` for the plugin directory and `-f` for your memory image. Help should list three `memtruth.windows` and three `memtruth.linux` plugins. [Check compatibility and dependencies](docs/USAGE.md#installation).
+[Using a Volatility source checkout](docs/USAGE.md#load-memtruth-per-command) · [Compatibility](docs/USAGE.md#compatibility) · [Minimal installation](docs/USAGE.md#minimal-plugin-directory)
 
 ## Run Volatility directly
 
-Choose the OS of the **image**. Replace `memory.raw` with your file. Run `pslist` first, then replace `1234` with a PID from that list.
+**Keep your image, Volatility and MemTruth wherever they are.** Open a terminal in any directory. Replace each quoted path independently. Pick the plugin for the operating system in the capture.
+
+| Argument | What to supply |
+|---|---|
+| `-p "path to MemTruth"` | The folder containing `memtruth/__init__.py`. After extraction this may be `MemTruth-main`. |
+| `-f "path to RAM image"` | The memory image file, including its filename. |
+| `-s "path to symbols"` | For local symbols, the folder containing `linux/` or `windows/`. |
+| `--pid 1234` | A process ID from `pslist` on that image. |
 
 ### Windows image
 
-```powershell
-py vol.py -f memory.raw windows.pslist
-py vol.py -p MemTruth -f memory.raw memtruth.windows.observability --pid 1234
-```
+List the processes first. Choose a row and replace `1234` in the second command with its PID. Volatility can fetch Windows symbols or [use local symbols offline](docs/USAGE.md#windows-image).
 
-Volatility can download Windows symbols. [Use local symbols offline](docs/USAGE.md#windows-image).
+```powershell
+py "C:\Tools\Volatility 3\vol.py" -f "E:\Case 01\memory.raw" windows.pslist
+py "C:\Tools\Volatility 3\vol.py" -p "F:\Plugins\MemTruth" -f "E:\Case 01\memory.raw" memtruth.windows.observability --pid 1234
+```
 
 ### Linux image
 
-Put the [matching kernel symbols](docs/USAGE.md#linux-image) in `symbols/linux/`.
+Use [symbols matching the captured kernel](docs/USAGE.md#linux-image). Here the symbol file lives in `/srv/symbols/linux/`. Choose a PID from the first command.
 
 ```sh
-python3 vol.py -s symbols -f memory.raw linux.pslist
-python3 vol.py -p MemTruth -s symbols -f memory.raw memtruth.linux.observability --pid 1234
+python3 "/opt/volatility3/vol.py" -s "/srv/symbols" -f "/mnt/Case 01/memory.raw" linux.pslist
+python3 "/opt/volatility3/vol.py" -p "/opt/dfir/MemTruth" -s "/srv/symbols" -f "/mnt/Case 01/memory.raw" memtruth.linux.observability --pid 1234
 ```
 
 ### With the installed vol command
 
-Use `vol` in place of `py vol.py` or `python3 vol.py`. For example, the Windows commands become
+If you installed Volatility with pip, use `vol` in place of the Python launcher and the path to `vol.py`. For example, on Windows you can run both commands this way.
 
-```console
-vol -f memory.raw windows.pslist
-vol -p MemTruth -f memory.raw memtruth.windows.observability --pid 1234
+```powershell
+vol -f "E:\Case 01\memory.raw" windows.pslist
+vol -p "F:\Plugins\MemTruth" -f "E:\Case 01\memory.raw" memtruth.windows.observability --pid 1234
 ```
 
-Either launcher can analyze either system. Read `Sampled virtual pages` first. Compare the estimates under `Baseline` and `Enhanced`, then check `MMU assessment coverage` before interpreting the grade. [Read the fields](docs/Reading-Reports.md#observability-and-smearaudit) or [save all three reports as HTML](docs/USAGE.md#run-the-three-reports).
+### Read the first result
+
+Start with `Sampled virtual pages`. On the public Debian image, the process `acpid` (PID 2157) had **139 sampled pages**. Observability estimated that 45 were readable through the ordinary process layer and 104 with fallback. The mapping check assessed 45 candidates and found no conflicts among those 45.
+
+![Debian acpid report showing 45 of 139 pages visible before fallback and 104 after it](docs/Observability.png)
+
+The grades summarize this sample. They do not establish the accuracy of the entire capture.
+
+[Understand coverage and grades](docs/Reading-Reports.md#observability-and-smearaudit) · [Save three HTML reports](docs/USAGE.md#run-the-three-reports)
 
 ## Plugins
-
-Replace the plugin name to ask a different question. For structured reports on [Volatility 3 2.27+](docs/USAGE.md#compatibility), put `-r memtruth_json` or `-r memtruth_html` before the plugin name.
 
 | What do you want to check? | Windows | Linux |
 |---|---|---|
@@ -94,18 +97,40 @@ Replace the plugin name to ask a different question. For structured reports on [
 | [Which records disagree?](docs/USAGE.md#smearaudit) | `memtruth.windows.smearaudit` | `memtruth.linux.smearaudit` |
 | [Where do the bytes differ?](docs/USAGE.md#cowdiff) | `memtruth.windows.cowdiff` | `memtruth.linux.cowdiff` |
 
-**Already have a search command?** [Run it twice](docs/USAGE.md#compare-a-search), adding `-p` and the MemTruth directory only on the second run. This enables **Unblind** for supported process reads. Keep both results, since a shared page may differ from the process’s private copy. Each report works independently of `malfind`.
+Each plugin runs independently. You can also [compare a built-in search](docs/USAGE.md#compare-a-search) with and without MemTruth. Save the ordinary run first, as loading MemTruth enables fallback by default. You can use all six plugins without `malfind`.
 
-[Minimal installation](docs/USAGE.md#minimal-plugin-directory) · [Plugin-only test](docs/validation/Control-Study.md#testing-the-plugin-directory-alone) · [Report fields](docs/Reading-Reports.md) · [Technical details](docs/TECHNICAL_DETAILS.md) · [Validation studies](docs/README.md#validation)
+[Output formats and options](docs/USAGE.md#global-options) · [Technical details](docs/TECHNICAL_DETAILS.md) · [Validation studies](docs/README.md#validation) · [Troubleshooting](docs/USAGE.md#troubleshooting)
 
 ## Optional examples
 
-[Try a public capture](sample/README.md) with one command, [use images from Google Drive](https://drive.google.com/drive/folders/1oPwuI3I88y6yaThdxLIG5O64TxVRd4i1?usp=drive_link) or [inspect recorded results](sample/RESULTS.md). The examples use fixed inputs so you can check the output. You can skip them entirely when examining your own capture.
+[Run the public examples](sample/README.md), [get the samples from Google Drive](https://drive.google.com/drive/folders/1oPwuI3I88y6yaThdxLIG5O64TxVRd4i1?usp=drive_link) or [inspect recorded results](sample/RESULTS.md). Your own captures can stay in your case directory.
+
+## 2026 Volatility Plugin Contest
+
+I prepared MemTruth as **one individual entry** for the [2026 Volatility Plugin Contest](https://volatilityfoundation.org/volatility-plugin-contest/). The six Windows and Linux plugins share a way to check which bytes a process scan could reach. The [contest write-up](docs/CONTEST.md) explains why I built them, how to repeat a comparison and where the evidence runs out.
+
+I keep the signed Individual Contributor License Agreement (ICLA) private for separate delivery to the Volatility Foundation. It is excluded from the public repository and the source archive.
+
+## Source integrity
+
+[Source SHA-256 values](docs/SOURCE.sha256) cover the plugin code, tools, tests, sample runner and `requirements.txt`. Check them with Python from any directory. Replace the example path with the location of your copy.
+
+```powershell
+py "F:\Plugins\MemTruth\tools\package_release.py" --check
+```
+
+```sh
+python3 "/opt/dfir/MemTruth/tools/package_release.py" --check
+```
+
+A match means the listed files agree with this manifest. To verify the source independently, compare against a copy of the manifest from a revision you trust. The [sample archive checksums](sample/SHA256SUMS) cover the separate downloads.
 
 ## Author and license
 
-Vu Bao Tri Lam (tlam) · InfosecPTIT · Individual entry, [2026 Volatility Plugin Contest](https://volatilityfoundation.org/volatility-plugin-contest/)
+I’m **Vu Bao Tri Lam (tlam)**, a student at the Posts and Telecommunications Institute of Technology (PTIT) in Vietnam and a member of InfosecPTIT. I spent six months developing MemTruth.
 
-[Volatility Software License 1.0](LICENSE) · [Sample sources and attribution](sample/README.md)
+[Report an issue](https://github.com/Tlaamz/MemTruth/issues) with the host OS, Python and Volatility versions, and a redacted command. Keep memory images, case reports and identifying details private.
+
+[Volatility Software License 1.0](LICENSE) · [Full license terms](https://volatilityfoundation.org/license/) · [Sample sources and attribution](sample/README.md)
 
 MemTruth code submission · Donated under VFI Individual Contributor Licensing Agreement

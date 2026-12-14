@@ -49,6 +49,7 @@ jobs:
           python -c "import capstone, yara, volatility3.cli"
       - name: Test the public package offline
         run: |
+          python -B memtruth/tools/package_release.py --check
           python -B memtruth/tools/package_release.py --out dist/submission.zip
           python -m zipfile -e dist/submission.zip extracted
           cd extracted

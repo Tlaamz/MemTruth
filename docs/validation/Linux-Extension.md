@@ -25,7 +25,7 @@ Observability estimates readable pages in eligible executable mappings, while th
 
 ## Reproduce the comparison
 
-The reference run used Python 3.11. From `work/`, the folder containing `MemTruth/`, [choose a launcher](../USAGE.md#choose-a-launcher) and try one image first. The helper uses the active Python environment. If `work/` is a Volatility checkout, add `--vol-py vol.py` to `compare_linux.py` only.
+The reference run used Python 3.11. [Choose a launcher](../USAGE.md#choose-a-launcher) and try one image first. Replace `MemTruth` and `lab` with your project and data directories. Both can be absolute paths. `compare_linux.py` uses the active Python environment. To select a source checkout, add its path, for example `--vol-py "C:/Source/Volatility 3/vol.py"`.
 
 The [fetcher](../../tools/fetch_linux.py) uses the URLs in the input manifest only when invoked. Allow about 2.5 GiB for one capture or 14 GiB for all six. On Unix filesystems without hard links, allow space for one additional copy of the largest file during transfer. Existing matching files are reused. Use a fresh results path.
 

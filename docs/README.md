@@ -1,10 +1,12 @@
 # MemTruth guides and evidence
 
-The [technical write-up](TECHNICAL_DETAILS.md) explains how MemTruth reads a page and what the result can establish. Start with [two Volatility commands](../README.md#run-volatility-directly) to compare the same process before and after loading the extension.
+[Set up MemTruth](../README.md#installation) · [Analyze your own image](USAGE.md#select-a-process) · [Try a public image](../sample/README.md)
+
+The [technical write-up](TECHNICAL_DETAILS.md) explains how MemTruth reads a page and what the result can establish. To compare two scans, use [your own process](USAGE.md#compare-a-search) or [the Foundation examples](../sample/VALIDATION.md#run-the-built-in-plugins-directly).
 
 | I want to… | Open |
 |---|---|
-| Prepare a reference image and reproduce the counts | [Reproduction guide](../sample/VALIDATION.md) and [input hashes](../sample/README.md) |
+| Prepare a reference image and reproduce the counts | [Pick an image](../sample/README.md) and [review the checks](../sample/VALIDATION.md) |
 | See expected output without downloading a capture | [Windows and Linux examples](../sample/RESULTS.md) |
 | Examine one process in a local capture | [Plugin usage](USAGE.md) |
 | Interpret a grade, an empty result or a changed byte | [Report fields](Reading-Reports.md) |

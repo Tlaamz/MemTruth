@@ -44,7 +44,7 @@ I included CS2 after seeing the PID 3248 result. Running the complete process li
 | Foundation Debian 3.2.57, PID 1 | 1 | 163 | 0 | 0 | 0 | 0 | 0 |
 | Debian 12, 6.1.190, systemd group | 8 | 9,643 | 0 | 0 | 0 | 0 | 0 |
 | Debian 12, 6.6.162, systemd group | 8 | 9,685 | 0 | 0 | 0 | 0 | 0 |
-| CS2, PID 3248 | 1 | 1,560 | 88 | 188 | 1 | 1 | 1 |
+| CS2, Elastic Endpoint (PID 3248) and PowerShell (PID 14484) | 1 | 1,560 | 88 | 188 | 1 | 1 | 1 |
 
 The two Debian 12 images are default lab captures from [Linux Alternate-View](https://github.com/danitzhaki/linux-altview-samples/tree/e8a340830ac729d619dad92001db669ac8a21fc6). Their workloads share a lab. I used the unedited default variants, selected all `linux.pslist` rows whose `COMM` equalled `systemd` or began with `systemd-` and required PID 1. The 19,328 same-frame observations across those 16 tasks document the comparison boundary. They do not establish 19,328 independent negative examples.
 
@@ -56,14 +56,14 @@ Run from the project root. Supply the directory containing `linux/` or `windows/
 
 ```console
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case linCI-cohort --image ../ci/linux-sample-1.bin --symbols ../ci/symbols --check
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case cs1-cohort --image ../samples/ColbaltStrike_memdump.mem --symbols ../samples/symbols --check
+python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case cs1-cohort --image ../cases/ColbaltStrike_memdump.mem --symbols ../cases/symbols --check
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case winCI --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case winCI-cohort --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case win11 --image ../win11/Win11Dump.mem --symbols ../win11/symbols
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case linCI --image ../ci/linux-sample-1.bin --symbols ../ci/symbols
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case deb12-6.1.190-default --image ../lab/deb12-6.1.190-default.elf --symbols ../lab/symbols
 python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case deb12-6.6.162-default --image ../lab/deb12-6.6.162-default.elf --symbols ../lab/symbols
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case cs2 --image ../samples/CobaltStrike_Injection_2.mem
+python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case cs2 --image ../cases/CobaltStrike_Injection_2.mem
 ```
 
 The [scorer](../../tools/score_controls.py) obtains PIDs from stock `pslist`, runs CoWDiff twice with `-r memtruth_json`, checks both coverage counters and full rows, and prints one summary. The strict output must equal the subset of default rows with a private or anonymous target, including repeated rows. Add `--check` to require an exact match to the corresponding entry in `Control-Results.json`. A difference exits with an error and leaves the observed summary on standard output. This checks the filter against the plugin’s own target labels. It does not independently verify the target classifier.

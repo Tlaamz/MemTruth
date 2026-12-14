@@ -1,6 +1,6 @@
 # Reproduce the comparisons
 
-**Run every command from the repository root**, where `quickstart.py` lives. For the basic check, choose one Foundation image, run the helper once and compare its summary with [the expected counts](#what-the-verifier-checks). Direct scans, peer checks and the remaining experiments are optional.
+[Choose a sample and run it once](README.md) before using this page. All commands below run from the project root beside `quickstart.py`. Use this guide to check the expected numbers, repeat the Volatility commands directly or reproduce an additional study.
 
 ## Quick preparation for either sample
 
@@ -73,7 +73,13 @@ vol --offline -q -r json -s ../ci-win/symbols -p . -f ../ci-win/win-10_19041-202
 
 ### Linux CI
 
-Search PID 1, Debian's initial process, for a library version marker. The matching Linux symbol file stays compressed under `../ci/symbols/linux/`. On both systems `-s` points to the parent `symbols/` directory.
+List the initial process in the Debian sample, then search it for a library version marker.
+
+```console
+vol --offline -s ../ci/symbols -f ../ci/linux-sample-1.bin linux.pslist --pid 1
+```
+
+The search uses PID 1 from that list. The matching Linux symbol file stays compressed under `../ci/symbols/linux/`. On both systems `-s` points to the parent `symbols/` directory.
 
 ```console
 vol --offline -q -r json -s ../ci/symbols -f ../ci/linux-sample-1.bin linux.vmayarascan --pid 1 --yara-string "GLIBC_2."
@@ -129,15 +135,15 @@ These examples require separate [sample access](README.md) and matching local sy
 
 ### CS2 on Windows 10
 
-Use the decompressed `CobaltStrike_Injection_2.mem` with PID 3248. These commands assume Volatility has the matching Windows symbols. For a separate symbol directory, add `-s PATH` before the plugin name.
+Use the [decompressed CS2 image](README.md#reproduce-cs2) with Elastic Endpoint (PID 3248). These commands assume Volatility has the matching Windows symbols. For a separate symbol directory, add `-s PATH` before the plugin name.
 
 ```console
-vol --offline -q -r json -f ../Samples/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
-vol --offline -q -r json -p . -f ../Samples/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
-vol --offline -q -r json -p . --memtruth-heal-smear -f ../Samples/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
-vol --offline -q -r json -p . --memtruth-no-unblind -f ../Samples/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
-vol --offline -q -r memtruth_json -p . -f ../Samples/CobaltStrike_Injection_2.mem memtruth.windows.cowdiff --pid 3248 --unbacked-only
-vol --offline -q -r memtruth_json -p . -f ../Samples/CobaltStrike_Injection_2.mem memtruth.windows.observability --pid 3248
+vol --offline -q -r json -f ../cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
+vol --offline -q -r json -p . -f ../cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
+vol --offline -q -r json -p . --memtruth-heal-smear -f ../cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
+vol --offline -q -r json -p . --memtruth-no-unblind -f ../cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
+vol --offline -q -r memtruth_json -p . -f ../cases/CobaltStrike_Injection_2.mem memtruth.windows.cowdiff --pid 3248 --unbacked-only
+vol --offline -q -r memtruth_json -p . -f ../cases/CobaltStrike_Injection_2.mem memtruth.windows.observability --pid 3248
 ```
 
 Stock, default and optional Windows scans found 1, 90 and 91 distinct image bases. The corresponding `InLoad` counts were 1, 38 and 38. For PID 3248, Observability reported 69 conflicts in 540 assessments.
@@ -145,7 +151,7 @@ Stock, default and optional Windows scans found 1, 90 and 91 distinct image base
 For the [capture-wide comparison](RESULTS.md#cs2-observability), omit the PID filter. This command saves the report beside the project. Choose a fresh output filename.
 
 ```console
-vol --offline -q -r memtruth_html -p . -f ../Samples/CobaltStrike_Injection_2.mem memtruth.windows.observability > ../cs2-observability.html
+vol --offline -q -r memtruth_html -p . -f ../cases/CobaltStrike_Injection_2.mem memtruth.windows.observability > ../cs2-observability.html
 ```
 
 Find `MMU conflicts / assessed` and `Distinct assessed PFN values`. The [report guide](../docs/Reading-Reports.md) explains why an assessment can count a frame already seen in another process.

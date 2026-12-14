@@ -62,14 +62,14 @@ All six processes retained every stock address. Disabling fallback reproduced bo
 
 There are two PowerShell processes to distinguish in CS1. The [original comparison](#other-cases-in-the-original-six-image-study) used PID 2956. The case notes point to PID 7300. The process list shows 2956 as its parent. The commands below examine the child.
 
-To check the 68 additions, prepare [CS1](README.md#three-windows-exercises-on-zenodo) and cache the matching Windows symbols. The filename follows the spelling on Zenodo. Run from the project root with a fresh log path. To check the opt-out, repeat each stock search with `-p . --memtruth-no-unblind` before `-f`.
+To check the 68 additions, save [CS1](README.md#three-windows-exercises-on-zenodo) in `../cases/` and cache the matching Windows symbols. The filename follows the spelling on Zenodo. Run from the project root with a fresh log path. To check the opt-out, repeat each stock search with `-p . --memtruth-no-unblind` before `-f`.
 
 ```console
-vol --offline -q -f ../samples/ColbaltStrike_memdump.mem windows.pslist --pid 2956 7300
-vol --offline -q -r json -f ../samples/ColbaltStrike_memdump.mem windows.vadyarascan --pid 7300 --yara-string "This program cannot be run"
-vol --offline -q -r json -p . --memtruth-provenance-log ../cs1-7300.jsonl -f ../samples/ColbaltStrike_memdump.mem windows.vadyarascan --pid 7300 --yara-string "This program cannot be run"
-vol --offline -q -r json -f ../samples/ColbaltStrike_memdump.mem windows.malware.ldrmodules --pid 7300
-vol --offline -q -r json -p . -f ../samples/ColbaltStrike_memdump.mem windows.malware.ldrmodules --pid 7300
+vol --offline -q -f ../cases/ColbaltStrike_memdump.mem windows.pslist --pid 2956 7300
+vol --offline -q -r json -f ../cases/ColbaltStrike_memdump.mem windows.vadyarascan --pid 7300 --yara-string "This program cannot be run"
+vol --offline -q -r json -p . --memtruth-provenance-log ../cs1-7300.jsonl -f ../cases/ColbaltStrike_memdump.mem windows.vadyarascan --pid 7300 --yara-string "This program cannot be run"
+vol --offline -q -r json -f ../cases/ColbaltStrike_memdump.mem windows.malware.ldrmodules --pid 7300
+vol --offline -q -r json -p . -f ../cases/ColbaltStrike_memdump.mem windows.malware.ldrmodules --pid 7300
 ```
 
 The two `vadyarascan` runs returned 10 and 78 rows. In each run, nine rows contained bytes that differed from the search string. Excluding them leaves **1 and 69 exact matches**. The log attributed 39 additions to `prototype_l1tf` and 29 to `subsection_cache`.

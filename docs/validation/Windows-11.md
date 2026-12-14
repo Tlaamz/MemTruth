@@ -24,21 +24,23 @@ The separate [held-out experiment](Held-Out.md#windows-11-check-after-selecting-
 
 ## Reproduce
 
-Use the [release installation](../../README.md), put the ZIP in a sibling folder called `win11`, and verify its hash. Run these commands from the MemTruth release root. The first framework invocation can retrieve the matching public kernel symbols if your setup permits. For offline use, put the matching kernel ISF in `../win11/symbols/windows/ntkrnlmp.pdb/` and add `--offline` to the info command. Initial symbol validation can take several minutes.
+Follow [installation](../../README.md#installation) and [choose a launcher](../USAGE.md#choose-a-launcher). Put the ZIP in `work/win11/` and verify its hash. Run these commands from `work/`, alongside `MemTruth/` and `win11/`. The helper uses the active Python environment. If `work/` is a Volatility checkout, add `--vol-py vol.py` to `check_win11.py`.
+
+The first framework invocation can retrieve the matching public kernel symbols if your setup permits. For offline use, put the matching kernel ISF in `win11/symbols/windows/ntkrnlmp.pdb/` and add `--offline` to the info command. Initial symbol validation can take several minutes.
 
 ```console
-python -m zipfile -e ../win11/Win11Dump.zip ../win11
-python -c "from pathlib import Path; Path('../win11/symbols').mkdir(exist_ok=True)"
-python -B tools/vol_cli.py -q -s ../win11/symbols --cache-path ../win11/cache -f ../win11/Win11Dump.mem windows.info
-python -B tools/vol_cli.py -q --offline -s ../win11/symbols --cache-path ../win11/cache -f ../win11/Win11Dump.mem windows.pslist --pid 3244
-python -B tools/check_win11.py --vol-py tools/vol_cli.py --image ../win11/Win11Dump.mem --symbols ../win11/symbols --cache-path ../win11/cache --out ../win11/check1
+python -m zipfile -e win11/Win11Dump.zip win11
+python -c "from pathlib import Path; Path('win11/symbols').mkdir(exist_ok=True)"
+vol -q -s win11/symbols --cache-path win11/cache -f win11/Win11Dump.mem windows.info
+vol --offline -q -s win11/symbols --cache-path win11/cache -f win11/Win11Dump.mem windows.pslist --pid 3244
+python -B MemTruth/tools/check_win11.py --image win11/Win11Dump.mem --symbols win11/symbols --cache-path win11/cache --out win11/check1
 ```
 
-The [verifier](../../tools/check_win11.py) uses Python 3.11, offline Volatility and a new output directory. It checks the input SHA-256, four policies per scanner, every result-set digest and the 69 physical pages. [Reference results](../data/Windows-11-Results.json) use sorted lowercase hexadecimal addresses, one per line with LF endings before hashing. For a shorter comparison run these two commands directly.
+The reference run used Python 3.11. The [verifier](../../tools/check_win11.py) runs offline and requires a new output directory. It checks the input SHA-256, four policies per scanner, every result-set digest and the 69 physical pages. [Reference results](../data/Windows-11-Results.json) use sorted lowercase hexadecimal addresses, one per line with LF endings before hashing. For a shorter comparison run these two commands directly.
 
 ```console
-python -B tools/vol_cli.py --offline -q -s ../win11/symbols --cache-path ../win11/cache -f ../win11/Win11Dump.mem -r json windows.malware.ldrmodules --pid 3244
-python -B tools/vol_cli.py --offline -q -s ../win11/symbols --cache-path ../win11/cache -f ../win11/Win11Dump.mem -r json -p . windows.malware.ldrmodules --pid 3244
+vol --offline -q -s win11/symbols --cache-path win11/cache -f win11/Win11Dump.mem -r json windows.malware.ldrmodules --pid 3244
+vol --offline -q -s win11/symbols --cache-path win11/cache -f win11/Win11Dump.mem -r json -p MemTruth windows.malware.ldrmodules --pid 3244
 ```
 
 Use the provider's original download. This release includes no PassMark dump, symbol archive or personal process paths.

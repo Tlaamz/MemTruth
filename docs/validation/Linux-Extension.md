@@ -21,27 +21,31 @@ I ran `linux.vmayarascan` on PID 1 with stock Volatility 3 v2.28.2, then with th
 
 Observability estimates readable pages in eligible executable mappings, while the string scan covers mapped regions. The estimates count sampled virtual pages and may share backing frames. They are not a count of recovered instructions. For a separate check against held-out present mappings, see [the four Linux comparisons](Held-Out.md). These results remain separate from the original two-literal study.
 
-## Reproduce with Python 3.11
+<a id="reproduce-with-python-311"></a>
 
-From the extracted MemTruth directory, choose one image first. The [fetcher](../../tools/fetch_linux.py) uses the URLs in the input manifest only when invoked. Use a local hard-link capable file system, such as NTFS or ext4. Keep about 2.5 GiB free for one capture, or 14 GiB for all six. Existing matching files are reused. Use a fresh results path.
+## Reproduce the comparison
+
+The reference run used Python 3.11. From `work/`, the folder containing `MemTruth/`, [choose a launcher](../USAGE.md#choose-a-launcher) and try one image first. The helper uses the active Python environment. If `work/` is a Volatility checkout, add `--vol-py vol.py` to `compare_linux.py` only.
+
+The [fetcher](../../tools/fetch_linux.py) uses the URLs in the input manifest only when invoked. Allow about 2.5 GiB for one capture or 14 GiB for all six. On Unix filesystems without hard links, allow space for one additional copy of the largest file during transfer. Existing matching files are reused. Use a fresh results path.
 
 ```console
-python -B tools/fetch_linux.py --images ../lab --only deb12-6.6.162-default
-python -B tools/compare_linux.py --vol-py tools/vol_cli.py --images ../lab --only deb12-6.6.162-default --out ../run-66
+python -B MemTruth/tools/fetch_linux.py --images lab --only deb12-6.6.162-default
+python -B MemTruth/tools/compare_linux.py --images lab --only deb12-6.6.162-default --out run-66
 ```
 
 For all six, first download and decompress the data. The second command runs offline. Initial ISF validation took several minutes per new kernel on the test host. Use `--cache-path` with an existing local Volatility cache to reuse previous validations.
 
 ```console
-python -B tools/fetch_linux.py --images ../lab --all
-python -B tools/compare_linux.py --vol-py tools/vol_cli.py --images ../lab --out ../run-six
+python -B MemTruth/tools/fetch_linux.py --images lab --all
+python -B MemTruth/tools/compare_linux.py --images lab --out run-six
 ```
 
 One direct comparison after setup is shown below. Save the two results separately when checking them.
 
 ```console
-python -B tools/vol_cli.py --offline -q -s ../lab/symbols -f ../lab/deb12-6.6.162-default.elf -r json linux.vmayarascan --pid 1 --yara-file tools/Public-Strings.yar
-python -B tools/vol_cli.py --offline -q -s ../lab/symbols -f ../lab/deb12-6.6.162-default.elf -r json -p . linux.vmayarascan --pid 1 --yara-file tools/Public-Strings.yar
+vol --offline -q -s lab/symbols -f lab/deb12-6.6.162-default.elf -r json linux.vmayarascan --pid 1 --yara-file MemTruth/tools/Public-Strings.yar
+vol --offline -q -s lab/symbols -f lab/deb12-6.6.162-default.elf -r json -p MemTruth linux.vmayarascan --pid 1 --yara-file MemTruth/tools/Public-Strings.yar
 ```
 
 [Reference results](../data/Linux-Results.json) include marker counts, addresses hashed in sorted marker/offset order, fallback page counts and sampled denominators. A comparison exits with an error if the results differ from the reference. Inspect stderr files in the output folder as well as the comparison result. The `seconds.json` files capture startup and symbol validation. A cold first scan and later scans cannot be used as a speed comparison.

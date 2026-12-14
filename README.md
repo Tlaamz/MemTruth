@@ -1,75 +1,92 @@
 # MemTruth
 
-**Volatility 3 plugins for Windows and Linux memory captures.**
+MemTruth adds six plugins to **Volatility 3** for Windows x64 and Linux x86-64 memory images. Check which pages a scanner could read, investigate conflicting mappings and compare executable pages with file copies still in RAM.
 
-A process scan can miss a string if the scanner cannot read its page. MemTruth lets Volatility look for a copy still in RAM. You can measure coverage, trace new matches and compare private pages with their file-backed counterparts.
-
-[Install](#installation) · [Use your own image](#run-volatility-directly) · [Try a public sample](sample/README.md#download-and-run) · [Read a report](docs/Reading-Reports.md)
+[Installation](#installation) · [Use your own image](#run-volatility-directly) · [Read a report](docs/Reading-Reports.md) · [Try a public image](sample/README.md)
 
 ## Installation
 
-If you have the project already, skip the download. Otherwise [download and extract the ZIP](https://github.com/Tlaamz/MemTruth/archive/refs/heads/main.zip) or clone the repository.
+[Download the ZIP](https://github.com/Tlaamz/MemTruth/archive/refs/heads/main.zip) and extract it as `MemTruth`, or run
 
 ```sh
 git clone https://github.com/Tlaamz/MemTruth.git
-cd MemTruth
 ```
 
-Open a terminal in the folder containing `requirements.txt` and `memtruth/`. Run all commands from there. If you already use Volatility, [load MemTruth in your existing environment](docs/USAGE.md#load-memtruth-per-command).
+Open a terminal **in the folder that contains `MemTruth/`**. Stay there for every command below. If the folder is called `MemTruth-main`, use that name in your commands.
 
-These setup commands assume [Python 3.11](https://www.python.org/downloads/). Choose the shell on **your computer**. Run one block, then keep that terminal open.
+### I use vol.py
 
-**Windows · PowerShell**
+Place `MemTruth/` beside `vol.py`. If Volatility already works, check that it finds the plugins.
+
+```text
+vol.py
+volatility3/
+MemTruth/
+    memtruth/
+    requirements.txt
+```
+
+**Windows**
 
 ```powershell
-py -3.11 -m venv ../memtruth-venv
-$env:Path = (Resolve-Path "../memtruth-venv/Scripts").Path + ";" + $env:Path
-python -m pip install -r requirements.txt "volatility3==2.28.2"
-vol --offline -p . -h
+py vol.py -p MemTruth -h
 ```
 
-**Linux or macOS · Bash or Zsh** (use `python3.11` in place of `python3` to select that version)
+**Linux or macOS**
 
 ```sh
-python3 -m venv ../memtruth-venv
-. ../memtruth-venv/bin/activate
-python -m pip install -r requirements.txt "volatility3==2.28.2"
-vol --offline -p . -h
+python3 vol.py -p MemTruth -h
 ```
 
-Help should list `memtruth.windows.observability` and `memtruth.linux.observability`. The dot in `-p .` points to the folder **containing** `memtruth/`. [Reopen the environment or fix a setup error](docs/USAGE.md#troubleshooting).
+For a fresh Volatility checkout or missing dependencies, see [source setup](docs/USAGE.md#load-memtruth-per-command).
 
-Once the dependencies are installed, **only [`memtruth/`](memtruth/) is needed to run the plugins**. You can copy it into a separate plugin directory and pass that parent directory to `-p`. [See the minimal layout](docs/USAGE.md#minimal-plugin-directory).
+### I use pip
+
+Run these commands in your Python environment. Use `py` or `python3` if that is how you start Python.
+
+```console
+python -m pip install -r MemTruth/requirements.txt
+vol -p MemTruth -h
+```
+
+Volatility installs `vol`. Both launchers use `-p` for the plugin directory and `-f` for your memory image. Help should list three `memtruth.windows` and three `memtruth.linux` plugins. [Check compatibility and dependencies](docs/USAGE.md#installation).
 
 ## Run Volatility directly
 
-Choose the OS of **your x86-64 capture**. Replace the quoted paths with your own. Run `pslist` first, then replace `1234` in the second command with a process ID from that list.
+Choose the OS of the **image**. Replace `memory.raw` with your file. Run `pslist` first, then replace `1234` with a PID from that list.
 
-**Windows capture** · Volatility may download symbols. [Offline setup](docs/USAGE.md#windows-image)
+### Windows image
 
-```console
-vol -f "../case/memory.raw" windows.pslist
+```powershell
+py vol.py -f memory.raw windows.pslist
+py vol.py -p MemTruth -f memory.raw memtruth.windows.observability --pid 1234
 ```
 
-```console
-vol -p . -f "../case/memory.raw" memtruth.windows.observability --pid 1234
+Volatility can download Windows symbols. [Use local symbols offline](docs/USAGE.md#windows-image).
+
+### Linux image
+
+Put the [matching kernel symbols](docs/USAGE.md#linux-image) in `symbols/linux/`.
+
+```sh
+python3 vol.py -s symbols -f memory.raw linux.pslist
+python3 vol.py -p MemTruth -s symbols -f memory.raw memtruth.linux.observability --pid 1234
 ```
 
-**Linux capture** · Place the [matching kernel symbols](docs/USAGE.md#linux-image) under `../case/symbols/linux/`.
+### With the installed vol command
+
+Use `vol` in place of `py vol.py` or `python3 vol.py`. For example, the Windows commands become
 
 ```console
-vol --offline -s "../case/symbols" -f "../case/memory.raw" linux.pslist
+vol -f memory.raw windows.pslist
+vol -p MemTruth -f memory.raw memtruth.windows.observability --pid 1234
 ```
 
-```console
-vol --offline -p . -s "../case/symbols" -f "../case/memory.raw" memtruth.linux.observability --pid 1234
-```
-
-Read `Sampled virtual pages` to compare coverage. Check `MMU assessment coverage` before interpreting the grade. [Read the fields](docs/Reading-Reports.md#observability-and-smearaudit) or [save all three reports as HTML](docs/USAGE.md#run-the-three-reports).
+Either launcher can analyze either system. Read `Sampled virtual pages` first. Compare the estimates under `Baseline` and `Enhanced`, then check `MMU assessment coverage` before interpreting the grade. [Read the fields](docs/Reading-Reports.md#observability-and-smearaudit) or [save all three reports as HTML](docs/USAGE.md#run-the-three-reports).
 
 ## Plugins
 
-Use the same command with the plugin name that matches your question. Add `-r memtruth_json` or `-r memtruth_html` before the plugin name for structured output.
+Replace the plugin name to ask a different question. For structured reports on [Volatility 3 2.27+](docs/USAGE.md#compatibility), put `-r memtruth_json` or `-r memtruth_html` before the plugin name.
 
 | What do you want to check? | Windows | Linux |
 |---|---|---|
@@ -77,9 +94,9 @@ Use the same command with the plugin name that matches your question. Add `-r me
 | [Which records disagree?](docs/USAGE.md#smearaudit) | `memtruth.windows.smearaudit` | `memtruth.linux.smearaudit` |
 | [Where do the bytes differ?](docs/USAGE.md#cowdiff) | `memtruth.windows.cowdiff` | `memtruth.linux.cowdiff` |
 
-**Already have a search command?** [Run it twice](docs/USAGE.md#compare-a-search), adding `-p .` only on the second run. This enables **Unblind** for supported process reads. Keep both results, since a shared page may differ from the process’s private copy. Each report works independently of `malfind`.
+**Already have a search command?** [Run it twice](docs/USAGE.md#compare-a-search), adding `-p` and the MemTruth directory only on the second run. This enables **Unblind** for supported process reads. Keep both results, since a shared page may differ from the process’s private copy. Each report works independently of `malfind`.
 
-[Plugin-only test](docs/validation/Control-Study.md#testing-the-plugin-directory-alone) · [Report fields](docs/Reading-Reports.md) · [Technical details](docs/TECHNICAL_DETAILS.md) · [Validation studies](docs/README.md#validation)
+[Minimal installation](docs/USAGE.md#minimal-plugin-directory) · [Plugin-only test](docs/validation/Control-Study.md#testing-the-plugin-directory-alone) · [Report fields](docs/Reading-Reports.md) · [Technical details](docs/TECHNICAL_DETAILS.md) · [Validation studies](docs/README.md#validation)
 
 ## Optional examples
 

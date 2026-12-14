@@ -1,6 +1,10 @@
 # Expected output and interpretation
 
-The [quick start](VALIDATION.md) repeats a stock Volatility search to see which exact matches MemTruth retains, adds or loses. It prints the output paths and logs the physical frames chosen during the default scan. The direct baseline commands omit that log. The PowerShell example below explicitly enables logging for the second run.
+The [quick start](VALIDATION.md) repeats a stock Volatility search to see which exact matches MemTruth retains, adds or loses.
+
+Run commands from `work/`, the folder containing `MemTruth/`. For a source checkout with `vol.py` in `work/`, use `python vol.py` in place of `vol`.
+
+The helper prints the path to `ci-win/run-…/results/` or `ci/run-…/results/` and logs the physical frames chosen during the default scan. The direct baseline commands omit that log. The PowerShell example below explicitly enables logging for the second run.
 
 ## Windows 10
 
@@ -11,7 +15,7 @@ The Windows example searches a browser for a string common in executable headers
 Stock 49   MemTruth 160   Retained 49   Added 111   Lost 0
 ```
 
-Open `results/windows-audit.json` to inspect the 111 additional matches. Reading the logged frames confirms that the string was in RAM. A separate [peer comparison](../docs/validation/Windows-Peers.md) checked the proposed mappings for Edge. Other processes agreed on frame and contents for 106 pages. Three pages had no peer and two had conflicting peers.
+Open `windows-audit.json` in the printed results directory to inspect the 111 additional matches. Reading the logged frames confirms that the string was in RAM. A separate [peer comparison](../docs/validation/Windows-Peers.md) checked the proposed mappings for Edge. Other processes agreed on frame and contents for 106 pages. Three pages had no peer and two had conflicting peers.
 
 ## Debian
 
@@ -22,10 +26,10 @@ The Debian example searches the initial process (PID 1) for a library version ma
 Stock 29   MemTruth 33   Retained 29   Added 4   Lost 0
 ```
 
-All four additional matches start on one page. The first address is `0x7f4897bce717`. Look for `va_page` equal to `0x7f4897bce000` in `results/linux-default.jsonl`. The recorded frame is `0xc968`. Run the following from the package root after the Debian quick start.
+All four additional matches start on one page. The first address is `0x7f4897bce717`. In the printed results directory, open `linux-default.jsonl` and find `va_page` equal to `0x7f4897bce000`. The recorded frame is `0xc968`. Run this command from `work/` after the Debian quick start.
 
 ```console
-python -c "with open('../ci/linux-sample-1.bin','rb') as f: f.seek(0xc968 * 4096 + 0x717); print(f.read(8))"
+python -c "with open('ci/linux-sample-1.bin','rb') as f: f.seek(0xc968 * 4096 + 0x717); print(f.read(8))"
 ```
 
 Expect `b'GLIBC_2.'`. This calculation locates the bytes in the raw image. No eligible peer could confirm that PID 1 saw those same bytes.
@@ -62,14 +66,14 @@ All six processes retained every stock address. Disabling fallback reproduced bo
 
 There are two PowerShell processes to distinguish in CS1. The [original comparison](#other-cases-in-the-original-six-image-study) used PID 2956. The case notes point to PID 7300. The process list shows 2956 as its parent. The commands below examine the child.
 
-To check the 68 additions, save [CS1](README.md#three-windows-exercises-on-zenodo) in `../cases/` and cache the matching Windows symbols. The filename follows the spelling on Zenodo. Run from the project root with a fresh log path. To check the opt-out, repeat each stock search with `-p . --memtruth-no-unblind` before `-f`.
+To check the 68 additions, save [CS1](README.md#three-windows-exercises-on-zenodo) in `cases/` and cache the matching Windows symbols. The filename follows the spelling on Zenodo. Choose a fresh log filename in `work/`. Use the [same launcher](../docs/USAGE.md#choose-a-launcher) throughout. To check the opt-out, repeat each stock search with `-p MemTruth --memtruth-no-unblind` before `-f`.
 
 ```console
-vol --offline -q -f ../cases/ColbaltStrike_memdump.mem windows.pslist --pid 2956 7300
-vol --offline -q -r json -f ../cases/ColbaltStrike_memdump.mem windows.vadyarascan --pid 7300 --yara-string "This program cannot be run"
-vol --offline -q -r json -p . --memtruth-provenance-log ../cs1-7300.jsonl -f ../cases/ColbaltStrike_memdump.mem windows.vadyarascan --pid 7300 --yara-string "This program cannot be run"
-vol --offline -q -r json -f ../cases/ColbaltStrike_memdump.mem windows.malware.ldrmodules --pid 7300
-vol --offline -q -r json -p . -f ../cases/ColbaltStrike_memdump.mem windows.malware.ldrmodules --pid 7300
+vol --offline -q -f cases/ColbaltStrike_memdump.mem windows.pslist --pid 2956 7300
+vol --offline -q -r json -f cases/ColbaltStrike_memdump.mem windows.vadyarascan --pid 7300 --yara-string "This program cannot be run"
+vol --offline -q -r json -p MemTruth --memtruth-provenance-log cs1-7300.jsonl -f cases/ColbaltStrike_memdump.mem windows.vadyarascan --pid 7300 --yara-string "This program cannot be run"
+vol --offline -q -r json -f cases/ColbaltStrike_memdump.mem windows.malware.ldrmodules --pid 7300
+vol --offline -q -r json -p MemTruth -f cases/ColbaltStrike_memdump.mem windows.malware.ldrmodules --pid 7300
 ```
 
 The two `vadyarascan` runs returned 10 and 78 rows. In each run, nine rows contained bytes that differed from the search string. Excluding them leaves **1 and 69 exact matches**. The log attributed 39 additions to `prototype_l1tf` and 29 to `subsection_cache`.

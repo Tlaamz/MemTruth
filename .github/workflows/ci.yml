@@ -19,7 +19,9 @@ jobs:
         python: ["3.10", "3.11", "3.12"]
         volatility: ["v2.28.2"]
         include:
-          - python: "3.11"
+          - python: "3.10"
+            volatility: "v2.27.0"
+          - python: "3.14"
             volatility: "pypi"
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: Check out the reviewed baseline
+      - name: Check out selected Volatility release
         if: matrix.volatility != 'pypi'
         uses: actions/checkout@v4
         with:
@@ -49,10 +51,11 @@ jobs:
         run: |
           python -B memtruth/tools/package_release.py --out dist/submission.zip
           python -m zipfile -e dist/submission.zip extracted
-          cd extracted/MemTruth
-          python -B sample/quickstart.py --help
+          cd extracted
+          python -B MemTruth/sample/quickstart.py --help
           if [ "${{ matrix.volatility }}" = "pypi" ]; then
-            python -B tools/verify.py --offline
+            vol -p MemTruth -h
+            python -B MemTruth/tools/verify.py --offline
           else
-            python -B tools/verify.py --vol-py ../../framework/vol.py --offline
+            python -B MemTruth/tools/verify.py --vol-py "$GITHUB_WORKSPACE/framework/vol.py" --offline
           fi

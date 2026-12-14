@@ -3,6 +3,7 @@ from contextlib import redirect_stdout, redirect_stderr
 from hashlib import sha256
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -25,6 +26,15 @@ class WorkflowTests(unittest.TestCase):
         self.image.write_bytes(b"sample")
         self.out = self.work / "reports"
         self.args = ["--linux-dump", str(self.image), "--case-pid", "1", "--out-dir", str(self.out)]
+
+    def testChildPythonKeepsSelectedCheckoutAndRelativePaths(self):
+        launcher = self.work / "source tree" / "vol.py"
+        original = os.pathsep.join(("custom library", str(launcher.parent), ""))
+        with patch.dict(os.environ, PYTHONPATH=original):
+            env = verify.VolatilityEnv(launcher)
+            self.assertEqual(env["PYTHONPATH"].split(os.pathsep),
+                             [str(launcher.parent.resolve()), os.path.abspath("custom library")])
+            self.assertEqual(os.environ["PYTHONPATH"], original)
 
     def testSampleLauncherFindsToolsOutsideTheRepository(self):
         launcher = Path(__file__).resolve().parents[1] / "sample/quickstart.py"

@@ -6,7 +6,7 @@
 
 ## Same MemTruth 1.2.1 code, different Volatility builds
 
-The stock, default and optional columns show **exact matches / returned rows** and elapsed seconds. I decoded the hexadecimal `Value` of each `windows.vadyarascan` row and compared it to the ASCII string `This program cannot be run`. Every row had the requested PID and a unique offset within its run. The last column compares exact virtual addresses with stock on the **same revision**. Default adds `-p .` and optional also enables `--memtruth-heal-smear`.
+The stock, default and optional columns show **exact matches / returned rows** and elapsed seconds. I decoded the hexadecimal `Value` of each `windows.vadyarascan` row and compared it to the ASCII string `This program cannot be run`. Every row had the requested PID and a unique offset within its run. The last column compares exact virtual addresses with stock on the **same revision**. In the layout below, default adds `-p MemTruth` and optional also enables `--memtruth-heal-smear`.
 
 | Image and PID | Volatility | Stock | Default | Optional | Added and lost, default / optional |
 |---|---|---:|---:|---:|---|
@@ -52,7 +52,7 @@ A literal match checks returned bytes. Inferring which process owned a page or w
 
 ## Repeat the check
 
-Use the pinned framework trees in sibling directories `../vol-baseline` and `../vol-dev`. Place the matching symbols under `../symbols/windows/` and use the dependencies above. Save the following as `repeat.py` at the extracted MemTruth root. With 1.2.2, use the `vol-dev` commands for the direct comparison. Repeating the first comparison requires the earlier 1.2.1 package. The script checks the PID before measuring the scans. Use Python without optimization so the assertions run.
+Run from `work/`. Keep the selected MemTruth release in `MemTruth/` and the two pinned framework trees in `vol-baseline/` and `vol-dev/`. Use the dependencies above. Save the following as `repeat.py` in `work/`. With 1.2.2, use the `vol-dev` commands for the direct comparison. Repeating the first comparison requires the earlier 1.2.1 package. The script checks the PID before measuring the scans. Use Python without optimization so the assertions run.
 
 ```python
 from pathlib import Path
@@ -62,12 +62,12 @@ framework, image, pid = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])
 cache = Path("cache") / framework.name
 cache.mkdir(exist_ok=True, parents=True)
 cli = [sys.executable, "-B", str(framework / "vol.py"), "--offline", "-q",
-       "--cache-path", str(cache), "-s", "../symbols", "-r", "json"]
+       "--cache-path", str(cache), "-s", str(image.parent / "symbols"), "-r", "json"]
 literal = "This program cannot be run"
 ps = subprocess.check_output(cli + ["-f", str(image), "windows.pslist", "--pid", str(pid)])
 assert [row["PID"] for row in json.loads(ps)] == [pid]
 query = ["-f", str(image), "windows.vadyarascan", "--pid", str(pid), "--yara-string", literal]
-plugin = ["-p", "."]
+plugin = ["-p", "MemTruth"]
 modes = {"stock": [], "default": plugin, "optional": plugin + ["--memtruth-heal-smear"],
          "off": plugin + ["--memtruth-no-unblind"]}
 for mode, flags in modes.items():
@@ -88,15 +88,15 @@ for mode, flags in modes.items():
           "offsets", address_hash, "JSON", hashlib.sha256(raw).hexdigest())
 ```
 
-Run each available pair with both framework directories. Here `../images` contains decompressed inputs. The CI pair can be run independently.
+Put the decompressed Foundation image in `ci-win/` and its symbols in `ci-win/symbols/windows/`. For the other two images, use `cases/` and `cases/symbols/windows/`. Run each available pair with both framework directories. The CI pair can be run independently.
 
 ```console
-python -B repeat.py ../vol-dev ../images/win-10_19041-2025_03.dmp 3952
-python -B repeat.py ../vol-baseline ../images/win-10_19041-2025_03.dmp 3952
-python -B repeat.py ../vol-dev ../images/MemoryDump.mem 5328
-python -B repeat.py ../vol-baseline ../images/MemoryDump.mem 5328
-python -B repeat.py ../vol-dev ../images/ColbaltStrike_memdump.mem 2956
-python -B repeat.py ../vol-baseline ../images/ColbaltStrike_memdump.mem 2956
+python -B repeat.py vol-dev ci-win/win-10_19041-2025_03.dmp 3952
+python -B repeat.py vol-baseline ci-win/win-10_19041-2025_03.dmp 3952
+python -B repeat.py vol-dev cases/MemoryDump.mem 5328
+python -B repeat.py vol-baseline cases/MemoryDump.mem 5328
+python -B repeat.py vol-dev cases/ColbaltStrike_memdump.mem 2956
+python -B repeat.py vol-baseline cases/ColbaltStrike_memdump.mem 2956
 ```
 
 Compare the `offsets` digests for the same image and PID between environments. The script hashes a sorted list of exact offsets. Raw JSON hashes may vary with row order or formatting. The opt-out comparison is byte for byte within each environment.

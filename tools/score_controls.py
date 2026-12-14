@@ -4,11 +4,15 @@ from collections import Counter
 from functools import lru_cache
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+
+if __package__:
+    from .verify import ImageDigest, VolatilityEnv
+else:
+    from verify import ImageDigest, VolatilityEnv
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB = ("deb12-6.1.190-default", "deb12-6.6.162-default")
@@ -129,25 +133,31 @@ def score(case, pids, default, strict):
             "strict_changed_bytes": sum(r["BytesChanged"] for r in kept)}
 
 
-def main():
+def arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail on a change from the published case")
     parser.add_argument("--case", required=True, choices=(*LAB, *cohort_inputs(), *PIDS))
     parser.add_argument("--image", required=True, type=Path)
-    parser.add_argument("--vol-py", required=True, type=Path)
+    parser.add_argument("--vol-py", type=Path, default=ROOT / "tools/vol_cli.py",
+                        help="Use a checkout's vol.py instead of the installed Volatility package")
     parser.add_argument("--cache-path", required=True, type=Path)
     parser.add_argument("--symbols", type=Path)
-    args = parser.parse_args()
-    digest = hashlib.sha256()
-    with args.image.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    require(digest.hexdigest() == expected_digest(args.case), "Image SHA-256 mismatch")
+    args = parser.parse_args(argv)
+    args.vol_py = args.vol_py.resolve()
+    if not args.vol_py.is_file():
+        parser.error(f"File not found: {args.vol_py}")
+    return args
+
+
+def main():
+    args = arguments()
+    digest = ImageDigest(args.image)
+    require(digest == expected_digest(args.case), "Image SHA-256 mismatch")
     args.cache_path.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
-    env.pop("PYTHONPATH", None)
+    env = VolatilityEnv(args.vol_py)
+    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
     env.pop("VOLATILITY3_DIR", None)
-    cli = [sys.executable, "-B", str(args.vol_py.resolve()), "--offline", "-q",
+    cli = [sys.executable, "-B", str(args.vol_py), "--offline", "-q",
            "--cache-path", str(args.cache_path.resolve())]
     if args.symbols:
         cli += ["-s", str(args.symbols.resolve())]
@@ -167,8 +177,7 @@ def main():
     if not all_linux_tasks(case):
         command += ["--pid", *map(str, pids)]
     report = score(args.case, pids, run(command), run(command + ["--unbacked-only"]))
-    with args.image.open("rb") as stream:
-        require(hashlib.file_digest(stream, "sha256").digest() == digest.digest(), "Image changed during check")
+    require(ImageDigest(args.image) == digest, "Image changed during check")
     print(json.dumps(report, indent=2, sort_keys=True))
     if args.check:
         reference = json.loads(RESULTS.read_bytes())

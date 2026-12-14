@@ -6,11 +6,11 @@ The Foundation Windows 10 report identified one changed range in Edge, PID 3952.
 
 ## Repeat the Edge check
 
-Run from the package root with the prepared Windows sample, Python 3.11 and a clean Volatility 3 v2.28.2 installation. Save the unfiltered report to a new file. If you already have the JSON, run only the second command.
+The reference results used Python 3.11 and Volatility 3 v2.28.2. Prepare the [Windows sample](../../sample/README.md) and [choose a launcher](../USAGE.md#choose-a-launcher). The second command imports Volatility from your Python environment. Run from `work/`, the folder containing `MemTruth/` and `ci-win/`. If `work/` is a Volatility checkout, install it with `python -m pip install -e .` in that environment. Save the unfiltered report to a new file. If you already have the JSON, run only the second command.
 
 ```console
-vol --offline -q -p . -s ../ci-win/symbols -f ../ci-win/win-10_19041-2025_03.dmp -r memtruth_json memtruth.windows.cowdiff --pid 3952 > ../edge.json
-python -B tools/peer_bytes.py --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols --report ../edge.json
+vol --offline -q -p MemTruth -s ci-win/symbols -f ci-win/win-10_19041-2025_03.dmp -r memtruth_json memtruth.windows.cowdiff --pid 3952 > edge.json
+python -B MemTruth/tools/peer_bytes.py --image ci-win/win-10_19041-2025_03.dmp --symbols ci-win/symbols --report edge.json
 ```
 
 On Windows, use PowerShell 7 or cmd for redirection. The second command requires local symbols. It stops on a digest mismatch, a missing majority, a process frame or page-table mismatch, or a changed range that differs in start or length. It prints aggregate counts and saves no memory bytes.

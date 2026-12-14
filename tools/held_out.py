@@ -9,6 +9,11 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+if __package__:
+    from .verify import ImageDigest
+else:
+    from verify import ImageDigest
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 4096
@@ -20,8 +25,6 @@ def Check(ok, message):
 
 
 def LoadLayer(args):
-    if (ROOT.parent / "volatility3/volatility3/__init__.py").is_file():
-        sys.path.insert(0, str(ROOT.parent / "volatility3"))
     import volatility3.plugins
     import volatility3.symbols
     from volatility3 import framework
@@ -167,8 +170,7 @@ def Run(args, stage, plan=None):
 
 def Summarize(args):
     manifest = json.loads((ROOT / "docs/data/EVIDENCE.json").read_bytes())
-    with args.image.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    digest = ImageDigest(args.image)
     expected = args.sha256 or manifest["inputs"]["linCI"]["sha256"]
     Check(digest == expected.lower(), "input SHA-256 mismatch")
     stock = Run(args, "stock")
@@ -205,8 +207,7 @@ def Summarize(args):
                   excluded_large=stock["large"], stock_after_mask=blank, nonzero_refused=refused,
                   total_held_out=len(plan), groups=scores,
                   changed_links=Counter(" / ".join(pair) for pair in review.values()))
-    with args.image.open("rb") as stream:
-        Check(hashlib.file_digest(stream, "sha256").hexdigest() == digest, "source hash changed")
+    Check(ImageDigest(args.image) == digest, "source hash changed")
     print(json.dumps(report, indent=2))
     if args.ledger:
         with args.ledger.open("x", encoding="utf-8") as stream:

@@ -1,23 +1,15 @@
 """Regression checks for the supplementary benchmark, without any dump files."""
-import importlib.util
 import io
 import json
 from pathlib import Path
 import struct
+import sys
 import unittest
 
 
-def module(name):
-    path = Path(__file__).resolve().parents[1] / "tools" / (name + ".py")
-    spec = importlib.util.spec_from_file_location(name, path)
-    instance = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(instance)
-    return instance
-
-
 if not __name__.startswith("volatility3.plugins"):
-    scorer = module("score_linux")
-    fetcher = module("fetch_linux")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from tools import fetch_linux as fetcher, score_linux as scorer
 
 
 class LinuxEvidenceTests(unittest.TestCase):

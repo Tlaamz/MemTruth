@@ -1,7 +1,6 @@
 """Compare masked 4 KiB translations on Windows. Defaults to Foundation CI PID 3952."""
 import argparse
 from collections import Counter
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,16 +10,16 @@ from tempfile import TemporaryDirectory
 
 if __package__:
     from .held_out import Check, Digest, PAGE, Predict, ROOT
+    from .verify import ImageDigest
 else:
     from held_out import Check, Digest, PAGE, Predict, ROOT
+    from verify import ImageDigest
 
 
 DEFAULT_PID = 3952
 
 
 def LoadWindows(args):
-    if (ROOT.parent / "volatility3/volatility3/__init__.py").is_file():
-        sys.path.insert(0, str(ROOT.parent / "volatility3"))
     import volatility3.plugins
     import volatility3.symbols
     from volatility3 import framework
@@ -133,8 +132,7 @@ def Run(args, mode, plan=None):
 
 def Summarize(args):
     manifest = json.loads((ROOT / "docs/data/EVIDENCE.json").read_bytes())
-    with args.image.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    digest = ImageDigest(args.image)
     expected = args.sha256 or manifest["inputs"]["winCI"]["sha256"]
     Check(digest == expected.lower(), "Windows input SHA-256 mismatch")
     stock = Run(args, "stock")
@@ -165,8 +163,7 @@ def Summarize(args):
     report = dict(image_sha256=digest, volatility=stock["volatility"], pid=args.pid,
                   counts=stock["counts"], stock_after_mask=blank, nonzero_refused=refused,
                   total_held_out=len(plan), groups=scores)
-    with args.image.open("rb") as stream:
-        Check(hashlib.file_digest(stream, "sha256").hexdigest() == digest, "source hash changed")
+    Check(ImageDigest(args.image) == digest, "source hash changed")
     print(json.dumps(report, indent=2))
     if args.ledger:
         with args.ledger.open("x", encoding="utf-8") as stream:

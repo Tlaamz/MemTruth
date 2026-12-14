@@ -4,10 +4,10 @@ In the Foundation Debian image the stock layer could not translate 359 of the 52
 
 ## Reproduce the smallest case
 
-Use Python 3.11 and Volatility 3 v2.28.2. Follow the [Debian setup](../../sample/VALIDATION.md#linux-ci), then run this command from the extracted package directory.
+The reference run used Python 3.11 and Volatility 3 v2.28.2. Follow the [Debian setup](../../sample/VALIDATION.md#linux-ci) and [choose a launcher](../USAGE.md#choose-a-launcher). Run this command from `work/`, the folder containing `MemTruth/` and `ci/`. The checker imports Volatility from the active Python environment. For a source checkout in `work/`, install it there with `python -m pip install -e .`.
 
 ```console
-python -B tools/peer_check.py --image ../ci/linux-sample-1.bin --symbols ../ci/symbols --check
+python -B MemTruth/tools/peer_check.py --image ci/linux-sample-1.bin --symbols ci/symbols --check
 ```
 
 The checker verifies the decompressed image digest before and after analysis. With `--check`, a difference in the counts or the per-page digest from [the reference](../data/Peer-Results.json) returns a nonzero exit status. Use the matching symbols. Add `--ledger fresh-file.json` to retain each observation and prediction locally. Keep the ledger private.
@@ -43,7 +43,7 @@ The six lab captures come from the same [Linux Alternate-View release](Linux-Ext
 For a lab image, obtain the exact files using [the Linux instructions](Linux-Extension.md) and use its name in the command, for example
 
 ```console
-python -B tools/peer_check.py --image ../lab/deb12-6.6.162-default.elf --symbols ../lab/symbols --check
+python -B MemTruth/tools/peer_check.py --image lab/deb12-6.6.162-default.elf --symbols lab/symbols --check
 ```
 
 ## What remains unknown

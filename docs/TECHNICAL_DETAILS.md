@@ -10,7 +10,7 @@ When a search returns no matches, could the scanner read the pages you wanted to
 
 Choose the plugin family for the **captured kernel**, independently of the computer running Volatility. The six plugins require an x86-64 (`Intel64`) Windows or Linux memory image and matching kernel symbols. They use the captured process structures, page tables and memory-resident file metadata. No reference disk, sample archive or prior report is required.
 
-1. After [installation](../README.md#installation), run `vol --offline -p . -h` in the directory containing `memtruth/`. The six plugin names should appear only with `-p .` when using a clean installation.
+1. [Choose the launcher you already use](USAGE.md#choose-a-launcher). Compare its help listing with and without the MemTruth plugin directory. On a clean installation, adding `-p` with that directory makes six MemTruth plugins available.
 2. [List the processes](USAGE.md#select-a-process) with stock `windows.pslist` or `linux.pslist`. Volatility can fetch missing Windows symbols online. For offline use, supply matching local symbols and `--offline`. Linux needs symbols for the captured kernel. Point `-s` at the parent of `windows/` or `linux/`.
 3. Select a process by name and creation time where available. Supply its process ID (PID) with `--pid` to limit a report. Omit the filter to consider eligible processes across the image. A failed process listing or missing symbol table leaves the analysis incomplete.
 
@@ -18,7 +18,7 @@ Choose the plugin family for the **captured kernel**, independently of the compu
 
 Volatility normally follows a process’s page tables from a virtual address to the physical frame holding the requested bytes. If translation fails, the operating system may still record the file and offset mapped there. **Unblind** uses those records to look for a candidate frame. This second lookup is called **fallback**.
 
-Save an ordinary Volatility scan, then [repeat the search](USAGE.md#compare-a-search) with `-p .` using the same image, symbols, PID and query. These are the **stock** and **default** views. Loading the extension with `--memtruth-no-unblind` disables fallback for an additional check. A clean stock run establishes the baseline.
+Save an ordinary Volatility scan, then [repeat the search](USAGE.md#compare-a-search) with `-p MemTruth` using the same image, symbols, PID and query. These are the **stock** and **default** views. Loading the extension with `--memtruth-no-unblind` disables fallback for an additional check. A clean stock run establishes the baseline.
 
 [`MemTruthUnblindAutomagic`](../memtruth/automagic/unblind.py) wraps `EPROCESS.add_process_layer` on Windows and `task_struct.add_process_layer` on Linux at runtime. Each eligible layer calls its original `_translate` first. By default, successful translations pass through unchanged.
 

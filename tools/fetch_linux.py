@@ -1,19 +1,25 @@
 """Fetch public lab data explicitly. Never overwrite an existing image or symbol."""
 import argparse
+import errno
 import json
+import os
 import lzma
 from pathlib import Path
 import shutil
 import tempfile
 from urllib.request import urlopen
 
+if __package__:
+    from .verify import ImageDigest
+else:
+    from verify import ImageDigest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def verified(path, sha, limit, source):
-    from compare_linux import digest
     if path.exists():
-        if path.is_file() and not path.is_symlink() and digest(path) == sha:
+        if path.is_file() and not path.is_symlink() and ImageDigest(path) == sha:
             print("Verified existing", path.name)
             return
         raise ValueError(f"Existing path does not match the manifest: {path}")
@@ -25,11 +31,27 @@ def verified(path, sha, limit, source):
                 if dst.tell() + len(chunk) > limit:
                     raise ValueError(f"Source exceeds size limit: {path.name}")
                 dst.write(chunk)
-        if digest(temp) != sha:
+        if ImageDigest(temp) != sha:
             raise ValueError(f"Checksum mismatch: {path.name}")
         # Keep an existing result even if another process created it mid-transfer.
-        path.hardlink_to(temp)
+        publish(temp, path)
     print("Verified new", path.name)
+
+
+def publish(temp, path):
+    """Publish a verified file without replacing a concurrent download."""
+    try:
+        os.link(temp, path)
+    except OSError as exc:
+        unavailable = exc.errno in (errno.ENOSYS, errno.ENOTSUP, errno.EPERM, errno.EXDEV)
+        if not unavailable and getattr(exc, "winerror", None) not in (1, 50):
+            raise
+        if os.name == "nt":
+            # On Windows rename fails if the destination already exists.
+            temp.rename(path)
+        else:
+            with temp.open("rb") as src, path.open("xb") as dst:
+                shutil.copyfileobj(src, dst, 1024 * 1024)
 
 
 def fetch(path, url, sha, limit):
@@ -48,7 +70,7 @@ def filename(entry):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--images", type=Path, required=True, help="Local folder on NTFS or another hard-link capable volume")
+    parser.add_argument("--images", type=Path, required=True, help="Local directory for captures and symbols")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--only", help="One image stem, for example deb12-6.6.162-default")
     group.add_argument("--all", action="store_true", help="Download all six images (allow about 14 GiB free)")

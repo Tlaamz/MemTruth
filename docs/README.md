@@ -33,6 +33,6 @@ These are separate experiments. An address, a page, a mapping and a changed byte
 
 ## Check the installation without a memory image
 
-From the package root, run `python -B tools/verify.py --offline` to check the tests and confirm that Volatility discovers all six plugins. This command does not examine a capture.
+From the folder containing `MemTruth/`, run `python -B MemTruth/tools/verify.py --offline` to check the tests and confirm that Volatility discovers all six plugins. This command does not examine a capture.
 
 Keep evidence outside the project folder. See [handling guidance](Reading-Reports.md#sharing-a-report).

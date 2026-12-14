@@ -1,4 +1,5 @@
 """Check the sample preparation path with inert files. No network or RAM required."""
+import errno
 import gzip
 import hashlib
 import io
@@ -12,7 +13,7 @@ import zipfile
 
 if not __name__.startswith("volatility3.plugins"):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from tools import prepare_sample as prep
+    from tools import fetch_linux, prepare_sample as prep
 
 
 def digest(data):
@@ -20,6 +21,23 @@ def digest(data):
 
 
 class PrepareSampleTests(unittest.TestCase):
+    def testLinuxSampleWithoutHardLinks(self):
+        data = b"verified bytes"
+        error = OSError(errno.ENOTSUP, "no hard links")
+        with patch.object(fetch_linux.os, "link", side_effect=error), patch("builtins.print"):
+            fetch_linux.verified(self.output, digest(data), len(data), lambda: io.BytesIO(data))
+            self.assertEqual(self.output.read_bytes(), data)
+
+    def testLinuxSampleNeverReplacesConcurrentFile(self):
+        def other_writer():
+            self.output.write_bytes(b"other")
+            return io.BytesIO(b"verified")
+
+        with patch.object(fetch_linux.os, "link", side_effect=OSError(errno.ENOTSUP, "no links")):
+            with self.assertRaises(FileExistsError):
+                fetch_linux.verified(self.output, digest(b"verified"), 10, other_writer)
+        self.assertEqual(self.output.read_bytes(), b"other")
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)

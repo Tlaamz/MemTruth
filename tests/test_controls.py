@@ -1,7 +1,8 @@
 """Offline controls for byte comparison, coverage and row selection."""
 from collections import Counter
 from copy import deepcopy
-import importlib.util
+import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,14 +11,41 @@ from unittest.mock import MagicMock, patch
 
 if not __name__.startswith("volatility3.plugins"):
     from memtruth.linux import cowdiff
+    from tools import check_win11, compare_linux, held_out, held_windows
+    from tools import peer_bytes as peer, score_controls as controls
 
-    path = Path(__file__).resolve().parents[1] / "tools" / "score_controls.py"
-    spec = importlib.util.spec_from_file_location("score_controls", path)
-    controls = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(controls)
-    peer_spec = importlib.util.spec_from_file_location("peer_bytes", path.with_name("peer_bytes.py"))
-    peer = importlib.util.module_from_spec(peer_spec)
-    peer_spec.loader.exec_module(peer)
+
+class VolatilityLauncherTests(unittest.TestCase):
+    def test_installed_default_and_checkout_override(self):
+        default = Path(__file__).resolve().parents[1] / "tools" / "vol_cli.py"
+        override = Path(__file__).resolve()
+        cases = (
+            (check_win11, ["--image", "test.mem", "--symbols", "symbols", "--out", "out"]),
+            (compare_linux, ["--images", "lab", "--out", "out"]),
+            (controls, ["--case", "linCI", "--image", "test.mem", "--cache-path", "cache"]),
+        )
+        for tool, flags in cases:
+            with self.subTest(tool=tool.__name__):
+                self.assertEqual(tool.arguments(flags).vol_py, default)
+                args = tool.arguments([*flags, "--vol-py", str(override)])
+                self.assertEqual(args.vol_py, override)
+
+
+class ImageDigestTests(unittest.TestCase):
+    def test_digest_across_chunk_boundary(self):
+        data = bytes(1024 * 1024) + b"last byte"
+        image = MagicMock()
+        image.open.return_value = BytesIO(data)
+        self.assertEqual(peer.digest(image), hashlib.sha256(data).hexdigest())
+
+    def test_wrong_image_stops_before_workers(self):
+        for tool in (held_out, held_windows):
+            with self.subTest(tool=tool.__name__), patch.object(tool, "Run") as worker:
+                image = MagicMock()
+                image.open.return_value = BytesIO(b"wrong image")
+                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                    tool.Summarize(SimpleNamespace(image=image, sha256="0" * 64))
+                worker.assert_not_called()
 
 
 class ByteComparisonTests(unittest.TestCase):

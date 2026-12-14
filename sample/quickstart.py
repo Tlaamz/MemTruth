@@ -1,4 +1,4 @@
-"""Reproduce one public comparison. For your own image use vol -p . or tools/verify.py --case-pid. Downloads require --download."""
+"""Reproduce one public comparison. For your own image use vol -p MemTruth or python -B MemTruth/tools/verify.py --case-pid. Downloads require --download."""
 import argparse
 from contextlib import contextmanager
 import json
@@ -113,8 +113,8 @@ def main(argv=None):
     source = cli.add_mutually_exclusive_group()
     source.add_argument("--download", action="store_true", help="Fetch missing public archives once")
     source.add_argument("--archives", type=Path, help="Use local gzip and symbol ZIP files")
-    cli.add_argument("--windows", action="store_true", help="Use Windows 10. Looks for ../Rule-5-Windows first")
-    cli.add_argument("--work", type=Path, help="Sample directory. Defaults to ../ci or ../ci-win beside this package")
+    cli.add_argument("--windows", action="store_true", help="Use Windows 10. Without an archive option, look for Rule-5-Windows beside MemTruth")
+    cli.add_argument("--work", type=Path, help="Sample directory. Defaults to ci (Debian) or ci-win (Windows) beside MemTruth")
     cli.add_argument("--vol-py", type=Path, help="Use a specific Volatility checkout instead of the installed package")
     args = cli.parse_args(argv)
     system, flag = ("windows", "win") if args.windows else ("linux", "linux")
@@ -130,7 +130,7 @@ def main(argv=None):
         import volatility3.cli
         from volatility3.framework import constants
     except (ImportError, OSError) as exc:
-        raise ValueError(f"{exc}. From the package directory run python -m pip install -r requirements.txt") from exc
+        raise ValueError(f"{exc}. From the directory containing MemTruth, run python -m pip install -r MemTruth/requirements.txt") from exc
     print(f"Volatility {constants.PACKAGE_VERSION} | Python {sys.version.split()[0]} | "
           f"YARA {yara.__version__} | Capstone package {version('capstone')}", flush=True)
     image = inputs(system, folder, args.archives, args.download)

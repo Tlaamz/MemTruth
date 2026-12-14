@@ -2,7 +2,9 @@
 
 These optional examples use two fixed images. For a different image, follow [the case guide](../docs/USAGE.md#select-a-process).
 
-[Install MemTruth](../README.md#installation), then open a terminal in the project root beside `requirements.txt`. Choose **one** capture. `--windows` selects the image to download, regardless of which OS you run.
+[Install MemTruth](../README.md#installation) and [choose a launcher](../docs/USAGE.md#choose-a-launcher). Run these commands from `work/`, the folder containing `MemTruth/`. Use the same Python environment throughout. If you extracted `MemTruth-main/`, rename it to `MemTruth/` or adjust the paths below.
+
+With an installed Volatility package, the helper uses your Python environment. For a source checkout, `work/` also contains `vol.py` and `volatility3/`. Use `python vol.py` in place of `vol` and add `--vol-py vol.py` to quick start and verifier commands.
 
 | Capture | What to look for | Exact matches | Free space |
 |---|---|---:|---:|
@@ -11,16 +13,18 @@ These optional examples use two fixed images. For a different image, follow [the
 
 ## Download and run
 
+Choose **one** capture. `--windows` selects the image regardless of your host OS.
+
 **Debian** is the smaller example. The four extra matches start on one page. [Read those bytes by hand](RESULTS.md#debian).
 
 ```console
-python -B sample/quickstart.py --download
+python MemTruth/sample/quickstart.py --download
 ```
 
 **Windows 10** shows what changes in a browser process. [Run the same search directly in Volatility](VALIDATION.md#windows-ci).
 
 ```console
-python -B sample/quickstart.py --windows --download
+python MemTruth/sample/quickstart.py --windows --download
 ```
 
 The helper downloads the image and symbols from the Volatility Foundation, checks their hashes and runs Volatility offline. It prints the path to `linux-audit.json` or `windows-audit.json`. Compare `Added` and `Lost` with the [expected results](RESULTS.md). These are exact string matches. They do not count malicious processes.
@@ -38,11 +42,11 @@ The [Drive folder](https://drive.google.com/drive/folders/1oPwuI3I88y6yaThdxLIG5
 
 ## Run a local comparison
 
-Keep both files from the same row compressed. A folder named `Samples` beside the extracted project is convenient. The lower-case `sample/` inside the project contains documentation.
+Keep both files from the same row compressed in `Samples/`. The helper and its documentation live in `MemTruth/sample/`.
 
 ```text
 work/
-├── MemTruth/                 ← or MemTruth-main/
+├── MemTruth/
 │   ├── requirements.txt
 │   └── sample/
 │       └── quickstart.py
@@ -54,23 +58,23 @@ work/
 **Debian** · use the two files shown above.
 
 ```console
-python -B sample/quickstart.py --archives "../Samples"
+python MemTruth/sample/quickstart.py --archives Samples
 ```
 
 **Windows 10** · use `win-10_19041-2025_03.dmp.gz` and `symbols_win-10_19041-2025_03.zip`.
 
 ```console
-python -B sample/quickstart.py --windows --archives "../Samples"
+python MemTruth/sample/quickstart.py --windows --archives Samples
 ```
 
-You can replace `"../Samples"` with any folder containing the pair. Both the automatic and local commands prepare a working directory beside the project. Rerunning a command reuses that directory offline, even if you supply another archive path.
+You can replace `Samples` with any folder containing the pair. Both methods prepare `ci/` or `ci-win/` beside `MemTruth/`. Each run creates a new `run-…/` folder there. Rerunning a command reuses the prepared image offline, even if you supply another archive path.
 
 | Capture | Prepared image | Symbol directory | Audit file inside the run folder |
 |---|---|---|---|
-| Debian | `../ci/linux-sample-1.bin` | `../ci/symbols` | `results/linux-audit.json` |
-| Windows 10 | `../ci-win/win-10_19041-2025_03.dmp` | `../ci-win/symbols` | `results/windows-audit.json` |
+| Debian | `ci/linux-sample-1.bin` | `ci/symbols` | `results/linux-audit.json` |
+| Windows 10 | `ci-win/win-10_19041-2025_03.dmp` | `ci-win/symbols` | `results/windows-audit.json` |
 
-To prepare a separate copy, add `--work "../fresh-run"` with a new directory. Use that path in place of `../ci` or `../ci-win` in the [manual commands](VALIDATION.md#run-the-built-in-plugins-directly).
+To prepare a separate copy, add `--work fresh-run` with a new directory. Use that path in place of `ci` or `ci-win` in the [manual commands](VALIDATION.md#run-the-built-in-plugins-directly).
 
 ## Open the three reports
 
@@ -79,30 +83,30 @@ Once the sample is ready, use its image, symbols and known PID together. Run one
 **Debian** · initial process, PID 1
 
 ```console
-python -B tools/verify.py --linux-dump ../ci/linux-sample-1.bin --linux-sym-dir ../ci/symbols --case-pid 1 --out-dir ../case-linux
+python -B MemTruth/tools/verify.py --linux-dump ci/linux-sample-1.bin --linux-sym-dir ci/symbols --case-pid 1 --out-dir case-linux
 ```
 
 **Windows 10** · Microsoft Edge, PID 3952
 
 ```console
-python -B tools/verify.py --win-dump ../ci-win/win-10_19041-2025_03.dmp --win-sym-dir ../ci-win/symbols --case-pid 3952 --out-dir ../case-windows
+python -B MemTruth/tools/verify.py --win-dump ci-win/win-10_19041-2025_03.dmp --win-sym-dir ci-win/symbols --case-pid 3952 --out-dir case-windows
 ```
 
-Open `../case-linux` or `../case-windows`. [Read the three HTML files](../docs/Reading-Reports.md) and [check the receipt](../docs/USAGE.md#check-the-receipt) in `case.json`. For other processes, start with [`pslist`](../docs/USAGE.md#select-a-process).
+Open `case-linux` or `case-windows`. [Read the three HTML files](../docs/Reading-Reports.md) and [check the receipt](../docs/USAGE.md#check-the-receipt) in `case.json`. For other processes, start with [`pslist`](../docs/USAGE.md#select-a-process).
 
 ## Verify the files
 
 [SHA256SUMS](SHA256SUMS) contains the digests of all four compressed files. Compare them with the Foundation’s [image hashes](https://github.com/volatilityfoundation/volatility3-test-data/blob/v0.0.1/images/SHA256SUMS) and [symbol hashes](https://github.com/volatilityfoundation/volatility3-test-data/blob/v0.0.1/symbols/SHA256SUMS). The [preparation helper](../tools/prepare_sample.py) verifies the chosen pair and their extracted contents before scanning.
 
-To check the downloaded files from the project root, use PowerShell or a shell with GNU coreutils.
+From `work/`, check the downloaded files with PowerShell or GNU coreutils.
 
 ```powershell
-Get-ChildItem -LiteralPath ../Samples -File | Get-FileHash -Algorithm SHA256 | Format-List Path, Hash
+Get-ChildItem -LiteralPath Samples -File | Get-FileHash -Algorithm SHA256 | Format-List Path, Hash
 ```
 
 ```sh
-manifest="$PWD/sample/SHA256SUMS"
-(cd ../Samples && sha256sum --ignore-missing --check "$manifest")
+manifest="$PWD/MemTruth/sample/SHA256SUMS"
+(cd Samples && sha256sum --ignore-missing --check "$manifest")
 ```
 
 The GNU command skips missing files. Check that both names for your chosen system appear with `OK`.
@@ -129,7 +133,7 @@ The following studies use separate captures. Only the two Foundation examples ab
 
 ### Three Windows exercises on Zenodo
 
-Use a separate `../cases/` folder for these images. Keep the Foundation archives in `../Samples/`.
+Use a separate `cases/` folder for these images. Keep the Foundation archives in `Samples/`.
 
 The [process examples](RESULTS.md#processes-chosen-from-case-notes) use PowerShell on CS1 and CS2. AsyncRAT provides another complete process list for [CoWDiff](../docs/validation/Control-Study.md). The [sample results](RESULTS.md) show three lost matches on CS1 and the change in mapped bases on CS2. Both exercises may require Volatility to fetch matching Windows symbols.
 
@@ -148,20 +152,20 @@ The spelling `ColbaltStrike` follows Zenodo. The local MD5 digests matched the [
 
 These commands examine Elastic Endpoint (PID 3248). The [PowerShell investigation](RESULTS.md#processes-chosen-from-case-notes) concerns a different process in the same capture (PID 14484).
 
-1. Follow [installation](../README.md#installation). Place the compressed CS2 file in a sibling directory named `cases`, alongside the extracted MemTruth directory. Allow at least 8 GiB for both copies, plus space for symbols and output.
-2. Verify the compressed digest, extract once with 7-Zip or gzip and verify the extracted digest. Use the path `../cases/CobaltStrike_Injection_2.mem` from the extracted MemTruth directory.
+1. Follow [installation](../README.md#installation). Save the compressed CS2 file in `cases/` beside `MemTruth/`. Allow at least 8 GiB for both copies, plus space for symbols and output.
+2. Verify the compressed digest, extract once with 7-Zip or gzip and verify the extracted digest. From `work/` the extracted file is `cases/CobaltStrike_Injection_2.mem`.
 3. Make matching Windows symbols available. The commands below allow the framework to retrieve missing symbols. For a prepared offline environment, add `--offline` before the plugin or to the verifier.
 
 ```console
-python -B tools/vol_cli.py -q -r json -f ../cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
-python -B tools/vol_cli.py -q -r json -p . -f ../cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
-python -B tools/vol_cli.py -q -r json -p . --memtruth-heal-smear -f ../cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
+vol -q -r json -f cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
+vol -q -r json -p MemTruth -f cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
+vol -q -r json -p MemTruth --memtruth-heal-smear -f cases/CobaltStrike_Injection_2.mem windows.malware.ldrmodules --pid 3248
 ```
 
 In the recorded comparison, the three runs returned 1, 90 and 91 distinct `Base` values. The corresponding counts with `InLoad` true were 1, 38 and 38. These measure different properties. For a separate check of the Windows search string, use a fresh output directory.
 
 ```console
-python -B tools/verify.py --win-dump ../cases/CobaltStrike_Injection_2.mem --bench-win-pid 3248 --bench-only --expect-win-counts 22 22 111 112 --require-retention --out-dir results_cs2
+python -B MemTruth/tools/verify.py --win-dump cases/CobaltStrike_Injection_2.mem --bench-win-pid 3248 --bench-only --expect-win-counts 22 22 111 112 --require-retention --out-dir results_cs2
 ```
 
 These are exact byte matches in stock, opt-out, default and optional Windows modes. The [Foundation controls](VALIDATION.md) use different images and PIDs.
@@ -186,7 +190,6 @@ The [evidence manifest](../docs/data/EVIDENCE.json) includes sizes and hashes fo
 For the six additional Linux images from [danitzhaki/linux-altview-samples](https://github.com/danitzhaki/linux-altview-samples/tree/e8a340830ac729d619dad92001db669ac8a21fc6), see [Linux extension](../docs/validation/Linux-Extension.md) and the [pinned sources and hashes](../docs/data/Linux-Inputs.json).
 
 Respect each provider's access and distribution terms. If an image is unavailable, record that case as skipped. Never substitute another image under a reference name.
-
 
 ### Additional Windows sample
 

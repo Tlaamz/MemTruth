@@ -6,7 +6,6 @@ the capture directly. Only present 4 KiB entries qualify. The reader does not lo
 import argparse
 from collections import Counter, defaultdict
 from functools import lru_cache
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -14,6 +13,11 @@ import re
 import struct
 import sys
 from tempfile import TemporaryDirectory
+
+if __package__:
+    from .verify import ImageDigest as digest
+else:
+    from verify import ImageDigest as digest
 
 PAGE = 4096
 FRAME = 0x000FFFFFFFFFF000
@@ -27,11 +31,6 @@ IMAGES = {
 def require(ok, message):
     if not ok:
         raise ValueError(message)
-
-
-def digest(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def page_reader(stream, case):

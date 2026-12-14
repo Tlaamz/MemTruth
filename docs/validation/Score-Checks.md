@@ -16,11 +16,11 @@ complete, internally consistent or suitable for a particular investigation.
 
 Matching start, end and flags retained 31 regions, lost one executable region and added none. The missing region never entered the second sample. A larger minimum assessment count cannot validate the completeness of that list. **Report the sample size with the grade.** The three read modes agreed on 47 `GLIBC_2.` addresses in the variant. CoWDiff saw 292 same-frame mappings and no distinct pair to compare.
 
-Use the [6.6.162 lab symbols](Held-Out.md#debian-12-linux-66162) with Volatility 3 v2.28.2. Decompress both files under `../lab`. Run these commands once per image, substituting `r2_exec_hide_vma.elf` for the second run.
+I used Volatility 3 v2.28.2 for the reference run. Prepare the [6.6.162 lab symbols](Held-Out.md#debian-12-linux-66162), decompress both files under `work/lab/` and [choose a launcher](../USAGE.md#choose-a-launcher). From `work/`, the folder containing `MemTruth/` and `lab/`, run these commands once per image, substituting `r2_exec_hide_vma.elf` for the second run.
 
 ```console
-vol --offline -q -r json -s ../lab/symbols -f ../lab/deb12-6.6.162-default.elf linux.proc.Maps --pid 622
-vol --offline -q -p . -r memtruth_json -s ../lab/symbols -f ../lab/deb12-6.6.162-default.elf memtruth.linux.observability --pid 622
+vol --offline -q -r json -s lab/symbols -f lab/deb12-6.6.162-default.elf linux.proc.Maps --pid 622
+vol --offline -q -p MemTruth -r memtruth_json -s lab/symbols -f lab/deb12-6.6.162-default.elf memtruth.linux.observability --pid 622
 ```
 
 ## Recorded cases
@@ -80,13 +80,13 @@ Both had zero observed conflicts. The new status
 
 ## Reproduction
 
-From the extracted project root, [replay the counters](../../tests/test_grading.py)
+From `work/`, the folder containing `MemTruth/`, [replay the counters](../../tests/test_grading.py)
 and check the linked scan counts without an image. In the JSON, `reported`
 holds the earlier baseline and enhanced scores. A null PID means all tasks.
 A null `exact_matches` means no paired scan.
 
 ```console
-python -B -W error -m unittest discover -s tests -p test_grading.py -v
+python -B -W error -m unittest discover -s MemTruth/tests -p test_grading.py -v
 ```
 
 For fresh measurements, first prepare the [Foundation samples](../../sample/README.md)
@@ -94,8 +94,8 @@ and symbols. Replace 1798 with 2344 or 1 in separate invocations. Combining
 PIDs changes the denominator.
 
 ```console
-python -B tools/vol_cli.py --offline -q -p . -r memtruth_json -s ../ci/symbols -f ../ci/linux-sample-1.bin memtruth.linux.observability --pid 1798
-python -B tools/vol_cli.py --offline -q -p . -r memtruth_json -s ../ci-win/symbols -f ../ci-win/win-10_19041-2025_03.dmp memtruth.windows.observability --pid 3952
+vol --offline -q -p MemTruth -r memtruth_json -s ci/symbols -f ci/linux-sample-1.bin memtruth.linux.observability --pid 1798
+vol --offline -q -p MemTruth -r memtruth_json -s ci-win/symbols -f ci-win/win-10_19041-2025_03.dmp memtruth.windows.observability --pid 3952
 ```
 
 ## Denominators
@@ -205,4 +205,4 @@ The sample exceeded the stock full walk by **10.18 to 12.29 percentage points** 
 
 Use the full counts for a process-wide translation claim. The two methods differ in both sampling and read checks. The full walk measures address translation, not ownership of the recovered bytes. Six images share a lab, and all seven use PID 1. These discrepancies do not supply a correction factor for other processes or calibrate grades against acquisition quality.
 
-Run `python -B -m unittest discover -s tests -p test_linux_evidence.py` to recompute the ranges and means from the packaged data.
+Run `python -B -m unittest discover -s MemTruth/tests -p test_linux_evidence.py` to recompute the ranges and means from the packaged data.

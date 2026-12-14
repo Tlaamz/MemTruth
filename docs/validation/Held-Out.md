@@ -38,22 +38,24 @@ For example, in the 3.2.57 image, PID 1 at `0x7f48979a4000` mapped PFN `0xa322`.
 
 ## Reproduce the Linux checks
 
-Use Python 3.11, Volatility 3 v2.28.2 and the unpacked release. Install the framework as in the [quick start](../../README.md) or keep its checkout in a sibling folder called `volatility3`. Use the [prepared Debian image](../../sample/VALIDATION.md#linux-ci) for the first command. The second uses [a separate lab capture](Linux-Extension.md). The [script](../../tools/held_out.py) works offline. Run each command from the release root with a fresh ledger filename.
+The reference run used Python 3.11 and Volatility 3 v2.28.2. Follow [installation](../../README.md#installation) and [choose a launcher](../USAGE.md#choose-a-launcher). Run from `work/`, the folder containing `MemTruth/`. Both checks import Volatility from the active Python environment. If `work/` is a Volatility source checkout, install it into that environment with `python -m pip install -e .`.
+
+Use the [prepared Debian image](../../sample/VALIDATION.md#linux-ci) for the first command. The second uses [a separate lab capture](Linux-Extension.md). The [script](../../tools/held_out.py) works offline. Choose a fresh ledger filename for each run.
 
 ### Foundation Linux sample
 
 Use [linux-sample-1.bin and its matching Debian ISF](../../sample/README.md). The image hash defaults to `inputs.linCI.sha256` in [the manifest](../data/EVIDENCE.json).
 
 ```console
-python -B tools/held_out.py --image ../ci/linux-sample-1.bin --symbols ../ci/symbols --ledger ../foundation-pages.json
+python -B MemTruth/tools/held_out.py --image ci/linux-sample-1.bin --symbols ci/symbols --ledger foundation-pages.json
 ```
 
 ### Debian 12 Linux 6.6.162
 
-Use the [Linux Alternate-View sample release](https://github.com/danitzhaki/linux-altview-samples/releases/tag/v1.0). Decompress `deb12-6.6.162-default.elf.xz` and use the [6.6.162-lab ISF](https://raw.githubusercontent.com/danitzhaki/linux-altview-samples/e8a340830ac729d619dad92001db669ac8a21fc6/symbols-6.6/linux-6.6.162-lab.json.xz). Its SHA-256 is `873df329355dd7eb2da45340146fb1589ed65188927491c23ff2bf0bd047db4e`.
+Use the [Linux Alternate-View sample release](https://github.com/danitzhaki/linux-altview-samples/releases/tag/v1.0). Decompress `deb12-6.6.162-default.elf.xz` into `lab/`. In `lab/symbols/linux/`, place the [6.6.162-lab ISF](https://raw.githubusercontent.com/danitzhaki/linux-altview-samples/e8a340830ac729d619dad92001db669ac8a21fc6/symbols-6.6/linux-6.6.162-lab.json.xz). Its SHA-256 is `873df329355dd7eb2da45340146fb1589ed65188927491c23ff2bf0bd047db4e`.
 
 ```console
-python -B tools/held_out.py --image ../lab/deb12-6.6.162-default.elf --symbols ../lab/symbols --sha256 7688f7c86dd066ecdbd5472184ff75c1777a7c6f72be3159f4920e44740be8c6 --ledger ../debian-pages.json
+python -B MemTruth/tools/held_out.py --image lab/deb12-6.6.162-default.elf --symbols lab/symbols --sha256 7688f7c86dd066ecdbd5472184ff75c1777a7c6f72be3159f4920e44740be8c6 --ledger debian-pages.json
 ```
 
 The optional JSON ledger uses decimal virtual addresses as keys under `stock`, `predictions` and `backlinks`. The summary shows each denominator, source and control. A failed control or executable-page mismatch exits with an error. Non-executable differences remain visible in a successful run.
@@ -72,10 +74,10 @@ At `0x7ff8272ad000` the RX leaf mapped PFN `0x1011ea`. Fallback returned `0x101a
 
 Stock translated 0 of 18,916 masked addresses. The `0x2` marker elicited 18,916 `private_pte_refused` decisions. Every successful fallback used `subsection_cache`. Zeroing the leaf removes its original state, so this test covers the subsection path. It cannot establish the reliability of prototype, transition or optional Windows substitution paths.
 
-Use the same Python and Volatility versions as above. Prepare the [Windows sample and symbols](../../sample/VALIDATION.md#windows-ci) first. The check runs offline with a fresh cache. It checks the dump hash before and after reading. An exit code of zero means the controls passed and an RX comparison ran. Inspect the reported differences and misses separately.
+Use the same Python environment as above. Prepare the [Windows sample and symbols](../../sample/VALIDATION.md#windows-ci) first. The check runs offline with a fresh cache. It checks the dump hash before and after reading. An exit code of zero means the controls passed and an RX comparison ran. Inspect the reported differences and misses separately.
 
 ```console
-python -B tools/held_windows.py --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols --ledger ../windows-pages.json
+python -B MemTruth/tools/held_windows.py --image ci-win/win-10_19041-2025_03.dmp --symbols ci-win/symbols --ledger windows-pages.json
 ```
 
 ## Two additional Linux images
@@ -89,11 +91,11 @@ After fixing the policy and scoring procedure, I repeated the check on two more 
 
 Across all four Linux images the two modes reproduced all 4,732 executable file pages. Of 3,662 other file pages the default recovered 2,784 exactly, returned 877 different pages and left one untranslated. The restricted mode declined all 3,662. Both left 1,595 anonymous addresses untranslated. Masked stock returned zero translations. The nonzero control caused 9,989 refusals. [Machine-readable summaries](../data/Held-Out-Results.json) include all six experiments, keyed by input ID and SHA-256.
 
-After [preparing the additional images](Linux-Extension.md), run from the release root.
+After [preparing the additional images](Linux-Extension.md), run from `work/`.
 
 ```console
-python -B tools/held_out.py --image ../lab/deb12-6.1.190-default.elf --symbols ../lab/symbols --sha256 8875a7ac7d30a633cf713a263a37c39dbf783abae03f860cd9b5d11bc45a806f --ledger ../linux61.json
-python -B tools/held_out.py --image ../lab/deb13-7.2.12-containers.elf --symbols ../lab/symbols --sha256 331f94bfb6ddeccc938a1211225a14e7a4d20b895e38ae4ac637512da432216a --ledger ../linux72.json
+python -B MemTruth/tools/held_out.py --image lab/deb12-6.1.190-default.elf --symbols lab/symbols --sha256 8875a7ac7d30a633cf713a263a37c39dbf783abae03f860cd9b5d11bc45a806f --ledger linux61.json
+python -B MemTruth/tools/held_out.py --image lab/deb13-7.2.12-containers.elf --symbols lab/symbols --sha256 331f94bfb6ddeccc938a1211225a14e7a4d20b895e38ae4ac637512da432216a --ledger linux72.json
 ```
 
 ## Windows 11 check after selecting a new image
@@ -109,7 +111,7 @@ On the [PassMark Windows 11 image](Windows-11.md), PID 3244, the stock walk exam
 Thirty-eight of the 773 changed frame numbers still yielded identical contents. The masked stock run returned no translation, and the nonzero marker elicited 24,451 refusals. The file RX criteria, selection order and limitations match the Windows 10 experiment above. This uses the same x64 subsection path on one more build.
 
 ```console
-python -B tools/held_windows.py --image ../win11/Win11Dump.mem --pid 3244 --symbols ../win11/symbols --sha256 0f00815b8f78f30a63d742c73152474b2a3c35183dbb1d92c8fc6a81fa3de9f1 --ledger ../win11-pages.json
+python -B MemTruth/tools/held_windows.py --image win11/Win11Dump.mem --pid 3244 --symbols win11/symbols --sha256 0f00815b8f78f30a63d742c73152474b2a3c35183dbb1d92c8fc6a81fa3de9f1 --ledger win11-pages.json
 ```
 
 ## Scope

@@ -3,10 +3,14 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import os
 import struct
 import subprocess
 import sys
+
+if __package__:
+    from .verify import ImageDigest, VolatilityEnv
+else:
+    from verify import ImageDigest, VolatilityEnv
 
 ROOT = Path(__file__).resolve().parents[1]
 PID = 3244
@@ -17,23 +21,33 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def main():
+def arguments(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
-    for name in ("vol-py", "image", "symbols", "out"):
+    cli.add_argument("--vol-py", type=Path, default=ROOT / "tools/vol_cli.py",
+                     help="Use a checkout's vol.py instead of the installed Volatility package")
+    for name in ("image", "symbols", "out"):
         cli.add_argument("--" + name, type=Path, required=True)
     cli.add_argument("--cache-path", type=Path)
-    args = cli.parse_args()
+    args = cli.parse_args(argv)
+    args.vol_py = args.vol_py.resolve()
+    if not args.vol_py.is_file():
+        cli.error(f"File not found: {args.vol_py}")
+    return args
+
+
+def main():
+    args = arguments()
     reference = json.loads((ROOT / "docs" / "data" / "Windows-11-Results.json").read_bytes())
-    with args.image.open("rb") as f:
-        check(hashlib.file_digest(f, "sha256").hexdigest() == reference["local_sha256"]["Win11Dump.mem"],
-              "Input SHA-256 mismatch")
+    check(ImageDigest(args.image) == reference["local_sha256"]["Win11Dump.mem"],
+          "Input SHA-256 mismatch")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     cache = (args.cache_path or out / "cache").resolve()
     cache.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    env = VolatilityEnv(args.vol_py)
+    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
     env.pop("VOLATILITY3_DIR", None)
-    cmd = [sys.executable, "-B", str(args.vol_py.resolve()), "--offline", "-q", "-r", "json",
+    cmd = [sys.executable, "-B", str(args.vol_py), "--offline", "-q", "-r", "json",
            "--cache-path", str(cache), "-s", str(args.symbols.resolve()), "-f", str(args.image.resolve())]
     plugin = ["-p", str(ROOT)]
     modes = {"stock": [], "off": plugin + ["--memtruth-no-unblind"],

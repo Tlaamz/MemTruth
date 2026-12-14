@@ -2,6 +2,8 @@
 
 ## Current review
 
+- Document both Volatility launchers and use the active Python environment for verification. The reference versions are recorded with the measurements. The optional checks now stream SHA-256 with the same helper as the main verifier.
+
 - Keep plugin discovery and ordinary image reports independent of example files. The optional reproduction script moved from the project root to `sample/quickstart.py`.
 - Reference hashes and expected counts require `--foundation-ci`. For a custom benchmark, choose the target with `--bench-win-pid` or `--bench-linux-pid`. The image name no longer selects a reference workflow.
 
@@ -10,10 +12,10 @@
 
 ## Distribution
 
-Use `python -B tools/verify.py --offline` to check plugin discovery and run the tests. To package the plugin with its Markdown guides, run `python -B tools/package_release.py` from the repository root.
+Use `python -B MemTruth/tools/verify.py --offline` to check plugin discovery and run the tests. To package the plugin with its Markdown guides, run `python -B MemTruth/tools/package_release.py` from the folder containing `MemTruth/`.
 
 - The [technical write-up](docs/TECHNICAL_DETAILS.md) explains the method, results and limitations. The [sample guide](sample/README.md) links to original captures and matching symbols.
-- Use `--archives ../Samples` for a local image and its matching symbols. Benchmarks check for an existing installation before comparing against stock Volatility.
+- Use `--archives Samples` for a local image and its matching symbols. Benchmarks check for an existing installation before comparing against stock Volatility.
 
 ## 1.2.3 · 13 December 2026
 

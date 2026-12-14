@@ -1,56 +1,61 @@
-"""Run the supplementary Linux comparison with a local Volatility checkout."""
+"""Run the supplementary Linux comparison using installed Volatility or a checkout."""
 import argparse
-import hashlib
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
 import time
 
+if __package__:
+    from .score_linux import score
+    from .verify import ImageDigest, VolatilityEnv
+else:
+    from score_linux import score
+    from verify import ImageDigest, VolatilityEnv
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def digest(path):
-    h = hashlib.sha256()
-    with path.open("rb") as stream:
-        for buf in iter(lambda: stream.read(1024 * 1024), b""):
-            h.update(buf)
-    return h.hexdigest()
-
-
-def main():
-    from score_linux import score
-
+def arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--vol-py", type=Path, required=True)
+    parser.add_argument("--vol-py", type=Path, default=ROOT / "tools/vol_cli.py",
+                        help="Use a checkout's vol.py instead of the installed Volatility package")
     parser.add_argument("--images", type=Path, required=True, help="Directory with ELF files and symbols/linux")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache-path", type=Path, help="Existing local Volatility cache to reuse")
     parser.add_argument("--only", help="One image stem from the manifest")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    args.vol_py = args.vol_py.resolve()
+    if not args.vol_py.is_file():
+        parser.error(f"File not found: {args.vol_py}")
+    return args
+
+
+def main():
+    args = arguments()
     out = args.out.resolve()
     data = args.images.resolve()
     manifest = json.loads((ROOT / "docs" / "data" / "Linux-Inputs.json").read_bytes())
     selected = [r for r in manifest["images"] if args.only in (None, r["name"])]
     if not selected:
-        parser.error("Unknown image name")
+        raise SystemExit(f"Unknown image name: {args.only}")
     out.mkdir(parents=True, exist_ok=False)
     cache = (args.cache_path or out / "cache").resolve()
     cache.mkdir(parents=True, exist_ok=True)
     expected = {r["image"]: r for r in json.loads((ROOT / "docs" / "data" / "Linux-Results.json").read_bytes())}
     results = []
     for sym in manifest["symbols"]:
-        if digest(data / "symbols" / "linux" / sym["name"]) != sym["sha256"]:
+        if ImageDigest(data / "symbols" / "linux" / sym["name"]) != sym["sha256"]:
             raise ValueError("Symbol mismatch: " + sym["name"])
-    env = dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    env = VolatilityEnv(args.vol_py)
+    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
     env.pop("VOLATILITY3_DIR", None)
-    cli = [sys.executable, "-B", str(args.vol_py.resolve()), "-q", "--offline",
+    cli = [sys.executable, "-B", str(args.vol_py), "-q", "--offline",
            "--cache-path", str(cache), "-s", str(data / "symbols"), "-r", "json"]
     for entry in selected:
         name = entry["name"]
         dump = data / (name + ".elf")
-        if digest(dump) != entry["sha256"]:
+        if ImageDigest(dump) != entry["sha256"]:
             raise ValueError("Image mismatch: " + name)
         case = out / name
         case.mkdir()

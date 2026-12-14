@@ -53,13 +53,13 @@ unresolved.
 
 ## Reproduce
 
-Use Python 3.11, Volatility 3 v2.28.2 and the [Foundation Windows
-sample](../../sample/README.md) with local symbols. Run from the submission
-root. If you already ran the [Windows quick start](../../sample/VALIDATION.md#windows-ci), skip the first command and replace `results_win` in the second with the directory that contains `windows-audit.json`.
+The reference run used Python 3.11 and Volatility 3 v2.28.2. Prepare the [Foundation Windows sample](../../sample/README.md) with local symbols and [choose a launcher](../USAGE.md#choose-a-launcher). Run from `work/`, the folder containing `MemTruth/` and `ci-win/`. If `work/` is a Volatility checkout, run `python -m pip install -e .` for `peer_windows.py` and add `--vol-py vol.py` to `verify.py`.
+
+If you already ran the [Windows quick start](../../sample/VALIDATION.md#windows-ci), skip the first command and replace `results_win` in the second with the directory that contains `windows-audit.json`.
 
 ```console
-python -B tools/verify.py --offline --foundation-ci --bench-only --win-dump ../ci-win/win-10_19041-2025_03.dmp --win-sym-dir ../ci-win/symbols --out-dir results_win
-python -B tools/peer_windows.py --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols --benchmark results_win --check
+python -B MemTruth/tools/verify.py --offline --foundation-ci --bench-only --win-dump ci-win/win-10_19041-2025_03.dmp --win-sym-dir ci-win/symbols --out-dir results_win
+python -B MemTruth/tools/peer_windows.py --image ci-win/win-10_19041-2025_03.dmp --symbols ci-win/symbols --benchmark results_win --check
 ```
 
 The check reads `windows_3952_stock.json` and `windows_3952_default.json`.

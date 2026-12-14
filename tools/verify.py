@@ -33,11 +33,15 @@ def Check(condition, message):
         raise ValueError(message)
 
 
-def discover(raw):
+def discover(raw, *, require_reports=True):
     text = raw.decode("utf-8")
     found = set(re.findall(r"(?m)^\s*(memtruth\.\w+\.\w+\.\w+)\b", text))
     Check(found == PLUGINS, f"Unexpected plugin list. Missing {PLUGINS - found}, extra {found - PLUGINS}")
-    for token in ("memtruth_json", "memtruth_html", "--memtruth-no-unblind",
+    if require_reports:
+        for name in ("memtruth_json", "memtruth_html"):
+            Check(name in text, f"Discovery missing {name}. External report renderers require "
+                  "Volatility 3 v2.27 or newer. Check the launcher and plugin directory.")
+    for token in ("--memtruth-no-unblind",
                   "--memtruth-provenance-log", "--memtruth-heal-smear", "--memtruth-linux-exec-only"):
         Check(token in text, f"Discovery missing {token}")
     return sorted(found)
@@ -60,7 +64,7 @@ def check_scanner(help_text, system):
     entry = rf"(?m)^[ \t]*{re.escape(plugin)}\.\w+\b"
     Check(re.search(entry, help_text.decode("utf-8")),
           f"Volatility did not load {plugin}. Check the YARA dependency in this Python "
-          f"environment ({sys.executable}). See requirements.txt and run vol.py -vv -h "
+          f"environment ({sys.executable}). See MemTruth/requirements.txt and run your Volatility command with -vv -h "
           "for import details. Omit the benchmark flags to run only the dashboards.")
 
 
@@ -117,6 +121,15 @@ def CheckDashboard(raw, name):
         Check('<tbody></tbody>' in text and 'id="visCount" role="status">0 / 0 shown' in text,
               f"Inconsistent {name} empty table")
     return count
+
+
+def VolatilityEnv(launcher):
+    """Keep the selected checkout and Python import paths when a child changes directory."""
+    env = os.environ.copy()
+    paths = [str(Path(launcher).resolve().parent)]
+    paths.extend(os.path.abspath(entry) for entry in env.get("PYTHONPATH", "").split(os.pathsep) if entry)
+    env["PYTHONPATH"] = os.pathsep.join(dict.fromkeys(paths))
+    return env
 
 
 def ImageDigest(image):
@@ -382,8 +395,9 @@ def Benchmark(args, cli, env, system):
 
 def main():
     args = Arguments()
-    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
-    env["PYTHONPATH"] = os.pathsep.join((str(args.vol_py.resolve().parent), str(ROOT)))
+    env = VolatilityEnv(args.vol_py)
+    env.update(PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    env["PYTHONPATH"] += os.pathsep + str(ROOT)
     cli = [sys.executable, "-B", "-W", "default", str(args.vol_py.resolve()), "-q"]
     if args.vol_cache:
         args.vol_cache.mkdir(parents=True, exist_ok=True)
@@ -398,8 +412,9 @@ def main():
     if args.foundation_ci or not (args.win_dump or args.linux_dump):
         run_tests(env)
     help_text, _ = run_cli(cli + ["-p", str(ROOT), "-h"], env, "Discovery")
-    names = discover(help_text)
-    print(f"[PASS] {len(names)} plugins, 2 renderers and 4 automagic options\n  " + "\n  ".join(names))
+    names = discover(help_text, require_reports=not args.bench_only)
+    renderers = "" if args.bench_only else ", 2 renderers"
+    print(f"[PASS] {len(names)} plugins{renderers} and 4 automagic options\n  " + "\n  ".join(names))
     if args.benchmark_multiplier:
         for system, image in (("windows", args.win_dump), ("linux", args.linux_dump)):
             if image is not None:

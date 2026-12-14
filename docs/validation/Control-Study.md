@@ -52,18 +52,20 @@ The two Debian 12 images are default lab captures from [Linux Alternate-View](ht
 
 Use the [sample guide](../../sample/README.md), [PassMark notes](Windows-11.md) and [Debian setup](Linux-Extension.md) to prepare matching images and symbols. The 5.15.225 default image comes from [Linux Alternate-View](https://github.com/danitzhaki/linux-altview-samples). [ForTrace](https://zenodo.org/records/8359194) and Severed used experimental local symbol files. Their digests are in the [manifest](../data/Control-Results.json). These symbols are not bundled. Skip cases where the input or symbols are unavailable.
 
-Run from the project root. Supply the directory containing `linux/` or `windows/` for `--symbols`. For the 13Cubed Linux case keep `memory.vmsn` beside `memory.vmem`. Check the companion file and symbol hashes separately. The tool verifies the main image before and after each run. The first two examples also compare the summary and, where recorded, the sorted PID set with the manifest.
+[Choose a launcher](../USAGE.md#choose-a-launcher) and run from `work/`, the folder containing `MemTruth/`. The scorer uses the active Python environment. If `work/` is a Volatility checkout, add `--vol-py vol.py`.
+
+Supply the directory containing `linux/` or `windows/` for `--symbols`. For the 13Cubed Linux case keep `memory.vmsn` beside `memory.vmem`. Check the companion file and symbol hashes separately. The tool verifies the main image before and after each run. The first two examples also compare the summary and, where recorded, the sorted PID set with the manifest.
 
 ```console
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case linCI-cohort --image ../ci/linux-sample-1.bin --symbols ../ci/symbols --check
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case cs1-cohort --image ../cases/ColbaltStrike_memdump.mem --symbols ../cases/symbols --check
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case winCI --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case winCI-cohort --image ../ci-win/win-10_19041-2025_03.dmp --symbols ../ci-win/symbols
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case win11 --image ../win11/Win11Dump.mem --symbols ../win11/symbols
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case linCI --image ../ci/linux-sample-1.bin --symbols ../ci/symbols
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case deb12-6.1.190-default --image ../lab/deb12-6.1.190-default.elf --symbols ../lab/symbols
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case deb12-6.6.162-default --image ../lab/deb12-6.6.162-default.elf --symbols ../lab/symbols
-python -B tools/score_controls.py --vol-py tools/vol_cli.py --cache-path ../control-cache --case cs2 --image ../cases/CobaltStrike_Injection_2.mem
+python -B MemTruth/tools/score_controls.py --cache-path control-cache --case linCI-cohort --image ci/linux-sample-1.bin --symbols ci/symbols --check
+python -B MemTruth/tools/score_controls.py --cache-path control-cache --case cs1-cohort --image cases/ColbaltStrike_memdump.mem --symbols cases/symbols --check
+python -B MemTruth/tools/score_controls.py --cache-path control-cache --case winCI --image ci-win/win-10_19041-2025_03.dmp --symbols ci-win/symbols
+python -B MemTruth/tools/score_controls.py --cache-path control-cache --case winCI-cohort --image ci-win/win-10_19041-2025_03.dmp --symbols ci-win/symbols
+python -B MemTruth/tools/score_controls.py --cache-path control-cache --case win11 --image win11/Win11Dump.mem --symbols win11/symbols
+python -B MemTruth/tools/score_controls.py --cache-path control-cache --case linCI --image ci/linux-sample-1.bin --symbols ci/symbols
+python -B MemTruth/tools/score_controls.py --cache-path control-cache --case deb12-6.1.190-default --image lab/deb12-6.1.190-default.elf --symbols lab/symbols
+python -B MemTruth/tools/score_controls.py --cache-path control-cache --case deb12-6.6.162-default --image lab/deb12-6.6.162-default.elf --symbols lab/symbols
+python -B MemTruth/tools/score_controls.py --cache-path control-cache --case cs2 --image cases/CobaltStrike_Injection_2.mem --symbols cases/symbols
 ```
 
 The [scorer](../../tools/score_controls.py) obtains PIDs from stock `pslist`, runs CoWDiff twice with `-r memtruth_json`, checks both coverage counters and full rows, and prints one summary. The strict output must equal the subset of default rows with a private or anonymous target, including repeated rows. Add `--check` to require an exact match to the corresponding entry in `Control-Results.json`. A difference exits with an error and leaves the observed summary on standard output. This checks the filter against the plugin’s own target labels. It does not independently verify the target classifier.

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import posixpath
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -19,7 +20,58 @@ if not __name__.startswith("volatility3.plugins"):
     from tools import verify
 
 
+def guide_commands(*guides):
+    """Read examples from code blocks and inline commands without executing them."""
+    root = Path(__file__).resolve().parents[1]
+    for guide in guides or ("README.md", "docs/USAGE.md"):
+        text = (root / guide).read_text(encoding="utf-8")
+        for line in re.findall(r"(?m)(?:^|`)[ \t]*((?:vol|py|python[\d.]*|cd|Set-Location)[ \t]+[^`\n]+)", text):
+            yield shlex.split(line.replace("\\", "/"), comments=True)
+
+
 class ReleaseTests(unittest.TestCase):
+    def testBothLaunchersUseThePluginParentAndAcceptAnImage(self):
+        launchers = set()
+        images = set()
+        for args in guide_commands():
+            if "-p" not in args:
+                continue
+            directory = posixpath.normpath(args[args.index("-p") + 1])
+            help_command = "-h" in args or "--help" in args
+            if (help_command or "-f" in args) and directory == "MemTruth":
+                if args[0] == "vol":
+                    launchers.add("installed")
+                if any(posixpath.normpath(arg) == "vol.py" for arg in args):
+                    launchers.add("checkout")
+            if help_command:
+                continue
+            for plugin in (arg for arg in args if arg.startswith("memtruth.")):
+                self.assertIn("-f", args)
+                image = args.index("-f") + 1
+                self.assertLess(image, args.index(plugin), args)
+                self.assertTrue(args[image] and not args[image].startswith("-"), args)
+                images.add(plugin.split(".")[1])
+        self.assertEqual(launchers, {"installed", "checkout"})
+        self.assertEqual(images, {"windows", "linux"})
+
+    def testExamplesRunFromTheWorkingDirectory(self):
+        samples = []
+        for args in guide_commands("README.md", "docs/USAGE.md", "sample/README.md"):
+            for arg in args:
+                self.assertNotIn("..", arg.split("/"), args)
+                if posixpath.basename(arg) == "quickstart.py":
+                    samples.append(posixpath.normpath(arg))
+        self.assertIn("MemTruth/sample/quickstart.py", samples)
+
+    def testOrdinaryInstallDoesNotPinPackageVersions(self):
+        root = Path(__file__).resolve().parents[1]
+        installs = [" ".join(args) for args in guide_commands()
+                    if "pip" in args and "install" in args and "-r" in args
+                    and posixpath.normpath(args[args.index("-r") + 1]) == "MemTruth/requirements.txt"]
+        self.assertTrue(installs, "Show how to install MemTruth/requirements.txt")
+        for line in installs + (root / "requirements.txt").read_text(encoding="utf-8").splitlines():
+            self.assertNotIn("==", line.partition("#")[0], line)
+
     def testPublishedGuidesLinkOnlyToPackagedFiles(self):
         root = Path(__file__).resolve().parents[1]
         files = set(release.RELEASE_FILES)
@@ -121,6 +173,16 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(cmd[-2:], ["--offline", "-h"])
             self.assertNotIn("-p", cmd)
             self.assertNotIn("-f", cmd)
+
+    def testBenchmarkOnlyUsesStandardVolatilityOutput(self):
+        flags = ["--memtruth-no-unblind", "--memtruth-provenance-log",
+                 "--memtruth-heal-smear", "--memtruth-linux-exec-only"]
+        raw = "\n".join(sorted(verify.PLUGINS) + flags).encode()
+        self.assertEqual(verify.discover(raw, require_reports=False), sorted(verify.PLUGINS))
+        with self.assertRaisesRegex(ValueError, "memtruth_json"):
+            verify.discover(raw)
+        with self.assertRaisesRegex(ValueError, "memtruth-no-unblind"):
+            verify.discover(raw.replace(flags[0].encode(), b""), require_reports=False)
 
     def testDiscoveryRequiresAllSixPluginsAndOptions(self):
         partial = "\n".join(sorted(verify.PLUGINS)[:-1]).encode()

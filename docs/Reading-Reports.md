@@ -1,13 +1,6 @@
 # Reading MemTruth reports
 
-**Start with the number of completed page comparisons.** On the [Foundation controls](validation/Control-Study.md), two empty CoWDiff tables have different explanations.
-
-| Selection | Page pairs compared | What happened | Status |
-|---|---:|---|---|
-| Windows 10, PID 3952, `--unbacked-only` | 1 | The only changed range pointed to a file mapping. The target filter excluded it. | `filtered` |
-| Debian, PID 1, default | 0 | The process and reference pointed to the same frame on 163 pages. No separate pair reached byte comparison. | `insufficient_evidence` |
-
-Neither result establishes that the process is clean.
+Start with the task that produced the report. For [Observability](#observability-and-smearaudit), check how many pages were assessed. For [SmearAudit](#observability-and-smearaudit), inspect each disagreement in context. For [CoWDiff](#cowdiff), check how many distinct pairs reached byte comparison before interpreting the rows.
 
 ## CoWDiff
 
@@ -46,6 +39,17 @@ An Observability check can establish that two mappings point to the same frame. 
 The [A+ to F scale](validation/Score-Checks.md) combines consistency checks (60 points), metadata availability (15) and estimated visibility (25). Only visibility changes between the baseline and fallback scores. A higher score describes a change in estimated access to sampled pages. It cannot establish that the capture is complete or that recovered bytes belonged to a process.
 
 For SmearAudit, check the PID scope, the limit on MMU findings and whether the optional Windows journal scan ran. A disagreement can justify another check. Increased visibility alone cannot identify its cause, and a system clock observation cannot date a specific code change.
+
+## Optional comparison of two public captures
+
+**Start with the number of completed page comparisons.** On the [Foundation controls](validation/Control-Study.md), two empty CoWDiff tables have different explanations.
+
+| Selection | Page pairs compared | What happened | Status |
+|---|---:|---|---|
+| Windows 10, PID 3952, `--unbacked-only` | 1 | The only changed range pointed to a file mapping. The target filter excluded it. | `filtered` |
+| Debian, PID 1, default | 0 | The process and reference pointed to the same frame on 163 pages. No separate pair reached byte comparison. | `insufficient_evidence` |
+
+Neither result establishes that the process is clean.
 
 ## Export and compatibility
 

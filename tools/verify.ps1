@@ -2,7 +2,7 @@
 .SYNOPSIS
   Run the MemTruth verifier. Without images only the smoke checks run.
 .EXAMPLE
-  .\tools\verify.ps1 -VolPy "C:\path\to\vol.py" -Offline -WinDump ".\CobaltStrike_Injection_2.mem" -BenchmarkMultiplier -BenchWinPid 3248 -ExpectWinHits 112
+  .\tools\verify.ps1 -VolPy ".\tools\vol_cli.py" -WinDump ".\case.raw" -WinSymDir ".\symbols" -CasePid $ProcessId -OutDir ".\reports"
 #>
 [CmdletBinding()]
 param(
@@ -24,7 +24,9 @@ param(
     [switch]$BenchOnly,
     [switch]$RequireRetention,
     [int[]]$ExpectWinCounts,
-    [int[]]$ExpectLinuxCounts
+    [int[]]$ExpectLinuxCounts,
+    [int]$BenchLinuxPid,
+    [int]$CasePid
 )
 
 $ErrorActionPreference = "Stop"
@@ -42,7 +44,9 @@ if ($AuditPages)         { $argsList += "--audit-pages" }
 if ($FoundationCI)        { $argsList += "--foundation-ci" }
 if ($BenchOnly)           { $argsList += "--bench-only" }
 if ($RequireRetention)    { $argsList += "--require-retention" }
+if ($PSBoundParameters.ContainsKey("CasePid"))           { $argsList += @("--case-pid", $CasePid) }
 if ($PSBoundParameters.ContainsKey("BenchWinPid"))       { $argsList += @("--bench-win-pid", $BenchWinPid) }
+if ($PSBoundParameters.ContainsKey("BenchLinuxPid"))     { $argsList += @("--bench-linux-pid", $BenchLinuxPid) }
 if ($PSBoundParameters.ContainsKey("ExpectWinCounts"))   { $argsList += "--expect-win-counts"; $argsList += $ExpectWinCounts }
 if ($PSBoundParameters.ContainsKey("ExpectLinuxCounts")) { $argsList += "--expect-linux-counts"; $argsList += $ExpectLinuxCounts }
 if ($PSBoundParameters.ContainsKey("ExpectWinHits"))   { $argsList += @("--expect-win-hits", $ExpectWinHits) }

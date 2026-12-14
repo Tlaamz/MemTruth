@@ -1,6 +1,6 @@
 # Reproduce the comparisons
 
-[Choose a sample and run it once](README.md) before using this page. All commands below run from the project root beside `quickstart.py`. Use this guide to check the expected numbers, repeat the Volatility commands directly or reproduce an additional study.
+[Choose a sample and run it once](README.md) before using this page. All commands below run from the project root beside `requirements.txt`. Use this guide to check the expected numbers, repeat the Volatility commands directly or reproduce an additional study.
 
 ## Quick preparation for either sample
 
@@ -11,8 +11,8 @@ Follow [installation](../README.md#installation) in a clean Python 3.11 environm
 Put the image gzip and matching symbol ZIP from [sample access](README.md) together in `../Samples/`, beside the repository. Leave the archives compressed. Choose the line for your capture.
 
 ```console
-python -B quickstart.py --windows --archives ../Samples
-python -B quickstart.py --archives ../Samples
+python -B sample/quickstart.py --windows --archives ../Samples
+python -B sample/quickstart.py --archives ../Samples
 ```
 
 ### Download from the Foundation
@@ -20,15 +20,15 @@ python -B quickstart.py --archives ../Samples
 If you need the archives, choose one of these commands instead.
 
 ```console
-python -B quickstart.py --windows --download
-python -B quickstart.py --download
+python -B sample/quickstart.py --windows --download
+python -B sample/quickstart.py --download
 ```
 
 ### Locate the prepared files
 
 Both methods prepare Windows in `../ci-win` (allow 2.7 GiB) or Debian in `../ci` (700 MiB). The helper verifies the SHA-256 of each archive, the decompressed image and the selected symbol file. All scans run offline.
 
-If the prepared directory already exists, the helper reuses it offline. Repeat with `python -B quickstart.py --windows` or `python -B quickstart.py`. To check a new set of archives, add `--work` with a fresh directory and substitute that path in the commands below.
+If the prepared directory already exists, the helper reuses it offline. Repeat with `python -B sample/quickstart.py --windows` or `python -B sample/quickstart.py`. To check a new set of archives, add `--work` with a fresh directory and substitute that path in the commands below.
 
 ## What the verifier checks
 
@@ -56,7 +56,7 @@ The audit verifies the SHA-256 of each sorted address set and rereads the new de
 
 After preparing the image, run the two scans for that system. **The second scan adds only `-p .`.** The dot points to the repository root. If `vol` is missing from your PATH, replace it with `python -B tools/vol_cli.py` to use the [same interpreter as the helper](../tools/vol_cli.py).
 
-For a source checkout beside the repository, use `python -B ../volatility3/vol.py` in place of `vol`. Add `--vol-py ../volatility3/vol.py` to `quickstart.py` or `tools/verify.py` to select that checkout.
+For a source checkout beside the repository, use `python -B ../volatility3/vol.py` in place of `vol`. Add `--vol-py ../volatility3/vol.py` to `sample/quickstart.py` or `tools/verify.py` to select that checkout.
 
 ### Windows CI
 
@@ -114,8 +114,8 @@ Of 359 missing pages, 144 matched a peer, 99 were retrieved without a peer and 1
 
 ## Choosing verifier options
 
-- `python -B tools/verify.py --offline` runs tests and plugin discovery without an image. The [quick start](../README.md#quick-start) adds a real scan.
-- `--foundation-ci` accepts one or both reference images, even if renamed. A benchmark using an original Foundation filename and the reference PID also enables its checks.
+- `python -B tools/verify.py --offline` runs tests and plugin discovery without an image. The [quick start](../sample/README.md#download-and-run) adds a real scan.
+- `--foundation-ci` accepts one or both reference images, even if renamed. Only this explicit option enables the reference hashes, process selection and expected counts. The filename never selects the dataset.
 - `--audit-pages` requires `--foundation-ci` and a new or empty output directory. The [PowerShell wrapper](../tools/verify.ps1) accepts `-AuditPages -FoundationCI`.
 - `--bench-only` skips the three HTML reports. Omit it with `--foundation-ci` to include them. For one process, use the [case workflow](../docs/USAGE.md) separately.
 - `--scan-usn-clock` adds a Windows journal check when generating reports with `--win-dump`. The PowerShell switches are `-ScanUsnClock` and `-WinDump`. A kernel timestamp alone cannot establish an acquisition interval.
@@ -124,7 +124,7 @@ The verifier rejects framework errors and new discovery warnings. On Python 3.14
 
 ### Other images
 
-For custom inputs, use `--benchmark-multiplier` with reports or `--bench-only` for comparisons alone. Windows defaults to PID 3248 on other filenames. Use `--bench-win-pid` to change it. Linux uses PID 1.
+For custom inputs, use `--benchmark-multiplier` with reports or `--bench-only` for comparisons alone. Use `pslist` on the supplied image, then set `--bench-win-pid` for Windows or `--bench-linux-pid` for Linux. For a run over both systems, supply both PIDs. These optional benchmarks search for fixed markers. [Use the original Volatility plugins](../docs/USAGE.md#compare-a-search) for your own query.
 
 - `--expect-win-counts STOCK OFF DEFAULT HEAL` and `--expect-linux-counts STOCK OFF DEFAULT` check all modes. `--expect-win-hits` and `--expect-linux-hits` check the final mode only. Specify an expected final count of zero to accept an empty scan. A final row with mismatched bytes fails verification.
 - `--require-retention` rejects any lost stock address. Otherwise the verifier reports losses. Across the eight published queries, the optional Windows policy lost [four exact stock matches](RESULTS.md).
@@ -163,7 +163,7 @@ PID 1 produced 248 new exact matches across 22 distinct starting pages. Use a fr
 ```console
 vol --offline -q -r json -s ./severed_symbols -f memory.elf linux.vmayarascan --pid 1 --yara-string "GLIBC_2."
 vol --offline -q -r json -s ./severed_symbols -p . --memtruth-provenance-log fresh-run.jsonl -f memory.elf linux.vmayarascan --pid 1 --yara-string "GLIBC_2."
-python -B tools/verify.py --offline --bench-only --linux-dump memory.elf --linux-sym-dir ./severed_symbols --expect-linux-counts 0 0 248 --out-dir results_severed
+python -B tools/verify.py --offline --bench-only --bench-linux-pid 1 --linux-dump memory.elf --linux-sym-dir ./severed_symbols --expect-linux-counts 0 0 248 --out-dir results_severed
 ```
 
 ## How to audit a match

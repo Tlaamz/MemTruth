@@ -29,6 +29,23 @@ Only the second help listing should include the six `memtruth.windows.*` and `me
 
 From anywhere else, supply the full path to the directory containing `memtruth/`. Quote paths with spaces. A GitHub ZIP usually extracts to `MemTruth-main`. Use that name if you kept it. To install into a second checkout permanently, see [copy the package](#copy-the-package-into-a-separate-checkout).
 
+### Minimal plugin directory
+
+For direct Volatility use, copy the complete `memtruth/` directory to a clean directory of your choice. Keep its subfolders intact. After installing the dependencies, you can work from any directory.
+
+```text
+plugins/
+└── memtruth/
+    ├── __init__.py
+    ├── automagic/
+    ├── core/
+    ├── linux/
+    ├── renderers/
+    └── windows/
+```
+
+From the directory containing `plugins/`, check discovery with `vol --offline -p "./plugins" -h`. Use `-p "./plugins"` wherever this guide uses `-p .`. Volatility needs no sample, tests, reference results or report scripts for direct commands. Keep the project if you want the optional [three-report helper](#run-the-three-reports).
+
 ## Select a process
 
 Use a working copy of an x86-64 capture. Keep the image, symbols and reports outside the project. The examples below use this layout to make the relative paths concrete. You can replace the quoted paths with your own, without moving any evidence.
@@ -37,7 +54,7 @@ Use a working copy of an x86-64 capture. Keep the image, symbols and reports out
 work/
 ├── MemTruth/             ← run commands here
 │   ├── memtruth/
-│   └── quickstart.py
+│   └── requirements.txt
 └── case/
     ├── memory.raw        ← your Windows or Linux image
     └── symbols/
@@ -79,7 +96,7 @@ Select a row and note its PID. Replace `1234` with that number. If the process l
 
 ## Run the three reports
 
-Use this shortcut for a single active process if you have local symbols. Select **one** command. Replace the paths and `1234`, then choose a new or empty output directory.
+From the full project directory, use this shortcut for a single active process if you have local symbols. It reads your image directly, without running sample checks or the test suite. Select **one** command. Replace the paths and `1234`, then choose a new or empty output directory.
 
 **Windows image**
 
@@ -132,14 +149,7 @@ vol --offline -p . -s "../case/symbols" -f "../case/memory.raw" memtruth.windows
 vol --offline -p . -s "../case/symbols" -f "../case/memory.raw" memtruth.linux.observability --pid 1234
 ```
 
-In [the public examples](../sample/README.md#open-the-three-reports), the `Sampled virtual pages` row shows how many pages the scanner could reach under each policy.
-
-| Process in the sample | Sampled | Readable with stock Volatility | Readable with MemTruth |
-|---|---:|---:|---:|
-| Debian initial process | 185 | 77 | 148 |
-| Windows 10 Microsoft Edge | 27,931 | 5,158 | 20,173 |
-
-These counts describe readable pages. The [search results](../README.md#quick-start) count addresses where a specific string occurred.
+Read `Sampled virtual pages` first. The total is the number of pages examined. MemTruth uses mapping information to estimate how many sampled pages the original process layer can read (`Baseline`) and how many it can reach with fallback (`Enhanced`). It does not read and verify every byte for this estimate. More readable pages need not produce more hits for a particular search.
 
 Next, check `MMU assessment coverage`. Both [grades](validation/Score-Checks.md) show `N/A` for fewer than 31 assessed mappings or a missing required denominator. A missing region can escape the count entirely. [Even A+ can miss a region](validation/Score-Checks.md#a-known-missing-mapping-can-still-score-a).
 
@@ -192,7 +202,7 @@ vol --offline -p . --memtruth-provenance-log "../case/pages.jsonl" -r json -s ".
 
 ## Troubleshooting
 
-**Opened a new terminal?** Return to the folder with `quickstart.py`. If you used the [standard setup](../README.md#installation), run the line for your shell. This changes only the current terminal.
+**Opened a new terminal?** Return to the folder with `requirements.txt`. If you used the [standard setup](../README.md#installation), run the line for your shell. This changes only the current terminal.
 
 PowerShell
 
@@ -210,7 +220,7 @@ Bash or Zsh
 |---|---|
 | `py` or `python3` is missing | If `python --version` shows Python 3.11, use `python -m venv ../memtruth-venv`. On Linux, install your distribution's matching `venv` package if needed. |
 | `vol` is missing or uses a different Python | Reopen the environment as shown above or replace `vol` with `python -B tools/vol_cli.py` from the project root. |
-| No MemTruth names in help | Run `vol --offline -p . -h` beside `quickstart.py`. Use `-vv -h` to inspect import errors. |
+| No MemTruth names in help | Run `vol --offline -p . -h` beside `requirements.txt`. Use `-vv -h` to inspect import errors. |
 | Scanner missing or a dependency failed to build | Run `python -c "import capstone, yara, volatility3.cli"`. Try a Python version with a compatible `yara-python` wheel for your platform. |
 | Unsatisfied kernel requirements | Confirm that stock `pslist` works, the symbols match the capture and `-s` points one level above `linux/` or `windows/`. |
 | PID missing | Rerun `pslist` without a PID filter. Select an active process in this image. |

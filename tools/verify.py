@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Run tests and plugin discovery, then check supplied images.
-Benchmarks compare bytes in YARA output at distinct virtual addresses."""
+"""Generate reports for local images. Without images, run tests and plugin discovery.
+Optional YARA benchmarks compare distinct addresses for "This program cannot be run"
+on Windows and "GLIBC_2." on Linux."""
 import argparse
 import hashlib
 import json
@@ -151,10 +152,13 @@ def Arguments(argv=None):
     parser.add_argument("--audit-pages", action="store_true",
                         help="With --foundation-ci, verify address sets and read added hits from the image")
     parser.add_argument("--foundation-ci", action="store_true",
-                        help="Verify the supplied Foundation images by SHA-256 and check every benchmark mode")
+                        help="Run release tests, verify Foundation image hashes and check all reference counts")
     parser.add_argument("--bench-only", action="store_true",
-                        help="Run the benchmarks after smoke checks and skip the HTML dashboards")
-    parser.add_argument("--bench-win-pid", type=int, help="3952 for Foundation CI, otherwise 3248 unless specified")
+                        help="Run the benchmarks and skip the HTML dashboards")
+    parser.add_argument("--bench-win-pid", type=int,
+                        help="Active PID for a Windows benchmark. Required except with --foundation-ci")
+    parser.add_argument("--bench-linux-pid", type=int,
+                        help="Active PID for a Linux benchmark. Required except with --foundation-ci")
     parser.add_argument("--expect-win-counts", type=int, nargs=4, metavar=("STOCK", "OFF", "DEFAULT", "HEAL"),
                         help="Expected exact Windows byte matches in each mode")
     parser.add_argument("--expect-linux-counts", type=int, nargs=3, metavar=("STOCK", "OFF", "DEFAULT"),
@@ -167,8 +171,8 @@ def Arguments(argv=None):
     if args.case_pid is not None:
         if args.case_pid <= 0 or bool(args.win_dump) == bool(args.linux_dump):
             parser.error("--case-pid needs a positive PID and one image")
-        if (args.foundation_ci or args.bench_only or args.benchmark_multiplier or args.bench_win_pid is not None
-                or args.audit_pages or args.scan_usn_clock):
+        if (args.foundation_ci or args.bench_only or args.benchmark_multiplier or args.audit_pages
+                or args.scan_usn_clock or args.bench_win_pid is not None or args.bench_linux_pid is not None):
             parser.error("Run the case separately from benchmarks and global USN collection")
         if (args.win_sym_dir and not args.win_dump) or (args.linux_sym_dir and not args.linux_dump):
             parser.error("Choose the symbol directory for the supplied OS")
@@ -191,16 +195,18 @@ def Arguments(argv=None):
         parser.error("--scan-usn-clock requires --win-dump")
     if args.bench_only and args.scan_usn_clock:
         parser.error("--scan-usn-clock needs the dashboards. Remove --bench-only.")
-    if args.bench_win_pid is not None and args.bench_win_pid < 1:
-        parser.error("--bench-win-pid must be positive")
     if args.benchmark_multiplier and not (args.win_dump or args.linux_dump):
         parser.error("Benchmarking requires at least one image")
     if args.require_retention and not args.benchmark_multiplier:
         parser.error("--require-retention needs a benchmark")
-    args.reference_systems = set()
-    for system, image, counts, final in (
-            ("windows", args.win_dump, args.expect_win_counts, args.expect_win_hits),
-            ("linux", args.linux_dump, args.expect_linux_counts, args.expect_linux_hits)):
+    for system, prefix, image, counts, final in (
+            ("windows", "win", args.win_dump, args.expect_win_counts, args.expect_win_hits),
+            ("linux", "linux", args.linux_dump, args.expect_linux_counts, args.expect_linux_hits)):
+        option = f"--bench-{prefix}-pid"
+        attr = f"bench_{prefix}_pid"
+        selected = getattr(args, attr)
+        if selected is not None and (selected < 1 or not image or not args.benchmark_multiplier):
+            parser.error(f"{option} needs a positive PID, --{prefix}-dump and a benchmark")
         expected = list(counts or []) + ([] if final is None else [final])
         if expected and (min(expected) < 0 or not image or not args.benchmark_multiplier):
             parser.error(f"Expected {system} counts need nonnegative values, a matching image and a benchmark")
@@ -208,17 +214,16 @@ def Arguments(argv=None):
             parser.error(f"Conflicting final {system} counts")
         if not image or not args.benchmark_multiplier:
             continue
-        _, pid, baseline = FOUNDATION[system]
-        on_pid = system != "windows" or args.bench_win_pid in (None, pid)
-        if not args.foundation_ci and (not on_pid or image.name != ReferenceImage(system)["file"]):
+        if not args.foundation_ci:
+            if selected is None:
+                parser.error(f"Choose an active PID with {option} for the {system} benchmark")
             continue
-        if not on_pid:
-            parser.error(f"--foundation-ci requires Windows PID {pid}")
+        _, pid, baseline = FOUNDATION[system]
+        if selected not in (None, pid):
+            parser.error(f"--foundation-ci requires {system} PID {pid}")
         if (counts and tuple(counts) != baseline) or (final is not None and final != baseline[-1]):
             parser.error(f"{system} Foundation counts must be {baseline}")
-        args.reference_systems.add(system)
-    if args.bench_win_pid is None:
-        args.bench_win_pid = FOUNDATION["windows"][1] if "windows" in args.reference_systems else 3248
+        setattr(args, attr, pid)
     return args
 
 
@@ -331,10 +336,10 @@ def SaveCase(args, system, image, digest, reports, env):
 
 def Benchmark(args, cli, env, system):
     win = system == "windows"
-    pid = args.bench_win_pid if win else 1
+    pid = args.bench_win_pid if win else args.bench_linux_pid
     plugin = benchmark_plugin(system)
     literal = "This program cannot be run" if win else "GLIBC_2."
-    reference = system in getattr(args, "reference_systems", ())
+    reference = args.foundation_ci
     if reference:
         CheckReferenceImage(system, args.win_dump if win else args.linux_dump)
     query = ["--pid", str(pid)]
@@ -390,7 +395,8 @@ def main():
         stock_help, _ = run_cli(cli + ["-h"], env, "Stock discovery")
         check_stock_help(stock_help)
 
-    run_tests(env)
+    if args.foundation_ci or not (args.win_dump or args.linux_dump):
+        run_tests(env)
     help_text, _ = run_cli(cli + ["-p", str(ROOT), "-h"], env, "Discovery")
     names = discover(help_text)
     print(f"[PASS] {len(names)} plugins, 2 renderers and 4 automagic options\n  " + "\n  ".join(names))

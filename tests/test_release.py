@@ -26,11 +26,12 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual("MemTruth/", release.PREFIX)
         self.assertTrue({
             "docs/USAGE.md", "docs/TECHNICAL_DETAILS.md", "tools/verify.py", "docs/README.md",
-            "sample/README.md", "sample/VALIDATION.md", "sample/RESULTS.md", "sample/SHA256SUMS"
+            "sample/quickstart.py", "sample/README.md", "sample/VALIDATION.md", "sample/RESULTS.md",
+            "sample/SHA256SUMS"
         } <= files)
         self.assertFalse(any(Path(name).suffix.lower() in {".pdf", ".typ"} for name in files))
         self.assertEqual({name.split("/")[0] for name in files},
-                         {"README.md", "LICENSE", "requirements.txt", "quickstart.py",
+                         {"README.md", "LICENSE", "requirements.txt",
                           "memtruth", "docs", "sample", "tools", "tests"})
         for name in sorted(files):
             if not name.endswith(".md"):
@@ -109,6 +110,8 @@ class ReleaseTests(unittest.TestCase):
                              ("--foundation-ci", b"    memtruth.linux.cowdiff.CoWDiff"),
                              ("--bench-only", b"  -r {json,memtruth_html,memtruth_json}")):
             argv = ["verify", "--vol-py", __file__, "--linux-dump", __file__, "--offline", flag]
+            if flag != "--foundation-ci":
+                argv += ["--bench-linux-pid", "77"]
             with self.subTest(flag=flag), patch.object(sys, "argv", argv), patch.object(verify, "run_tests"), \
                     patch.object(verify, "run_cli", return_value=(marker, 0)) as cli, \
                     self.assertRaisesRegex(ValueError, "MemTruth.*without -p.*clean Volatility"):
@@ -167,7 +170,7 @@ class ReleaseTests(unittest.TestCase):
 
     def testBenchmarkRejectsMissingPid(self):
         with patch.object(verify, "run_cli", return_value=(b"[]", 1)) as cli:
-            args = type("Options", (), {"bench_win_pid": 3248, "expect_win_hits": None})
+            args = verify.Arguments(["--bench-only", "--bench-win-pid", "3248", "--win-dump", __file__])
             with self.assertRaisesRegex(ValueError, "No active windows PID 3248"):
                 verify.Benchmark(args, [], {}, "windows")
             cli.assert_called_once()
@@ -178,30 +181,55 @@ class ReleaseTests(unittest.TestCase):
             verify.Arguments()
         self.assertIn("requires --win-dump", messages.getvalue())
         with patch.object(sys, "argv", ["verify", "--vol-py", __file__]), \
-                patch.object(verify, "run_tests"), patch.object(verify, "run_cli", return_value=(b"", 0)) as cli, \
+                patch.object(verify, "run_tests") as tests, patch.object(verify, "run_cli", return_value=(b"", 0)) as cli, \
                 patch.object(verify, "discover", return_value=[]), contextlib.redirect_stdout(io.StringIO()) as output:
             verify.main()
+            tests.assert_called_once()
             cli.assert_called_once()
             self.assertIn("-p", cli.call_args.args[0])
             self.assertIn("[SMOKE ONLY]", output.getvalue())
             self.assertEqual(output.getvalue().count("[SKIP]"), 2)
 
-    def testReferencePidAndLegacyWindowsDefault(self):
-        def options(path, *extra):
-            return verify.Arguments(["--vol-py", __file__, "--win-dump", str(path),
-                                     "--benchmark-multiplier", *extra])
-
+    def testSampleNamesDoNotActivateReferenceChecks(self):
         with tempfile.TemporaryDirectory() as folder:
-            image = Path(folder) / "win-10_19041-2025_03.dmp"
-            image.touch()
-            args = options(image)
-            self.assertEqual(args.bench_win_pid, 3952)
-            self.assertEqual(args.reference_systems, {"windows"})
-            self.assertEqual(options(__file__, "--foundation-ci").bench_win_pid, 3952)
-            self.assertEqual(options(__file__).bench_win_pid, 3248)
-            self.assertEqual(options(__file__, "--bench-win-pid", "7732").bench_win_pid, 7732)
-            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                options(image, "--foundation-ci", "--bench-win-pid", "3248")
+            root = Path(folder)
+            win, linux = root / "win-10_19041-2025_03.dmp", root / "linux-sample-1.bin"
+            for image in (win, linux):
+                image.write_bytes(b"unrelated capture")
+            flags = ["--vol-py", __file__, "--win-dump", str(win), "--linux-dump", str(linux)]
+            with patch.object(verify, "ROOT", root):
+                ordinary = verify.Arguments(flags)
+                self.assertIsNone(ordinary.bench_win_pid)
+                self.assertIsNone(ordinary.bench_linux_pid)
+                custom = verify.Arguments(flags + ["--bench-only", "--bench-win-pid", "3952",
+                                                    "--bench-linux-pid", "1", "--expect-linux-hits", "7"])
+                self.assertFalse(custom.foundation_ci)
+                with self.assertRaises(FileNotFoundError):
+                    verify.CheckReferenceImage("linux", linux)
+
+    def testOnlyExplicitReferenceModeSuppliesPidsAndChecksRenamedInputs(self):
+        args = verify.Arguments(["--foundation-ci", "--win-dump", __file__, "--linux-dump", __file__])
+        self.assertEqual((args.bench_win_pid, args.bench_linux_pid), (3952, 1))
+        for system in ("windows", "linux"):
+            with self.subTest(system=system), self.assertRaisesRegex(ValueError, "Wrong size"):
+                verify.Benchmark(args, [], {}, system)
+
+    def testCustomBenchmarkRequiresEachMatchingPositivePid(self):
+        for prefix in ("win", "linux"):
+            pid = f"--bench-{prefix}-pid"
+            image = [f"--{prefix}-dump", __file__]
+            for flags in (["--bench-only", *image], [*image, pid, "7"],
+                          ["--bench-only", *image, pid, "0"], ["--bench-only", *image, pid, "-1"],
+                          ["--foundation-ci", *image, pid, "7"]):
+                with self.subTest(flags=flags), contextlib.redirect_stderr(io.StringIO()) as err, \
+                        self.assertRaises(SystemExit):
+                    verify.Arguments(flags)
+                self.assertIn("PID" if "--foundation-ci" in flags else pid, err.getvalue())
+        both = ["--win-dump", __file__, "--linux-dump", __file__, "--benchmark-multiplier"]
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            verify.Arguments(both + ["--bench-linux-pid", "73"])
+        args = verify.Arguments(both + ["--bench-linux-pid", "73", "--bench-win-pid", "99"])
+        self.assertEqual((args.bench_win_pid, args.bench_linux_pid), (99, 73))
 
     def testReferenceChecksEveryModeAndExactRetention(self):
         for system, counts in (("windows", (49, 49, 160, 160)), ("linux", (29, 29, 33))):
@@ -250,7 +278,8 @@ class ReleaseTests(unittest.TestCase):
     def testInvalidBenchmarkOptionsExitNonzero(self):
         for flags in (["--foundation-ci"], ["--bench-only"], ["--require-retention"],
                       ["--bench-only", "--win-dump", __file__, "--scan-usn-clock"],
-                      ["--bench-only", "--linux-dump", __file__, "--expect-linux-counts", "1", "1", "-1"],
+                      ["--bench-only", "--linux-dump", __file__, "--bench-linux-pid", "43",
+                       "--expect-linux-counts", "1", "1", "-1"],
                       ["--foundation-ci", "--win-dump", __file__, "--expect-win-hits", "159"]):
             with self.subTest(flags=flags), contextlib.redirect_stderr(io.StringIO()), \
                     self.assertRaises(SystemExit) as error:
@@ -268,12 +297,13 @@ class ReleaseTests(unittest.TestCase):
             scanner = b"    linux.vmayarascan.VmaYaraScan"
             results = [(scanner, 0), (scanner + b"\n  --memtruth-no-unblind", 0), (b'[{"PID":1}]', 0),
                        (rows(29), 0), (rows(29), 0), (rows(33), 0)]
-            with patch.object(sys, "argv", argv), patch.object(verify, "run_tests"), \
+            with patch.object(sys, "argv", argv), patch.object(verify, "run_tests") as tests, \
                     patch.object(verify, "run_cli", side_effect=results) as cli, \
                     patch.object(verify, "discover", return_value=verify.PLUGINS), \
                     patch.object(verify, "CheckReferenceImage") as check, \
                     contextlib.redirect_stdout(io.StringIO()) as output:
                 verify.main()
+            tests.assert_called_once()
             check.assert_called_once_with("linux", Path(__file__))
             self.assertEqual(cli.call_count, 6)
             self.assertIn("rows=33 exact_matches=33", output.getvalue())

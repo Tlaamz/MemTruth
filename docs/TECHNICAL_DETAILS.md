@@ -2,19 +2,23 @@
 
 Vu Bao Tri Lam (tlam) · InfosecPTIT · 2026 Volatility Plugin Contest
 
-Suppose I search a browser’s memory for a string from a library and get no matches. Was the library absent, or did the scanner never reach the page containing the string?
+When a search returns no matches, could the scanner read the pages you wanted to check? **MemTruth** lets you repeat a Volatility 3 search using file pages still in RAM, trace a new match to its physical location and compare a process page with its file reference when both copies survive.
 
-**MemTruth** extends Volatility 3 on Windows and Linux. Its Unblind component lets me repeat a search with the same scanner and consult file pages that the operating system still holds in RAM. I can then check which addresses appeared, which disappeared and where each additional match came from.
+[Installation](../README.md#installation) · [Plugin usage](USAGE.md) · [Read decisions](#where-the-read-path-changes) · [Report fields](#what-the-three-reports-measure) · [Optional evaluation](#optional-evaluation)
 
-A process can have its own modified copy of a shared file page. That distinction shapes the investigation. First I check whether the bytes exist at the proposed physical location. Then I look for other evidence linking the page to the process. Finally, I test the lookup on pages whose original mappings I already know.
+## Inputs and process selection
 
-[Installation](../README.md#installation) · [Quick start](../README.md#quick-start) · [Plugin usage](USAGE.md) · [Reference samples](../sample/README.md)
+Choose the plugin family for the **captured kernel**, independently of the computer running Volatility. The six plugins require an x86-64 (`Intel64`) Windows or Linux memory image and matching kernel symbols. They use the captured process structures, page tables and memory-resident file metadata. No reference disk, sample archive or prior report is required.
+
+1. After [installation](../README.md#installation), run `vol --offline -p . -h` in the directory containing `memtruth/`. The six plugin names should appear only with `-p .` when using a clean installation.
+2. [List the processes](USAGE.md#select-a-process) with stock `windows.pslist` or `linux.pslist`. Volatility can fetch missing Windows symbols online. For offline use, supply matching local symbols and `--offline`. Linux needs symbols for the captured kernel. Point `-s` at the parent of `windows/` or `linux/`.
+3. Select a process by name and creation time where available. Supply its process ID (PID) with `--pid` to limit a report. Omit the filter to consider eligible processes across the image. A failed process listing or missing symbol table leaves the analysis incomplete.
 
 ## Where the read path changes
 
-A browser uses a virtual address to read a library. Volatility normally follows the process page tables to the physical frame in RAM that holds the requested bytes. If that translation fails, the operating system may still record the file and offset mapped at the address. Unblind can use those records to look for a candidate frame. I call this second lookup **fallback**.
+Volatility normally follows a process’s page tables from a virtual address to the physical frame holding the requested bytes. If translation fails, the operating system may still record the file and offset mapped there. **Unblind** uses those records to look for a candidate frame. This second lookup is called **fallback**.
 
-To see the effect, save an ordinary Volatility scan, then repeat it with `-p .` from the project directory. I refer to these as the **stock** and **default** scans. The [direct commands](../sample/VALIDATION.md#run-the-built-in-plugins-directly) use the same process, image, symbols and search string.
+Save an ordinary Volatility scan, then [repeat the search](USAGE.md#compare-a-search) with `-p .` using the same image, symbols, PID and query. These are the **stock** and **default** views. Loading the extension with `--memtruth-no-unblind` disables fallback for an additional check. A clean stock run establishes the baseline.
 
 [`MemTruthUnblindAutomagic`](../memtruth/automagic/unblind.py) wraps `EPROCESS.add_process_layer` on Windows and `task_struct.add_process_layer` on Linux at runtime. Each eligible layer calls its original `_translate` first. By default, successful translations pass through unchanged.
 
@@ -33,7 +37,7 @@ The capture and Volatility source files stay unchanged. A plugin that reads phys
 | Eligible missing entry, prototype sentinel or inaccessible prototype table | Find the enclosing non-private virtual address descriptor (VAD). Walk its subsection chain to the corresponding prototype entry. A usable frame yields `subsection_cache`. |
 | Other nonzero leaf indicating private state, paging or compression | Preserve the failure. A copy from the file could conceal different process bytes. |
 
-The optional `--memtruth-heal-smear` policy also examines successful Windows translations when a physical range is unavailable or a large mapping warrants a second check. It can substitute a subsection reference or refuse a questionable mapping. The log records the original frame and the reason. A `smear_healed` label describes a substitution. It cannot establish what the process saw when the page was captured.
+The optional `--memtruth-heal-smear` policy also examines successful Windows translations when a physical range is unavailable or a large mapping warrants a second check. It can substitute a subsection reference or refuse a questionable mapping. When enabled, the log records the original frame and the reason. A `smear_healed` label describes a substitution. It cannot establish what the process saw when the page was captured.
 
 ## How Linux locates the file page
 
@@ -49,9 +53,64 @@ A writable mapping illustrates the risk. The process may have acquired a private
 
 ## Following a match back to the capture
 
-The first question is whether the added bytes really appear in the capture. I chose two public images from the Volatility Foundation so another examiner can [repeat the searches](../sample/README.md). On Windows I looked for a string common in executable headers in a Microsoft Edge process. On Linux I looked for a library version string in the system’s initial process. The process identifiers (PIDs) in the table refer to these specific captures.
+Choose a fresh file for `--memtruth-provenance-log FILE`. With fallback enabled, each process layer records the first tagged fallback or refusal per virtual page. Each JSON Lines record identifies the system, PID, layer, virtual page, observed entry, selected frame if any, and decision. Ordinary successful translations and some unresolved misses leave no record.
 
-With `--memtruth-provenance-log`, each process layer records the first tagged fallback or refusal per virtual page. Each JSON Lines record identifies the system, PID, layer, virtual page, observed entry, selected frame if any, and decision. Ordinary successful translations and some unresolved misses leave no record.
+1. Compare addresses and returned bytes for the same PID and query. Count retained, added and lost addresses separately.
+2. Match each additional address to its process layer, PID and virtual page in the log. For a raw image, read at `PFN × 4096 + offset within the page`. For a crash dump or ELF image, first translate the physical address through the dump format. Resolve each page of a cross-page match separately.
+3. Record whether the bytes match and what ties the frame to the process. Other processes mapping the same part of the file may corroborate the assignment. Keep missing or conflicting evidence visible.
+
+## What the three reports measure
+
+Each [report](USAGE.md#plugins) can run independently of a search. Use the prefix for the captured system, for example `memtruth.windows.observability` or `memtruth.linux.observability`. Use `-r memtruth_json` for structured records and interpretation, or `-r memtruth_html` for a standalone report.
+
+The [Windows engine](../memtruth/windows/mmu_engine.py) checks page-table and prototype backlinks in `_MMPFN` when the process and reference frames differ. The [Linux engine](../memtruth/linux/mmu_engine.py) examines the page’s mapping and file index, including whether the process frame appears anonymous. Missing metadata can leave a comparison undecided.
+
+### Observability estimates visibility on a sample
+
+`observability` estimates how much of the sampled executable memory each read policy could reach. Read `Metric`, `Value` and `Evidence / Detail` together. Compare assessed mappings with eligible candidates and with all sampled pages. `Distinct assessed PFN values` counts each physical frame number once, even when several mappings refer to it.
+
+Each eligible executable file mapping contributes its first 16 pages and then every fourth page. The [scoring function](../memtruth/core/grading.py) assigns up to 60 points for consistency, 15 for metadata and 25 for visibility. Only visibility changes between policies.
+
+Both grades are `N/A` if there are no sampled pages, no eligible metadata records or **fewer than 31 assessed MMU mappings**. The [minimum](../memtruth/core/grading.py#L12) follows from the penalty formula. With one conflict in 30 assessments, `4 + 800 / 30` reaches the 30-point cap. With 31 it costs 29.81 points. Several virtual pages can refer to the same physical frame, so 31 assessments do not guarantee 31 independent observations. The [raw counts](validation/Score-Checks.md#denominators) remain available when the grade is withheld.
+
+### SmearAudit records conflicts and clock observations
+
+[Windows](../memtruth/windows/smearaudit.py) compares frame metadata and process links and can relate cached USN timestamps to the kernel clock. [Linux](../memtruth/linux/smearaudit.py) examines task links, file descriptors and page mappings and can supply time anchors to the timeline. A disagreement has several possible causes. The timestamps alone cannot establish acquisition duration.
+
+In `smearaudit`, start with `Category`, `TargetVA` and `Proof`. For frame conflicts compare `ProcessPFN` with `ReferencePFN`. `--max-mmu-findings` limits displayed mapping conflicts. With `--scan-usn-clock` on Windows, journal timestamps can reflect system-wide activity even with a PID filter.
+
+### CoWDiff compares distinct frames
+
+`cowdiff` compares eligible copy-on-write pages with their in-memory file references. It checks present 4 KiB process pages with the leaf no-execute (NX) bit clear. [Windows](../memtruth/windows/cowdiff.py) looks up the corresponding subsection entry. [Linux](../memtruth/linux/cowdiff.py) uses the file mapping and page index. Both skip pairs that share a frame. By default, a pair of distinct frames reaches byte comparison only when the ownership evidence supports a private copy and both pages can be read. [Shared helpers](../memtruth/core/symbols.py) group nearby changed bytes and resolve symbols where possible. A difference identifies two versions in the capture. It cannot identify the writer, establish intent or authenticate the file on disk.
+
+Inspect `PatchVA`, `BytesChanged`, `Symbol`, `OwnershipEvidence` and `TargetKind`. Several ranges can come from one page. `--include-smear` also admits unresolved or conflicting ownership for review. `--unbacked-only` keeps only resolved destinations in private or anonymous mappings.
+
+For an empty table, read `interpretation.status` and `interpretation.counts.compared_pairs` in the [structured report](Reading-Reports.md#cowdiff). Stock `-r json` returns rows alone.
+
+| Status | Interpretation |
+|---|---|
+| `insufficient_evidence` | No pair reached byte comparison. |
+| `no_difference_observed` | At least one pair was compared and the compared bytes matched. |
+| `filtered` | Target or CLI filters excluded all reportable ranges. |
+| `unknown_coverage` | The renderer lacked counters to explain the empty result. |
+
+## Where the comparison stops
+
+A physical read establishes which bytes the capture contains at that location. A process may have held a private copy even when all other mappings agree. No read alone proves execution or reconstructs the process at an earlier instant.
+
+The Observability score is an uncalibrated heuristic for sampled mappings. A missing region can escape both the count and its denominator. The grade gives no probability that a capture is complete. Preserve the stock scan alongside each alternative view, including the policy, scope, software versions and unresolved observations.
+
+## Optional evaluation
+
+The studies below test different claims. The public examples check the bytes, the peer studies check the proposed mappings, and the controlled tests compare translations with a known answer.
+
+[Quick start](../sample/README.md#download-and-run) · [Reference samples](../sample/README.md) · [Direct commands](../sample/VALIDATION.md#run-the-built-in-plugins-directly)
+
+The main comparisons used Volatility 3 v2.28.2, Python 3.11.9, yara-python 4.5.4 and Capstone 5.0.9 on Windows 11 x64. The [original eight searches](data/EVIDENCE.json) used MemTruth 1.2.1. Later checks record their builds separately. [A separate development build comparison](validation/Develop-Check.md) illustrates why results should be tied to a specific revision. Additional independent captures, Windows builds and Linux configurations would help establish how often these outcomes recur.
+
+### Checking added matches in two public captures
+
+I chose two public images from the Volatility Foundation so another examiner can [repeat the searches](../sample/README.md). On Windows I looked for a string common in executable headers in a Microsoft Edge process. On Linux I looked for a library version string in the system’s initial process. The PIDs below apply only to these captures.
 
 For these two Foundation examples, the [verifier](../tools/verify.py) runs the same query with stock Volatility, fallback disabled, default fallback and, on Windows, the optional policy. The disabled run must reproduce the stock JSON byte for byte. Each match must have the requested PID, a unique offset within its run and the exact query bytes.
 
@@ -68,7 +127,7 @@ The Debian example lets you [repeat that read by hand](../sample/RESULTS.md#debi
 
 The [validation procedure](../sample/VALIDATION.md) and [sample results](../sample/RESULTS.md) describe how to repeat these checks.
 
-## Testing the page assignment against other processes
+### Testing the page assignment against other processes
 
 A second process may still have a readable mapping of the same part of the file. To find that evidence, a separate worker runs stock Volatility without seeing MemTruth’s predictions. Agreement requires the same PFN and SHA-256 of all 4,096 bytes across eligible peers and the prediction.
 
@@ -79,7 +138,7 @@ I extended the Linux check to [six related lab captures](validation/Peer-Checks.
 
 These observations share the same captured kernel metadata. A process may have held a private copy even when every other mapping agrees.
 
-## Testing a translation with a known answer
+### Testing a translation with a known answer
 
 A naturally missing mapping leaves no direct answer to compare against. In the [controlled test](validation/Held-Out.md), I started with **readable** pages and saved the original frame number and SHA-256 of every 4 KiB page. A second reader saw zero in place of the selected page-table entries. The capture itself stayed intact. I counted a match only when the fallback reproduced both the frame number and the entire page digest.
 
@@ -98,47 +157,27 @@ The [Windows test](../tools/held_windows.py) defines RX by a present 4 KiB entry
 
 The [Linux test](../tools/held_out.py) also tried executable-only fallback. That policy avoided 877 divergent reads and gave up 2,784 correct ones. Both policies left 1,595 anonymous controls untranslated. In [separate marker searches](../sample/VALIDATION.md), the restricted policy preserved all 33 Debian matches. On Severed the count fell from 248 to zero. Those matches started on just 22 pages. The [results by image](data/Held-Out-Results.json) describe these selections. They cannot supply an error rate for naturally missing pages.
 
-## What the three reports measure
+### Checking grades and empty reports
 
-The controlled tests show why a single address count cannot settle a case. I use the three reports to examine what was readable, where evidence disagreed and what changed when two copies were available.
-
-The [Windows engine](../memtruth/windows/mmu_engine.py) checks page-table and prototype backlinks in `_MMPFN` when the process and reference frames differ. The [Linux engine](../memtruth/linux/mmu_engine.py) examines the page’s mapping and file index, including whether the process frame appears anonymous. Missing metadata can leave a comparison undecided.
-
-### Observability estimates visibility on a sample
-
-Each eligible executable mapping contributes its first 16 pages and then every fourth page. The [scoring function](../memtruth/core/grading.py) assigns up to 60 points for consistency, 15 for metadata and 25 for visibility. Only visibility changes between policies.
-
-Both grades are `N/A` if there are no sampled pages, no eligible metadata records or **fewer than 31 assessed MMU mappings**. The [minimum](../memtruth/core/grading.py#L12) follows from the penalty formula. With one conflict in 30 assessments, `4 + 800 / 30` reaches the 30-point cap. With 31 it costs 29.81 points. Several virtual pages can refer to the same physical frame, so 31 assessments do not guarantee 31 independent observations. The [raw counts](validation/Score-Checks.md#denominators) remain available when the grade is withheld.
-
-On [Debian 12 with kernel 6.6.162](validation/Score-Checks.md), estimated visibility rose from 607 to 847 of 917 sampled pages. The grade rose from 91.55 to 98.09. The frame check assessed 607 of 607 candidates, leaving 310 sampled pages outside that check. The grade is an uncalibrated heuristic. It gives no probability that the capture is complete.
+On [Debian 12 with kernel 6.6.162](validation/Score-Checks.md), estimated visibility rose from 607 to 847 of 917 sampled pages. The grade rose from 91.55 to 98.09. The frame check assessed 607 of 607 candidates, leaving 310 sampled pages outside that check.
 
 What if a whole region disappears from the list being sampled? In a [paired Linux exercise](validation/Score-Checks.md#a-known-missing-mapping-can-still-score-a), the process lost one listed executable region. Sampled visibility changed from 124/124 to 122/122. Both enhanced grades were 100 (A+). A missing region can remove both the observations and the opportunity to count them.
 
-### SmearAudit records conflicts and clock observations
-
-[Windows](../memtruth/windows/smearaudit.py) compares frame metadata and process links and can relate cached USN timestamps to the kernel clock. [Linux](../memtruth/linux/smearaudit.py) examines task links, file descriptors and page mappings and can supply time anchors to the timeline. A disagreement has several possible causes. The timestamps alone cannot establish acquisition duration.
-
-### CoWDiff compares distinct frames
-
-A disagreement about a mapping raises a further question. Do the bytes actually differ? CoWDiff checks present 4 KiB process pages with the leaf NX bit clear. [Windows](../memtruth/windows/cowdiff.py) looks up the corresponding subsection entry. [Linux](../memtruth/linux/cowdiff.py) uses the file mapping and page index. Both skip pairs that share a frame. By default, a pair of distinct frames reaches byte comparison only when the ownership evidence supports a private copy and both pages can be read. [Shared helpers](../memtruth/core/symbols.py) group nearby changed bytes and resolve symbols where possible. A difference identifies two versions in the capture. It cannot identify the writer, establish intent or authenticate the file on disk.
-
 On Edge PID 3952, one pair reached comparison. A 16-byte difference in `ntdll.dll` had a file-backed destination. The `--unbacked-only` filter examines the destination of a change, separately from whether the page being compared is private. It removed that range, producing `filtered`. On Debian PID 1, 163 pages already shared their reference frames. No pair reached comparison, producing `insufficient_evidence`. Neither empty table establishes that the process was clean. See [the controls](validation/Control-Study.md) and [report interpretation](Reading-Reports.md#cowdiff).
 
-The third possible outcome is `no_difference_observed`. Across 995 tasks on five Linux images, only two distinct pairs qualified, both on ForTrace. Their bytes matched. The [12-capture study](validation/Control-Study.md) reports the coverage behind each result.
+A third empty result is `no_difference_observed`. Across 995 tasks on five Linux images, only two distinct pairs qualified, both on ForTrace. Their bytes matched. The [12-capture study](validation/Control-Study.md) reports the coverage behind each result.
 
-## Following an investigation lead
+### Following an investigation lead
 
 To see how these checks fit together, I followed a [PowerShell lead in two Cobalt Strike exercises](../sample/RESULTS.md#processes-chosen-from-case-notes). In the first capture (CS1), the original benchmark examined PowerShell PID 2956. The case notes led to its child, another PowerShell process (PID 7300). A search in the child went from one exact header marker to 69. I found the bytes at all 68 additional locations. Of 56 image bases reported by `ldrmodules`, 55 lined up with an added marker at offset `0x4e` in the same frame. Both plugins used the same process layer. Neither observation establishes that an image ran.
 
 In the second capture (CS2), PowerShell PID 14484 had 97 exact matches in both views. CoWDiff had no distinct pair to compare there. The [seven-byte difference](validation/Peer-Bytes.md) that survived filtering belonged to a separate security process, PID 3248. I would record the difference against that process and keep the original lead open.
 
-## Where the comparison stops
+### When a higher count can mislead
 
 In [six related Linux lab captures](validation/Linux-Extension.md) estimated visibility increased on every image. The three marker searches still returned the same 1,774 matches across images. In the [Windows results](../sample/RESULTS.md), the optional policy lost four exact stock addresses that default fallback retained. Two were refusals and two were substitutions. I keep the stock scan alongside each alternative view for this reason.
 
-The main comparisons used Volatility 3 v2.28.2, Python 3.11.9, yara-python 4.5.4 and Capstone 5.0.9 on Windows 11 x64. The [original eight searches](data/EVIDENCE.json) used MemTruth 1.2.1. Later checks record their builds separately. [A separate development build comparison](validation/Develop-Check.md) illustrates why results should be tied to a specific revision. Additional independent captures, Windows builds and Linux configurations would help establish how often these outcomes recur.
-
-## What I would report for the browser
+### What I would report for the browser
 
 I would keep the 49 original Edge addresses alongside 111 additions. The physical reads confirmed the bytes at all 111 locations. Other processes supported 106 of those page assignments. Three lacked a comparison and two were disputed. I would leave those five unresolved. The controlled tests describe how the lookup behaved on known pages. They cannot resolve those five individually.
 

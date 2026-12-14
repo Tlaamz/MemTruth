@@ -55,9 +55,9 @@ memtruth/windows/cowdiff.py
 memtruth/windows/mmu_engine.py
 memtruth/windows/observability.py
 memtruth/windows/smearaudit.py
-quickstart.py
 requirements.txt
 sample/README.md
+sample/quickstart.py
 sample/RESULTS.md
 sample/SHA256SUMS
 sample/VALIDATION.md

@@ -50,7 +50,7 @@ jobs:
           python -B memtruth/tools/package_release.py --out dist/submission.zip
           python -m zipfile -e dist/submission.zip extracted
           cd extracted/MemTruth
-          python -B quickstart.py --help
+          python -B sample/quickstart.py --help
           if [ "${{ matrix.volatility }}" = "pypi" ]; then
             python -B tools/verify.py --offline
           else

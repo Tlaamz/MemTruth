@@ -4,6 +4,7 @@ from hashlib import sha256
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,7 +12,7 @@ from unittest.mock import patch
 
 if not __name__.startswith("volatility3.plugins"):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    import quickstart
+    from sample import quickstart
     from tools import verify
 
 
@@ -24,6 +25,13 @@ class WorkflowTests(unittest.TestCase):
         self.image.write_bytes(b"sample")
         self.out = self.work / "reports"
         self.args = ["--linux-dump", str(self.image), "--case-pid", "1", "--out-dir", str(self.out)]
+
+    def testSampleLauncherFindsToolsOutsideTheRepository(self):
+        launcher = Path(__file__).resolve().parents[1] / "sample/quickstart.py"
+        run = subprocess.run([sys.executable, "-B", "-E", str(launcher), "--help"],
+                             cwd=self.work, capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn(b"--download", run.stdout)
 
     def testNoImplicitDownloadOrSilentReplacement(self):
         with patch.object(quickstart.prepare_sample, "prepare") as prepare, redirect_stdout(io.StringIO()):
@@ -120,7 +128,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(args.vol_py.is_file())
         for extra in (["--win-dump", str(self.image)], ["--foundation-ci"], ["--bench-only"],
                       ["--benchmark-multiplier"], ["--case-pid", "0"], ["--win-sym-dir", str(self.work)],
-                      ["--out-dir", str(self.work)], ["--scan-usn-clock"]):
+                      ["--out-dir", str(self.work)], ["--scan-usn-clock"], ["--bench-linux-pid", "1"]):
             with self.subTest(extra=extra), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 verify.Arguments(self.args + extra)
         self.assertEqual(self.image.read_bytes(), b"sample")
@@ -140,16 +148,50 @@ class WorkflowTests(unittest.TestCase):
             verify.SaveCase(args, "linux", self.image, before, {}, {})
         self.assertFalse((self.out / "case.json").exists())
 
+    def testOrdinaryDashboardNeedsNoTestsOrReferenceFiles(self):
+        argv = ["verify", "--vol-py", __file__, "--linux-dump", str(self.image),
+                "--offline", "--out-dir", str(self.out)]
+        with patch.object(sys, "argv", argv), patch.object(verify, "ROOT", self.work), \
+                patch.object(verify, "run_tests") as tests, patch.object(verify, "discover", return_value=[]), \
+                patch.object(verify, "run_cli", return_value=(b"report", 0)) as cli, \
+                patch.object(verify, "CheckDashboard", return_value=1), redirect_stdout(io.StringIO()):
+            verify.main()
+        tests.assert_not_called()
+        self.assertEqual(len(list(self.out.glob("*.html"))), 3)
+        for call in cli.call_args_list:
+            self.assertNotIn("--pid", call.args[0])
+            self.assertNotIn("--yara-string", call.args[0])
+
+    def testCustomBenchmarkUsesRequestedPidWithoutReferenceFilesOrTests(self):
+        image = self.work / "linux-sample-1.bin"
+        image.write_bytes(b"unrelated capture")
+        argv = ["verify", "--vol-py", __file__, "--linux-dump", str(image), "--bench-only",
+                "--bench-linux-pid", "73", "--offline", "--out-dir", str(self.out)]
+        scanner = b"    linux.vmayarascan.VmaYaraScan"
+        rows = b'[{"PID":73,"Offset":8,"Value":"47 4c 49 42 43 5f 32 2e"}]'
+        responses = [(scanner, 0), (scanner, 0), (b'[{"PID":73}]', 0)] + [(rows, 0)] * 3
+        with patch.object(sys, "argv", argv), patch.object(verify, "ROOT", self.work), \
+                patch.object(verify, "run_tests") as tests, patch.object(verify, "discover", return_value=[]), \
+                patch.object(verify, "run_cli", side_effect=responses) as cli, redirect_stdout(io.StringIO()):
+            verify.main()
+        tests.assert_not_called()
+        for call in cli.call_args_list[2:]:
+            cmd = call.args[0]
+            self.assertEqual(cmd[cmd.index("--pid") + 1], "73")
+        self.assertEqual((self.out / "linux_73_default.json").read_bytes(), rows)
+
     def testCaseChecksPidAndEveryReportHash(self):
         result = b'<section class="scope" data-status="insufficient_evidence">'
         responses = [(b"", 0), (b'[{"PID":1}]', 0), (b"metrics", 1), (b"clock", 2), (result, 3)]
-        with patch.object(sys, "argv", ["verify", *self.args]), patch.object(verify, "run_tests"), \
+        with patch.object(sys, "argv", ["verify", *self.args, "--vol-py", __file__]), \
+                patch.object(verify, "ROOT", self.work), patch.object(verify, "run_tests") as tests, \
                 patch.object(verify, "run_cli", side_effect=responses) as cli, \
                 patch.object(verify, "discover", return_value=verify.PLUGINS), \
                 patch.object(verify, "CheckDashboard", side_effect=[3, 1, 0]), \
                 patch.object(verify.subprocess, "check_output", return_value="2.28.2"), \
                 redirect_stdout(io.StringIO()):
             verify.main()
+        tests.assert_not_called()
         for call in cli.call_args_list[1:]:
             cmd = call.args[0]
             self.assertIn("--offline", cmd)

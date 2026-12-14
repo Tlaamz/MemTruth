@@ -2,6 +2,9 @@
 
 ## Current review
 
+- Keep plugin discovery and ordinary image reports independent of example files. The optional reproduction script moved from the project root to `sample/quickstart.py`.
+- Reference hashes and expected counts require `--foundation-ci`. For a custom benchmark, choose the target with `--bench-win-pid` or `--bench-linux-pid`. The image name no longer selects a reference workflow.
+
 - Withhold both grades below 31 assessed mappings while preserving the observed counts. Record how alternative weights affect the grades and compare sampled visibility with full page walks.
 - Extend the CoWDiff study beyond previously selected processes. Check reported Windows byte ranges against a separate reader and preserve cases with no comparable pages.
 
@@ -14,7 +17,7 @@ Use `python -B tools/verify.py --offline` to check plugin discovery and run the 
 
 ## 1.2.3 · 13 December 2026
 
-- Reproduce a public image with `quickstart.py` using local archives or an explicit download. Reuse the verified image offline.
+- Reproduce a public image with `sample/quickstart.py` using local archives or an explicit download. Reuse the verified image offline.
 - Run `--case-pid` on a single local image. Check stock process membership, save three reports and compare the image hash before and after analysis.
 
 - Check naturally missing Linux pages and Windows marker pages against process mappings found in a separate stock run. Preserve missing and conflicting comparisons.

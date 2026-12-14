@@ -4,7 +4,7 @@
 
 A process scan can miss a string if the scanner cannot read its page. MemTruth lets Volatility look for a copy still in RAM. You can measure coverage, trace new matches and compare private pages with their file-backed counterparts.
 
-[Install](#installation) · [Use your own image](#run-volatility-directly) · [Try a public sample](#quick-start) · [Read a report](docs/Reading-Reports.md)
+[Install](#installation) · [Use your own image](#run-volatility-directly) · [Try a public sample](sample/README.md#download-and-run) · [Read a report](docs/Reading-Reports.md)
 
 ## Installation
 
@@ -15,9 +15,9 @@ git clone https://github.com/Tlaamz/MemTruth.git
 cd MemTruth
 ```
 
-Open a terminal in the folder containing `quickstart.py` and `memtruth/`. Run all commands from there. If you already use Volatility, [load MemTruth in your existing environment](docs/USAGE.md#load-memtruth-per-command).
+Open a terminal in the folder containing `requirements.txt` and `memtruth/`. Run all commands from there. If you already use Volatility, [load MemTruth in your existing environment](docs/USAGE.md#load-memtruth-per-command).
 
-Use [Python 3.11](https://www.python.org/downloads/) for the reference examples. Choose the shell on **your computer**. Run one block, then keep that terminal open.
+These setup commands assume [Python 3.11](https://www.python.org/downloads/). Choose the shell on **your computer**. Run one block, then keep that terminal open.
 
 **Windows · PowerShell**
 
@@ -39,7 +39,7 @@ vol --offline -p . -h
 
 Help should list `memtruth.windows.observability` and `memtruth.linux.observability`. The dot in `-p .` points to the folder **containing** `memtruth/`. [Reopen the environment or fix a setup error](docs/USAGE.md#troubleshooting).
 
-Next, [use your own image](#run-volatility-directly) or [run a sample without editing any commands](#quick-start).
+Once the dependencies are installed, **only [`memtruth/`](memtruth/) is needed to run the plugins**. You can copy it into a separate plugin directory and pass that parent directory to `-p`. [See the minimal layout](docs/USAGE.md#minimal-plugin-directory).
 
 ## Run Volatility directly
 
@@ -67,36 +67,9 @@ vol --offline -p . -s "../case/symbols" -f "../case/memory.raw" memtruth.linux.o
 
 Read `Sampled virtual pages` to compare coverage. Check `MMU assessment coverage` before interpreting the grade. [Read the fields](docs/Reading-Reports.md#observability-and-smearaudit) or [save all three reports as HTML](docs/USAGE.md#run-the-three-reports).
 
-## Quick start
-
-Choose either sample, even if your computer runs a different OS. The helper downloads the image and symbols, checks their hashes and runs Volatility offline with and without MemTruth.
-
-**Debian** · about 140 MiB to download · 700 MiB free space
-
-```console
-python -B quickstart.py --download
-```
-
-Expect **29 → 33** exact matches for a library marker in the initial process. The four additional addresses share one page.
-
-**Windows 10** · about 662 MiB to download · 2.7 GiB free space
-
-```console
-python -B quickstart.py --windows --download
-```
-
-This example searches Microsoft Edge for a string in executable headers. In this capture, Edge has process ID (PID) 3952.
-
-```text
-[PASS] windows PID 3952 | 'This program cannot be run'
-Stock 49   MemTruth 160   Retained 49   Added 111   Lost 0
-```
-
-Open the audit file named in the output to inspect the 111 additions. A [separate mapping check](docs/validation/Windows-Peers.md) supported 106 and left five unresolved.
-
-[Run the two scans by hand](sample/VALIDATION.md#run-the-built-in-plugins-directly) · [RAM images on Google Drive](https://drive.google.com/drive/folders/1oPwuI3I88y6yaThdxLIG5O64TxVRd4i1?usp=drive_link) · [Use local archives](sample/README.md#run-a-local-comparison)
-
 ## Plugins
+
+Use the same command with the plugin name that matches your question. Add `-r memtruth_json` or `-r memtruth_html` before the plugin name for structured output.
 
 | What do you want to check? | Windows | Linux |
 |---|---|---|
@@ -106,7 +79,11 @@ Open the audit file named in the output to inspect the 111 additions. A [separat
 
 **Already have a search command?** [Run it twice](docs/USAGE.md#compare-a-search), adding `-p .` only on the second run. This enables **Unblind** for supported process reads. Keep both results, since a shared page may differ from the process’s private copy. Each report works independently of `malfind`.
 
-[Sample reports](sample/README.md#open-the-three-reports) · [Technical details](docs/TECHNICAL_DETAILS.md) · [Validation studies](docs/README.md#validation)
+[Plugin-only test](docs/validation/Control-Study.md#testing-the-plugin-directory-alone) · [Report fields](docs/Reading-Reports.md) · [Technical details](docs/TECHNICAL_DETAILS.md) · [Validation studies](docs/README.md#validation)
+
+## Optional examples
+
+[Try a public capture](sample/README.md) with one command, [use images from Google Drive](https://drive.google.com/drive/folders/1oPwuI3I88y6yaThdxLIG5O64TxVRd4i1?usp=drive_link) or [inspect recorded results](sample/RESULTS.md). The examples use fixed inputs so you can check the output. You can skip them entirely when examining your own capture.
 
 ## Author and license
 

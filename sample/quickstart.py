@@ -1,4 +1,4 @@
-"""Reproduce one public MemTruth comparison. No download without --download."""
+"""Reproduce one public comparison. For your own image use vol -p . or tools/verify.py --case-pid. Downloads require --download."""
 import argparse
 from contextlib import contextmanager
 import json
@@ -12,6 +12,7 @@ from time import monotonic
 import zipfile
 
 if not __name__.startswith("volatility3.plugins"):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from tools import prepare_sample
     from tools.verify import CheckHits, ImageDigest, MODES, ReferenceImage, ROOT
 

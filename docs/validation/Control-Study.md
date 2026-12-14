@@ -81,3 +81,40 @@ The [scorer](../../tools/score_controls.py) obtains PIDs from stock `pslist`, ru
 | Read failure | Zero pairs compared, one unreadable pair |
 
 These checks isolate byte grouping from address translation and ownership. They exercise neither live acquisition nor the correctness of symbol or instruction resolution.
+
+## Testing the plugin directory alone
+
+Can the plugins run without the sample data, tests, or even the rest of the repository? I copied only the 20 Python files under `memtruth/` to an otherwise empty plugin directory. I opened a separate working directory, used stock `pslist` without a PID filter and ran each report twice on the selected process. The first plugin path contained just that copy. The second pointed to the full project. I used offline Volatility 3 v2.28.2 with Python 3.11.9 on Windows and local matching symbols.
+
+| Observation | Windows 10 x64 | Debian 12 x86-64 |
+|---|---:|---:|
+| Process list rows | 158 | 126 |
+| Selected task | `dwm.exe`, PID 1144 | `agetty`, PID 482 |
+| Pages sampled | 8,107 | 127 |
+| Baseline readable | 2,062 | 108 |
+| Readable with fallback | 5,236 | 127 |
+| Conflicts / assessed | 0 / 1,263 | 0 / 108 |
+| Observability rows | 22 | 14 |
+| SmearAudit rows | 1 | 0 |
+| CoWDiff pages sharing a frame | 3,347 | 319 |
+| CoWDiff distinct pairs compared | 0 | 0 |
+
+I selected the first available name in `dwm.exe`, `audiodg.exe`, `SearchUI.exe`, `notepad.exe`, `sihost.exe`, then the lowest active positive PID for that name. On Linux I sorted active tasks with PID greater than one by name and PID, keeping `agetty`, `cron`, `dbus-daemon`, `journald`, `NetworkManager`, `rsyslogd`, `systemd-journal`, `systemd-logind`, `systemd-resolve` and `systemd-udevd`. The first match was `agetty`. I made the selections before reading the MemTruth reports.
+
+All six `memtruth_json` comparisons agreed after dropping only `generated_utc`. Both image hashes were unchanged. The Windows SmearAudit row supplied a clock reference. The Linux empty table left its coverage unknown. Both CoWDiff reports returned `insufficient_evidence`. In a separate offline test with an empty symbol directory and fresh cache, Windows Observability exited with a symbol requirement error.
+
+I repeated the Windows case with only `memtruth/`, `tools/vol_cli.py` and `tools/verify.py` present in the project. The three HTML reports and their SHA-256 digests matched the entries in `case.json`. Direct `vol` commands need neither helper.
+
+### Inputs for the directory comparison
+
+The [13Cubed Mini Memory CTF](../../sample/README.md#13cubed-challenges) image was part of the earlier cohort. The [Debian 5.15.225 PTI-on image](https://github.com/danitzhaki/linux-altview-samples/releases/tag/v1.0) comes from the same lab as other Debian captures. This checks package independence on two processes. It cannot establish reconstruction accuracy or compatibility with every image.
+
+| File | SHA-256 |
+|---|---|
+| 13Cubed `memdump.mem` | `a18fff858422bc3957a71d242bb1776fff6d177281ff4bc6f86be5fb798e411b` |
+| 13Cubed Windows kernel symbols | `641f49abffbfadc3ad7e53dfd86cc79bf4d0af074851897f9c5601ee8f531d2e` |
+| `deb12-5.15.225-pti-on.elf.xz` | `8bc4592df30196ec1d0bbef089fa01bff0b7cfdb48fada64b8846cf88634f8b5` |
+| Decompressed Linux ELF | `24271b4075d1045847ad88db4712a6022bcea8cb63e7721ba4171a69a464089e` |
+| `linux-5.15.225-lab.json.xz` | `21dd2f6642cd2dd58bd2d7c8038f9ce904da043a3f139c971719ff806a420078` |
+
+To repeat the comparison on another capture, follow [the minimal layout](../USAGE.md#minimal-plugin-directory), list processes and select a PID on that capture. For each plugin, request `-r memtruth_json`, change only the `-p` directory between runs and compare the parsed documents after excluding the generation time. Preserve both original reports.

@@ -1,6 +1,8 @@
 # Try MemTruth on a public capture
 
-[Install MemTruth](../README.md#installation), then open a terminal beside `quickstart.py`. Choose **one** capture. `--windows` selects the image to download, regardless of which OS you run.
+These optional examples use two fixed images. For a different image, follow [the case guide](../docs/USAGE.md#select-a-process).
+
+[Install MemTruth](../README.md#installation), then open a terminal in the project root beside `requirements.txt`. Choose **one** capture. `--windows` selects the image to download, regardless of which OS you run.
 
 | Capture | What to look for | Exact matches | Free space |
 |---|---|---:|---:|
@@ -12,13 +14,13 @@
 **Debian** is the smaller example. The four extra matches start on one page. [Read those bytes by hand](RESULTS.md#debian).
 
 ```console
-python -B quickstart.py --download
+python -B sample/quickstart.py --download
 ```
 
 **Windows 10** shows what changes in a browser process. [Run the same search directly in Volatility](VALIDATION.md#windows-ci).
 
 ```console
-python -B quickstart.py --windows --download
+python -B sample/quickstart.py --windows --download
 ```
 
 The helper downloads the image and symbols from the Volatility Foundation, checks their hashes and runs Volatility offline. It prints the path to `linux-audit.json` or `windows-audit.json`. Compare `Added` and `Lost` with the [expected results](RESULTS.md). These are exact string matches. They do not count malicious processes.
@@ -41,8 +43,9 @@ Keep both files from the same row compressed. A folder named `Samples` beside th
 ```text
 work/
 ├── MemTruth/                 ← or MemTruth-main/
-│   ├── quickstart.py
+│   ├── requirements.txt
 │   └── sample/
+│       └── quickstart.py
 └── Samples/
     ├── linux-sample-1.bin.gz
     └── linux.zip
@@ -51,13 +54,13 @@ work/
 **Debian** · use the two files shown above.
 
 ```console
-python -B quickstart.py --archives "../Samples"
+python -B sample/quickstart.py --archives "../Samples"
 ```
 
 **Windows 10** · use `win-10_19041-2025_03.dmp.gz` and `symbols_win-10_19041-2025_03.zip`.
 
 ```console
-python -B quickstart.py --windows --archives "../Samples"
+python -B sample/quickstart.py --windows --archives "../Samples"
 ```
 
 You can replace `"../Samples"` with any folder containing the pair. Both the automatic and local commands prepare a working directory beside the project. Rerunning a command reuses that directory offline, even if you supply another archive path.
